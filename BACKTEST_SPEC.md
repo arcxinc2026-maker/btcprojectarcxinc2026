@@ -179,3 +179,93 @@ A separate question, same discipline.
 ## Amendments
 
 *(none — document frozen 2026-12-04)*
+
+---
+
+## Amendment 1 — 2026-12-04
+
+Added at the analytical partner's direction. The original specification above
+is unchanged; this amendment adds requirements and records a holdout exposure.
+
+### 1.1 Entry gating on calibrated probability
+
+- Minimum calibrated directional probability for entry: **60%**.
+- Minimum advantage over the opposite direction: **20 percentage points**.
+
+Both apply only once probabilities are calibrated. Until then no entry gate
+based on probability is active, and outputs remain experimental directional
+scores.
+
+### 1.2 Additional evidence thresholds
+
+- Minimum share of profitable walk-forward folds: **75%**.
+- Minimum Brier skill score against the unconditional baseline: **5%**.
+
+### 1.3 Dataset boundary embargo
+
+- Embargo between adjacent windows: **24 hours**.
+- Any observation whose outcome window overlaps the following window is
+  **purged**, not merely embargoed. A 24h-horizon label formed less than 24h
+  before a boundary is dropped from the earlier window.
+
+### 1.4 Secondary experiment — stop and target
+
+- Stop distance: **1 × horizon-specific ATR(14)**.
+- Target distance: **2 × horizon-specific ATR(14)**.
+- Maximum holding period: the forecast horizon.
+- If stop and target are both touched within the same execution candle,
+  assume the **stop was hit first**. This is a deliberate pessimistic
+  tie-break; intrabar sequence is unknowable at candle resolution.
+
+### 1.5 Venue labelling
+
+Results produced from Binance historical data are never described as
+validated Hyperliquid profitability. Research venue and execution venue are
+reported separately in every result table.
+
+### 1.6 Historical availability, verified
+
+Checked against the archive rather than assumed:
+
+- Binance **spot** BTCUSDT klines begin **2017-08**.
+- Binance **USD-M futures** BTCUSDT klines begin **2020-01**.
+- Futures funding rate history begins **2020-01**.
+
+The two do not share a start date. Any experiment combining spot and futures
+features is therefore bounded by the futures start, not the spot start.
+
+### 1.7 Holdout exposure — disclosed
+
+**The Jan–Nov 2026 holdout is burned and is no longer a valid holdout.**
+
+Before this amendment, while validating the labelling code, the engineer ran
+a neutral-band and class-balance distribution analysis over **August 2026 and
+October 2026** BTCUSDT 1h data. That is holdout data under the original
+specification. What was observed was distributional only — base rates by
+horizon, median band width, and the share of bars sitting at the 25 bp floor.
+No strategy rule, parameter or threshold was selected or altered on the basis
+of it, and the horizon-ATR correction it prompted was a conformance fix to
+match this specification, not a performance improvement.
+
+Nevertheless, the original specification states that inspected holdout data
+is declared burned rather than quietly reused, so:
+
+- The Jan–Nov 2026 period is **reclassified from holdout to in-sample**.
+- Primary out-of-sample evidence is the walk-forward test windows.
+- No result over Jan–Nov 2026 may be presented as untouched-holdout
+  performance.
+- A genuine holdout must be reserved from data not yet observed — that is,
+  periods after 2026-10, as they become available.
+
+### 1.8 Data integrity findings
+
+- The archive switched epoch fields from **milliseconds to microseconds**
+  during 2025; both vintages are present and the unit is detected per file.
+- Later files carry a **header row with different column names**
+  (`count`, `taker_buy_volume`, `taker_buy_quote_volume`); these are aliased
+  onto the canonical names.
+- Loaded coverage, 2021-01-01 → 2026-10-31:
+  spot 1h **51,106** rows, 7 gaps, 14 missing bars (99.973% complete);
+  futures 1h **51,120** rows, 0 gaps (100%);
+  spot 1m **3,066,127** rows, 7 gaps, 1,073 missing bars.
+  Gaps are left as gaps and never interpolated.

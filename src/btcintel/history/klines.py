@@ -52,6 +52,17 @@ NUMERIC = [
     "taker_buy_base", "taker_buy_quote",
 ]
 
+#: Header-bearing archive files (the later vintages) name three columns
+#: differently from the canonical layout. Observed in the 2025+ files.
+HEADER_ALIASES = {
+    "count": "trades",
+    "number_of_trades": "trades",
+    "taker_buy_volume": "taker_buy_base",
+    "taker_buy_base_asset_volume": "taker_buy_base",
+    "taker_buy_quote_volume": "taker_buy_quote",
+    "taker_buy_quote_asset_volume": "taker_buy_quote",
+}
+
 #: Epoch values above this are microseconds, not milliseconds.
 #: 1e14 ms would be year 5138; 1e14 us is 1973. The split is unambiguous
 #: for any timestamp this dataset contains.
@@ -94,7 +105,8 @@ def parse_kline_csv(text: str, *, symbol: str, interval: str) -> pd.DataFrame:
         names=None if has_header else COLUMNS,
     )
     if has_header:
-        df.columns = [c.strip().lower() for c in df.columns]
+        df.columns = [HEADER_ALIASES.get(c, c) for c in
+                      (str(c).strip().lower() for c in df.columns)]
 
     missing = [c for c in COLUMNS if c not in df.columns]
     if missing:

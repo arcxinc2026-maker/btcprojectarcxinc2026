@@ -400,3 +400,18 @@ def test_horizon_atr_does_not_leak_future_bars():
     tampered.loc[200:, "high"] *= 5
     tampered.loc[200:, "low"] *= 0.2
     assert neutral_band(tampered, horizon_bars=4).iloc[150] == pytest.approx(before)
+
+
+def test_later_vintage_header_names_are_aliased():
+    """
+    2025+ archive files ship a header using count / taker_buy_volume /
+    taker_buy_quote_volume. Those must map onto the canonical names, or CVD
+    silently disappears.
+    """
+    header = ("open_time,open,high,low,close,volume,close_time,quote_volume,"
+              "count,taker_buy_volume,taker_buy_quote_volume,ignore\n")
+    df = parse_kline_csv(header + REAL_ROWS, symbol="BTCUSDT", interval="1h")
+    assert len(df) == 3
+    assert df["taker_buy_base"].iloc[0] == pytest.approx(35.160503)
+    assert df["trades"].iloc[0] == 171
+    assert df["cvd_delta"].iloc[0] == pytest.approx(23.139997)
