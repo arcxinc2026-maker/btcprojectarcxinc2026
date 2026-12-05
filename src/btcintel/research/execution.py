@@ -24,6 +24,12 @@ EXECUTION_DELAY = pd.Timedelta(seconds=60)
 COST_NORMAL_BPS = 25.0
 COST_STRESSED_BPS = 40.0
 
+#: Diagnostic sensitivity grid. 19 bps is the venue fee floor quoted by the
+#: analytical partner (Fomo up to 5 bps/side + Hyperliquid base taker
+#: 4.5 bps/side) before spread, slippage and funding. Qualification
+#: thresholds are judged at 25 and 40 only; the rest are diagnostic.
+COST_GRID_BPS = (0.0, 13.0, 19.0, 25.0, 40.0)
+
 
 @dataclass
 class Fill:
@@ -92,6 +98,7 @@ def simulate(
     horizon_bars: int,
     bar_seconds: int = 3600,
     funding: FundingBook | None = None,
+    window_end: pd.Timestamp | None = None,
 ) -> pd.DataFrame:
     """
     Turn a signal series into a trade ledger.
@@ -107,6 +114,7 @@ def simulate(
     trades = []
     skipped_overlap = 0
     skipped_nofill = 0
+    skipped_boundary = 0
     busy_until: pd.Timestamp | None = None
 
     nz = np.flatnonzero(signals.to_numpy() != 0)
@@ -127,6 +135,11 @@ def simulate(
         if exit_ is None:
             skipped_nofill += 1
             continue
+        # A trade may not settle past the end of its evaluation window; the
+        # 60s entry delay and any fill slippage are included in this check.
+        if window_end is not None and exit_.time > window_end:
+            skipped_boundary += 1
+            continue
 
         gross = side * (exit_.price / entry.price - 1.0)
         fund = (
@@ -146,6 +159,7 @@ def simulate(
                 "net_return_normal": gross - COST_NORMAL_BPS / 10_000.0,
                 "net_return_stressed": gross - COST_STRESSED_BPS / 10_000.0,
                 "net_return_normal_perp": gross - COST_NORMAL_BPS / 10_000.0 - fund,
+                **{f"net_bps_{int(c)}": gross - c / 10_000.0 for c in COST_GRID_BPS},
             }
         )
         busy_until = exit_.time
@@ -153,5 +167,49 @@ def simulate(
     ledger = pd.DataFrame(trades)
     ledger.attrs["skipped_overlap"] = skipped_overlap
     ledger.attrs["skipped_nofill"] = skipped_nofill
+    ledger.attrs["skipped_boundary"] = skipped_boundary
     ledger.attrs["signals_raw"] = int(len(nz))
     return ledger
+
+
+def buy_and_hold(
+    pricer: MinutePricer,
+    start: pd.Timestamp,
+    end: pd.Timestamp,
+    cost_bps: float = COST_NORMAL_BPS,
+) -> dict | None:
+    """
+    A genuine passive benchmark: one entry, one exit, costs paid twice.
+
+    This is the honest comparison for a directional strategy. The repeated
+    always-long control pays round-trip costs on every bar and is a different
+    question entirely.
+    """
+    entry = pricer.fill_at_or_after(start)
+    exit_ = pricer.fill_at_or_after(end)
+    if entry is None or exit_ is None or exit_.time <= entry.time:
+        return None
+    gross = exit_.price / entry.price - 1.0
+    return {
+        "entry_time": entry.time,
+        "exit_time": exit_.time,
+        "gross_return": gross,
+        "net_return": gross - cost_bps / 10_000.0,
+        "hold_days": (exit_.time - entry.time).total_seconds() / 86400.0,
+    }
+
+
+def block_from_elapsed(ledger: pd.DataFrame, days: float = 7.0) -> int:
+    """
+    Convert a dependence window in elapsed days into a trade count.
+
+    Blocks defined as raw trade counts are not comparable across horizons,
+    because a 1h strategy trades 24x as often as a 24h one. This expresses
+    the block in time and derives the count from the ledger's own spacing.
+    """
+    if len(ledger) < 2:
+        return 1
+    spacing = ledger["entry_time"].diff().dropna().median()
+    if pd.isna(spacing) or spacing.total_seconds() <= 0:
+        return 1
+    return max(1, int(round(pd.Timedelta(days=days) / spacing)))

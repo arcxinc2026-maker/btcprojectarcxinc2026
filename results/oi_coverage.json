@@ -1,0 +1,22 @@
+{
+  "files_read": 2130,
+  "files_unreadable": 0,
+  "unreadable_sample": [],
+  "rows": 612839,
+  "start_utc": "2021-01-01T00:00:00+00:00",
+  "end_utc": "2026-10-31T23:55:00+00:00",
+  "expected_rows": 613440,
+  "missing_rows": 601,
+  "completeness": 0.99902,
+  "gap_count": 152,
+  "largest_gap": "0 days 10:30:00",
+  "columns": [
+    "oi_time",
+    "sum_open_interest",
+    "sum_open_interest_value",
+    "count_toptrader_long_short_ratio",
+    "sum_toptrader_long_short_ratio",
+    "count_long_short_ratio",
+    "sum_taker_long_short_vol_ratio"
+  ]
+}
