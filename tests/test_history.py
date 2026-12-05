@@ -22,6 +22,7 @@ from btcintel.history.klines import (
 )
 from btcintel.history.labels import (
     BAND_FLOOR,
+    horizon_atr,
     DOWN,
     NEUTRAL,
     UP,
@@ -346,3 +347,56 @@ def test_slice_window_is_half_open():
     b = slice_window(df, df["open_time"].iloc[10], df["open_time"].iloc[20])
     assert len(a) == 10 and len(b) == 10
     assert set(a["open_time"]).isdisjoint(set(b["open_time"]))
+
+
+def test_horizon_atr_exceeds_base_interval_atr():
+    """
+    The spec wants ATR of HORIZON-period candles. A 4-bar horizon ATR must be
+    materially larger than the 1-bar ATR, or the band's ATR term never binds.
+    """
+    n = 400
+    t = pd.date_range("2026-01-01", periods=n, freq="1h", tz="UTC")
+    rng = np.random.default_rng(7)
+    close = pd.Series(50_000 + np.cumsum(rng.normal(0, 120, n)))
+    df = pd.DataFrame({
+        "open_time": t, "open": close,
+        "high": close + rng.uniform(20, 90, n),
+        "low": close - rng.uniform(20, 90, n),
+        "close": close, "volume": 10.0, "taker_buy_base": 5.0,
+    })
+    base = horizon_atr(df, horizon_bars=1).dropna()
+    wide = horizon_atr(df, horizon_bars=4).dropna()
+    assert wide.mean() > base.mean() * 1.3
+
+
+def test_horizon_band_binds_more_often_than_base_band():
+    n = 400
+    t = pd.date_range("2026-01-01", periods=n, freq="1h", tz="UTC")
+    rng = np.random.default_rng(11)
+    close = pd.Series(50_000 + np.cumsum(rng.normal(0, 150, n)))
+    df = pd.DataFrame({
+        "open_time": t, "open": close,
+        "high": close + rng.uniform(40, 160, n),
+        "low": close - rng.uniform(40, 160, n),
+        "close": close, "volume": 10.0, "taker_buy_base": 5.0,
+    })
+    at_floor_1 = (neutral_band(df, horizon_bars=1).round(10) <= BAND_FLOOR).mean()
+    at_floor_4 = (neutral_band(df, horizon_bars=4).round(10) <= BAND_FLOOR).mean()
+    assert at_floor_4 < at_floor_1
+
+
+def test_horizon_atr_does_not_leak_future_bars():
+    """Tampering with a later bar must not change an earlier band value."""
+    n = 300
+    t = pd.date_range("2026-01-01", periods=n, freq="1h", tz="UTC")
+    close = pd.Series(np.linspace(40_000, 45_000, n))
+    df = pd.DataFrame({
+        "open_time": t, "open": close, "high": close * 1.01,
+        "low": close * 0.99, "close": close, "volume": 10.0,
+        "taker_buy_base": 5.0,
+    })
+    before = neutral_band(df, horizon_bars=4).iloc[150]
+    tampered = df.copy()
+    tampered.loc[200:, "high"] *= 5
+    tampered.loc[200:, "low"] *= 0.2
+    assert neutral_band(tampered, horizon_bars=4).iloc[150] == pytest.approx(before)

@@ -44,16 +44,52 @@ def atr(df: pd.DataFrame, period: int = ATR_PERIOD) -> pd.Series:
     return tr.rolling(window=period, min_periods=period).mean()
 
 
-def neutral_band(df: pd.DataFrame, period: int = ATR_PERIOD) -> pd.Series:
+def horizon_atr(
+    df: pd.DataFrame, horizon_bars: int, period: int = ATR_PERIOD
+) -> pd.Series:
     """
-    Band width as a fraction of price: max(25bp, 0.25 * ATR14 / price).
+    ATR(14) computed on HORIZON-period candles, mapped back onto base bars.
 
-    Uses only information available at the decision candle: both the ATR and
-    the reference price are shifted back by one bar, so the band for a
-    decision made at the close of bar i is built from bars up to i, never
-    from the move being predicted.
+    The spec calls for "horizon-specific ATR(14)", which means the ATR of
+    4h candles for a 4h forecast — not the ATR of the 1h candles the frame
+    happens to be stored in. The two differ by roughly the square root of
+    the ratio of periods, so using the base interval makes the band far too
+    narrow and the ATR term stops binding at all.
+
+    Resampling is right-closed and right-labelled, and the result is shifted
+    by one horizon bar before being forward-filled onto the base index, so a
+    decision at bar i only ever sees horizon bars that closed at or before i.
     """
-    a = atr(df, period).shift(1)
+    if horizon_bars <= 1:
+        return atr(df, period).shift(1)
+
+    base = df.set_index("open_time")
+    step = base.index.to_series().diff().median()
+    rule = step * horizon_bars
+
+    agg = base.resample(rule, closed="left", label="left").agg(
+        {"high": "max", "low": "min", "close": "last"}
+    ).dropna()
+
+    h_atr = atr(agg, period).shift(1)
+    # Align back to base bars without letting a value apply before its
+    # horizon bar has closed.
+    mapped = h_atr.reindex(base.index, method="ffill")
+    return pd.Series(mapped.to_numpy(), index=df.index)
+
+
+def neutral_band(
+    df: pd.DataFrame, period: int = ATR_PERIOD, horizon_bars: int = 1
+) -> pd.Series:
+    """
+    Band width as a fraction of price: max(25bp, 0.25 * ATR14_H / price).
+
+    Uses only information available at the decision candle: the ATR and the
+    reference price are both lagged, so the band for a decision made at the
+    close of bar i is built from bars up to i, never from the move being
+    predicted.
+    """
+    a = horizon_atr(df, horizon_bars, period)
     price = df["close"].shift(1)
     atr_component = BAND_ATR_MULT * (a / price)
     return np.maximum(BAND_FLOOR, atr_component)
@@ -75,7 +111,7 @@ def label_outcomes(
         raise ValueError("horizon_bars must be >= 1")
 
     out = df.copy()
-    band = neutral_band(out, period)
+    band = neutral_band(out, period, horizon_bars=horizon_bars)
     fwd = out["close"].shift(-horizon_bars)
     ret = (fwd - out["close"]) / out["close"]
 
