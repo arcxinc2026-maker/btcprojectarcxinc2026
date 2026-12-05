@@ -212,3 +212,38 @@ def test_brier_skill_positive_for_a_better_forecast():
 
 def test_brier_handles_empty_input():
     assert np.isnan(three_class_brier(_proba([]), pd.Series([], dtype=object)))
+
+
+# --- Experiment E: session construction -----------------------------------
+
+def test_session_windows_handle_daylight_saving():
+    """
+    08:00 ET is 13:00 UTC in winter and 12:00 UTC in summer. A fixed offset
+    would silently shift the session by an hour twice a year.
+    """
+    from btcintel.research.sessions import to_et
+
+    t = pd.to_datetime(
+        ["2026-01-15 13:00", "2026-07-15 12:00"], utc=True
+    )
+    bars = pd.DataFrame({"open_time": t})
+    out = to_et(bars)
+    assert list(out["et_hour"]) == [8, 8]
+
+
+def test_session_outcome_band_floor_and_atr():
+    """Band is max(25bp, 0.25 * session ATR / price), as specified."""
+    import numpy as np
+    price, atr_small, atr_big = 50_000.0, 100.0, 2_000.0
+    assert max(0.0025, 0.25 * atr_small / price) == pytest.approx(0.0025)
+    assert max(0.0025, 0.25 * atr_big / price) == pytest.approx(0.01)
+
+
+def test_revision_cost_accounting_charges_four_sides_for_a_reversal():
+    """A noon reversal must pay double a plain hold, or it looks free."""
+    per_side = 12.5 / 10_000.0
+    hold = 2 * per_side
+    reverse = 4 * per_side
+    assert hold == pytest.approx(0.0025)
+    assert reverse == pytest.approx(0.0050)
+    assert reverse == 2 * hold

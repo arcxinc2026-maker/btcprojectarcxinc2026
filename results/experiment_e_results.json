@@ -1,0 +1,1717 @@
+{
+  "generated_utc": "2026-12-05T02:47:38.729938+00:00",
+  "experiment": "E \u2014 US session directional forecasting",
+  "spec_commit": "a04ac16 (frozen before run)",
+  "research_venue": "Binance BTCUSDT",
+  "note": "Not validated Hyperliquid profitability.",
+  "sessions_built": 2130,
+  "sessions_complete": 2129,
+  "folds": 15,
+  "configurations": 6,
+  "macro_data": "not included \u2014 no free correctly-timestamped source verified",
+  "populations": {
+    "weekday": {
+      "sessions": 1520,
+      "class_distribution_am": {
+        "NEUTRAL": 0.396,
+        "DOWN": 0.3159,
+        "UP": 0.2881
+      },
+      "models": {
+        "M0_unconditional": {
+          "evaluated_sessions": 977,
+          "three_class_brier": 0.6694563454654728,
+          "baseline_brier_training_derived": 0.6694563454654728,
+          "brier_skill_vs_training_baseline": 0.0,
+          "reliability": [
+            {
+              "class": "DOWN",
+              "bin_mid": 0.25,
+              "n": 455,
+              "predicted": 0.29463017571171524,
+              "observed": 0.3230769230769231
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.35000000000000003,
+              "n": 522,
+              "predicted": 0.32824833239446033,
+              "observed": 0.32375478927203066
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.35000000000000003,
+              "n": 392,
+              "predicted": 0.3399743547859074,
+              "observed": 0.3877551020408163
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.45,
+              "n": 585,
+              "predicted": 0.43444850359244314,
+              "observed": 0.36752136752136755
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.25,
+              "n": 585,
+              "predicted": 0.2685020030755637,
+              "observed": 0.3145299145299145
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.35000000000000003,
+              "n": 392,
+              "predicted": 0.32423889557245306,
+              "observed": 0.28061224489795916
+            }
+          ],
+          "folds": [
+            {
+              "fold": 0,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-01-01"
+            },
+            {
+              "fold": 1,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-04-01"
+            },
+            {
+              "fold": 2,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-07-01"
+            },
+            {
+              "fold": 3,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-10-01"
+            },
+            {
+              "fold": 4,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-01-01"
+            },
+            {
+              "fold": 5,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-04-01"
+            },
+            {
+              "fold": 6,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-07-01"
+            },
+            {
+              "fold": 7,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-10-01"
+            },
+            {
+              "fold": 8,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-01-01"
+            },
+            {
+              "fold": 9,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-04-01"
+            },
+            {
+              "fold": 10,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-07-01"
+            },
+            {
+              "fold": 11,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-10-01"
+            },
+            {
+              "fold": 12,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-01-01"
+            },
+            {
+              "fold": 13,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-04-01"
+            },
+            {
+              "fold": 14,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-07-01"
+            }
+          ],
+          "verdict": "INCONCLUSIVE",
+          "reason": "entry gate admitted no trades",
+          "trades": 0
+        },
+        "M1_momentum": {
+          "evaluated_sessions": 977,
+          "three_class_brier": 0.694672387790794,
+          "baseline_brier_training_derived": 0.6694563454654728,
+          "brier_skill_vs_training_baseline": -0.037666447552735516,
+          "reliability": [
+            {
+              "class": "DOWN",
+              "bin_mid": 0.05,
+              "n": 24,
+              "predicted": 0.003432251442584453,
+              "observed": 0.25
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.15000000000000002,
+              "n": 55,
+              "predicted": 0.17989419979263196,
+              "observed": 0.2545454545454545
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.25,
+              "n": 332,
+              "predicted": 0.26456496381511985,
+              "observed": 0.34036144578313254
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.35000000000000003,
+              "n": 407,
+              "predicted": 0.3487122041394405,
+              "observed": 0.3415233415233415
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.45,
+              "n": 119,
+              "predicted": 0.43127731401438274,
+              "observed": 0.3025210084033613
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.55,
+              "n": 25,
+              "predicted": 0.5343608048842422,
+              "observed": 0.24
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.25,
+              "n": 205,
+              "predicted": 0.2743482253718382,
+              "observed": 0.3951219512195122
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.35000000000000003,
+              "n": 378,
+              "predicted": 0.3601632138987701,
+              "observed": 0.38095238095238093
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.45,
+              "n": 285,
+              "predicted": 0.445156011828632,
+              "observed": 0.35789473684210527
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.55,
+              "n": 67,
+              "predicted": 0.5285881780786912,
+              "observed": 0.43283582089552236
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.05,
+              "n": 26,
+              "predicted": 0.025287469893684446,
+              "observed": 0.3076923076923077
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.15000000000000002,
+              "n": 71,
+              "predicted": 0.16432329208074936,
+              "observed": 0.29577464788732394
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.25,
+              "n": 412,
+              "predicted": 0.26652752101374455,
+              "observed": 0.2936893203883495
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.35000000000000003,
+              "n": 387,
+              "predicted": 0.3353317167205212,
+              "observed": 0.2997416020671835
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.45,
+              "n": 42,
+              "predicted": 0.4297490210675547,
+              "observed": 0.2857142857142857
+            }
+          ],
+          "folds": [
+            {
+              "fold": 0,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-01-01"
+            },
+            {
+              "fold": 1,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-04-01"
+            },
+            {
+              "fold": 2,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-07-01"
+            },
+            {
+              "fold": 3,
+              "trades": 5,
+              "total_net": -0.032820406087087625,
+              "start": "2023-10-01"
+            },
+            {
+              "fold": 4,
+              "trades": 1,
+              "total_net": -0.013474573819471534,
+              "start": "2024-01-01"
+            },
+            {
+              "fold": 5,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-04-01"
+            },
+            {
+              "fold": 6,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-07-01"
+            },
+            {
+              "fold": 7,
+              "trades": 2,
+              "total_net": 0.014427732512860895,
+              "start": "2024-10-01"
+            },
+            {
+              "fold": 8,
+              "trades": 5,
+              "total_net": -0.006203702785358355,
+              "start": "2025-01-01"
+            },
+            {
+              "fold": 9,
+              "trades": 1,
+              "total_net": -0.009515463504114972,
+              "start": "2025-04-01"
+            },
+            {
+              "fold": 10,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-07-01"
+            },
+            {
+              "fold": 11,
+              "trades": 21,
+              "total_net": -0.014854900363903373,
+              "start": "2025-10-01"
+            },
+            {
+              "fold": 12,
+              "trades": 1,
+              "total_net": -0.0053945039984371595,
+              "start": "2026-01-01"
+            },
+            {
+              "fold": 13,
+              "trades": 2,
+              "total_net": -0.0016069577922394017,
+              "start": "2026-04-01"
+            },
+            {
+              "fold": 14,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-07-01"
+            }
+          ],
+          "verdict": "NO-GO",
+          "failed": [
+            "38 trades < 300",
+            "net PF 0.704 < 1.30",
+            "stressed PF 0.525 < 1.10",
+            "95% CI lower bound not positive",
+            "profitable folds 7% < 75%",
+            "Brier skill -0.0377 < 0.05"
+          ],
+          "policy_a": {
+            "trades": 38,
+            "win_rate": 0.4473684210526316,
+            "net_profit_factor": 0.7040689144259011,
+            "net_expectancy_bps": -18.27441469414514,
+            "max_drawdown": -0.09108227871901495,
+            "ci95_low_bps": -50.15788118136003,
+            "ci95_high_bps": 19.484091036264633
+          },
+          "policy_b": {
+            "trades": 38,
+            "win_rate": 0.47368421052631576,
+            "net_profit_factor": 0.8965221692314286,
+            "net_expectancy_bps": -4.122146328796778,
+            "max_drawdown": -0.05224307137100473,
+            "ci95_low_bps": -30.95845648898323,
+            "ci95_high_bps": 32.56098586938604
+          },
+          "policy_a_stressed": {
+            "trades": 38,
+            "win_rate": 0.4473684210526316,
+            "net_profit_factor": 0.5249344816643002,
+            "net_expectancy_bps": -33.27441469414514,
+            "max_drawdown": -0.133082278719015,
+            "ci95_low_bps": -65.15788118136003,
+            "ci95_high_bps": 4.484091036264631
+          },
+          "revision_actions": {
+            "flat": 35,
+            "hold": 3
+          },
+          "paired_b_minus_a_bps": 14.152268365348359,
+          "paired_ci95_low_bps": -16.486856747606108,
+          "paired_ci95_high_bps": 44.34363369182836,
+          "revision_improves": false,
+          "long_trades": 23,
+          "short_trades": 15,
+          "long_expectancy_bps": -21.34774387239462,
+          "short_expectancy_bps": -13.561976620829276,
+          "profitable_fold_rate": 0.06666666666666667,
+          "cost_sensitivity": {
+            "0bps": {
+              "net_profit_factor": 1.1363926017631099,
+              "net_expectancy_bps": 6.725585305854863
+            },
+            "13bps": {
+              "net_profit_factor": 0.8868222643565488,
+              "net_expectancy_bps": -6.27441469414513
+            },
+            "19bps": {
+              "net_profit_factor": 0.7902162060169462,
+              "net_expectancy_bps": -12.27441469414513
+            },
+            "25bps": {
+              "net_profit_factor": 0.7040689144259011,
+              "net_expectancy_bps": -18.27441469414514
+            },
+            "40bps": {
+              "net_profit_factor": 0.5249344816643002,
+              "net_expectancy_bps": -33.27441469414514
+            }
+          }
+        },
+        "M2_mean_reversion": {
+          "evaluated_sessions": 977,
+          "three_class_brier": 0.6815177833438751,
+          "baseline_brier_training_derived": 0.6694563454654728,
+          "brier_skill_vs_training_baseline": -0.01801676533518548,
+          "reliability": [
+            {
+              "class": "DOWN",
+              "bin_mid": 0.15000000000000002,
+              "n": 31,
+              "predicted": 0.17692504975216242,
+              "observed": 0.22580645161290322
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.25,
+              "n": 212,
+              "predicted": 0.26260787022938176,
+              "observed": 0.33962264150943394
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.35000000000000003,
+              "n": 635,
+              "predicted": 0.34255256596922984,
+              "observed": 0.32440944881889766
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.45,
+              "n": 79,
+              "predicted": 0.4222976523616891,
+              "observed": 0.3291139240506329
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.15000000000000002,
+              "n": 21,
+              "predicted": 0.17408408653889865,
+              "observed": 0.42857142857142855
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.25,
+              "n": 184,
+              "predicted": 0.27011143585551683,
+              "observed": 0.33152173913043476
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.35000000000000003,
+              "n": 349,
+              "predicted": 0.35593987054369647,
+              "observed": 0.3753581661891118
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.45,
+              "n": 329,
+              "predicted": 0.4386074736188327,
+              "observed": 0.39209726443769
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.55,
+              "n": 47,
+              "predicted": 0.5396551281737723,
+              "observed": 0.44680851063829785
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.6500000000000001,
+              "n": 23,
+              "predicted": 0.6424071893457236,
+              "observed": 0.43478260869565216
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.15000000000000002,
+              "n": 34,
+              "predicted": 0.14893670143053767,
+              "observed": 0.23529411764705882
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.25,
+              "n": 490,
+              "predicted": 0.2551745215439745,
+              "observed": 0.2857142857142857
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.35000000000000003,
+              "n": 365,
+              "predicted": 0.3415872889975066,
+              "observed": 0.3287671232876712
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.45,
+              "n": 45,
+              "predicted": 0.4211351159629641,
+              "observed": 0.17777777777777778
+            }
+          ],
+          "folds": [
+            {
+              "fold": 0,
+              "trades": 1,
+              "total_net": -0.007681305414144411,
+              "start": "2023-01-01"
+            },
+            {
+              "fold": 1,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-04-01"
+            },
+            {
+              "fold": 2,
+              "trades": 4,
+              "total_net": -0.03503052720080933,
+              "start": "2023-07-01"
+            },
+            {
+              "fold": 3,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-10-01"
+            },
+            {
+              "fold": 4,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-01-01"
+            },
+            {
+              "fold": 5,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-04-01"
+            },
+            {
+              "fold": 6,
+              "trades": 2,
+              "total_net": 0.03531783561275293,
+              "start": "2024-07-01"
+            },
+            {
+              "fold": 7,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-10-01"
+            },
+            {
+              "fold": 8,
+              "trades": 2,
+              "total_net": -0.03299886162480269,
+              "start": "2025-01-01"
+            },
+            {
+              "fold": 9,
+              "trades": 1,
+              "total_net": 0.04200490370859561,
+              "start": "2025-04-01"
+            },
+            {
+              "fold": 10,
+              "trades": 1,
+              "total_net": 0.0037007792268072847,
+              "start": "2025-07-01"
+            },
+            {
+              "fold": 11,
+              "trades": 2,
+              "total_net": -0.03874885825874463,
+              "start": "2025-10-01"
+            },
+            {
+              "fold": 12,
+              "trades": 2,
+              "total_net": 0.007199916279394314,
+              "start": "2026-01-01"
+            },
+            {
+              "fold": 13,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-04-01"
+            },
+            {
+              "fold": 14,
+              "trades": 3,
+              "total_net": 0.09272793036756616,
+              "start": "2026-07-01"
+            }
+          ],
+          "verdict": "NO-GO",
+          "failed": [
+            "18 trades < 300",
+            "95% CI lower bound not positive",
+            "profitable folds 33% < 75%",
+            "Brier skill -0.0180 < 0.05"
+          ],
+          "policy_a": {
+            "trades": 18,
+            "win_rate": 0.5,
+            "net_profit_factor": 1.3789770865936186,
+            "net_expectancy_bps": 36.93989594256401,
+            "max_drawdown": -0.08756861836158364,
+            "ci95_low_bps": NaN,
+            "ci95_high_bps": NaN
+          },
+          "policy_b": {
+            "trades": 18,
+            "win_rate": 0.5555555555555556,
+            "net_profit_factor": 2.0326090425716785,
+            "net_expectancy_bps": 62.01456635778971,
+            "max_drawdown": -0.04267118122678286,
+            "ci95_low_bps": NaN,
+            "ci95_high_bps": NaN
+          },
+          "policy_a_stressed": {
+            "trades": 18,
+            "win_rate": 0.5,
+            "net_profit_factor": 1.209005857119706,
+            "net_expectancy_bps": 21.939895942564004,
+            "max_drawdown": -0.09407448863903985,
+            "ci95_low_bps": NaN,
+            "ci95_high_bps": NaN
+          },
+          "revision_actions": {
+            "flat": 12,
+            "hold": 5,
+            "reverse": 1
+          },
+          "paired_b_minus_a_bps": 25.074670415225704,
+          "paired_ci95_low_bps": null,
+          "paired_ci95_high_bps": null,
+          "revision_improves": false,
+          "long_trades": 17,
+          "short_trades": 1,
+          "long_expectancy_bps": 36.93590204106349,
+          "short_expectancy_bps": 37.00779226807285,
+          "profitable_fold_rate": 0.3333333333333333,
+          "cost_sensitivity": {
+            "0bps": {
+              "net_profit_factor": 1.7289393177158923,
+              "net_expectancy_bps": 61.939895942564014
+            },
+            "13bps": {
+              "net_profit_factor": 1.5350222494795445,
+              "net_expectancy_bps": 48.939895942564014
+            },
+            "19bps": {
+              "net_profit_factor": 1.4545220432756925,
+              "net_expectancy_bps": 42.93989594256403
+            },
+            "25bps": {
+              "net_profit_factor": 1.3789770865936186,
+              "net_expectancy_bps": 36.93989594256401
+            },
+            "40bps": {
+              "net_profit_factor": 1.209005857119706,
+              "net_expectancy_bps": 21.939895942564004
+            }
+          }
+        },
+        "M3_ohlcv_structure": {
+          "evaluated_sessions": 977,
+          "three_class_brier": 0.6867982835803181,
+          "baseline_brier_training_derived": 0.6694563454654728,
+          "brier_skill_vs_training_baseline": -0.02590450928176269,
+          "reliability": [
+            {
+              "class": "DOWN",
+              "bin_mid": 0.15000000000000002,
+              "n": 27,
+              "predicted": 0.16345733037617005,
+              "observed": 0.18518518518518517
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.25,
+              "n": 308,
+              "predicted": 0.26517132196870835,
+              "observed": 0.3051948051948052
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.35000000000000003,
+              "n": 461,
+              "predicted": 0.34735784425224064,
+              "observed": 0.34490238611713664
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.45,
+              "n": 135,
+              "predicted": 0.43840438409492904,
+              "observed": 0.32592592592592595
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.05,
+              "n": 31,
+              "predicted": 0.0024742885788015534,
+              "observed": 0.25806451612903225
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.25,
+              "n": 168,
+              "predicted": 0.2730267701050237,
+              "observed": 0.38095238095238093
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.35000000000000003,
+              "n": 372,
+              "predicted": 0.3512035181573192,
+              "observed": 0.3602150537634409
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.45,
+              "n": 308,
+              "predicted": 0.43824573619599616,
+              "observed": 0.4155844155844156
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.55,
+              "n": 62,
+              "predicted": 0.5419718496588533,
+              "observed": 0.3548387096774194
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.6500000000000001,
+              "n": 20,
+              "predicted": 0.6531527518497426,
+              "observed": 0.35
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.05,
+              "n": 40,
+              "predicted": 0.003537382744407058,
+              "observed": 0.25
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.15000000000000002,
+              "n": 43,
+              "predicted": 0.1770988973862184,
+              "observed": 0.37209302325581395
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.25,
+              "n": 417,
+              "predicted": 0.25784334556342703,
+              "observed": 0.290167865707434
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.35000000000000003,
+              "n": 398,
+              "predicted": 0.33659735150618725,
+              "observed": 0.2964824120603015
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.45,
+              "n": 40,
+              "predicted": 0.43652099121178106,
+              "observed": 0.275
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.55,
+              "n": 27,
+              "predicted": 0.5581759531073915,
+              "observed": 0.37037037037037035
+            }
+          ],
+          "folds": [
+            {
+              "fold": 0,
+              "trades": 5,
+              "total_net": -0.013906611437739014,
+              "start": "2023-01-01"
+            },
+            {
+              "fold": 1,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-04-01"
+            },
+            {
+              "fold": 2,
+              "trades": 1,
+              "total_net": 0.013357858360234344,
+              "start": "2023-07-01"
+            },
+            {
+              "fold": 3,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-10-01"
+            },
+            {
+              "fold": 4,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-01-01"
+            },
+            {
+              "fold": 5,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-04-01"
+            },
+            {
+              "fold": 6,
+              "trades": 2,
+              "total_net": -0.07779766204876049,
+              "start": "2024-07-01"
+            },
+            {
+              "fold": 7,
+              "trades": 3,
+              "total_net": 0.03426723101787083,
+              "start": "2024-10-01"
+            },
+            {
+              "fold": 8,
+              "trades": 3,
+              "total_net": -0.0009232136004247368,
+              "start": "2025-01-01"
+            },
+            {
+              "fold": 9,
+              "trades": 3,
+              "total_net": 0.0654639376165444,
+              "start": "2025-04-01"
+            },
+            {
+              "fold": 10,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-07-01"
+            },
+            {
+              "fold": 11,
+              "trades": 2,
+              "total_net": -0.020884844783618624,
+              "start": "2025-10-01"
+            },
+            {
+              "fold": 12,
+              "trades": 2,
+              "total_net": 0.05985134675038262,
+              "start": "2026-01-01"
+            },
+            {
+              "fold": 13,
+              "trades": 3,
+              "total_net": -0.016377719918012783,
+              "start": "2026-04-01"
+            },
+            {
+              "fold": 14,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-07-01"
+            }
+          ],
+          "verdict": "NO-GO",
+          "failed": [
+            "24 trades < 300",
+            "net PF 1.241 < 1.30",
+            "stressed PF 1.035 < 1.10",
+            "95% CI lower bound not positive",
+            "profitable folds 27% < 75%",
+            "Brier skill -0.0259 < 0.05"
+          ],
+          "policy_a": {
+            "trades": 24,
+            "win_rate": 0.4583333333333333,
+            "net_profit_factor": 1.2411322813247205,
+            "net_expectancy_bps": 17.937634148531895,
+            "max_drawdown": -0.07779766204876049,
+            "ci95_low_bps": -60.24516626954837,
+            "ci95_high_bps": 104.83967503030479
+          },
+          "policy_b": {
+            "trades": 24,
+            "win_rate": 0.4583333333333333,
+            "net_profit_factor": 0.9655917880670097,
+            "net_expectancy_bps": -2.5977810567677793,
+            "max_drawdown": -0.10284195781758325,
+            "ci95_low_bps": -103.00429511525687,
+            "ci95_high_bps": 66.60017765845606
+          },
+          "policy_a_stressed": {
+            "trades": 24,
+            "win_rate": 0.4166666666666667,
+            "net_profit_factor": 1.035379917106324,
+            "net_expectancy_bps": 2.9376341485318895,
+            "max_drawdown": -0.08518493766035481,
+            "ci95_low_bps": -75.24516626954838,
+            "ci95_high_bps": 89.83967503030478
+          },
+          "revision_actions": {
+            "flat": 20,
+            "hold": 4
+          },
+          "paired_b_minus_a_bps": -20.535415205299675,
+          "paired_ci95_low_bps": -72.34580007785917,
+          "paired_ci95_high_bps": -3.8198657548875743,
+          "revision_improves": false,
+          "long_trades": 12,
+          "short_trades": 12,
+          "long_expectancy_bps": 76.62980390568833,
+          "short_expectancy_bps": -40.75453560862455,
+          "profitable_fold_rate": 0.26666666666666666,
+          "cost_sensitivity": {
+            "0bps": {
+              "net_profit_factor": 1.7056595659648113,
+              "net_expectancy_bps": 42.9376341485319
+            },
+            "13bps": {
+              "net_profit_factor": 1.4409779505597866,
+              "net_expectancy_bps": 29.9376341485319
+            },
+            "19bps": {
+              "net_profit_factor": 1.336490132417115,
+              "net_expectancy_bps": 23.93763414853191
+            },
+            "25bps": {
+              "net_profit_factor": 1.2411322813247205,
+              "net_expectancy_bps": 17.937634148531895
+            },
+            "40bps": {
+              "net_profit_factor": 1.035379917106324,
+              "net_expectancy_bps": 2.9376341485318895
+            }
+          }
+        },
+        "M4_plus_derivatives": {
+          "evaluated_sessions": 977,
+          "three_class_brier": 0.6893104754055903,
+          "baseline_brier_training_derived": 0.6694563454654728,
+          "brier_skill_vs_training_baseline": -0.029657094259541106,
+          "reliability": [
+            {
+              "class": "DOWN",
+              "bin_mid": 0.15000000000000002,
+              "n": 55,
+              "predicted": 0.16761552996362813,
+              "observed": 0.23636363636363636
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.25,
+              "n": 303,
+              "predicted": 0.26027234368194446,
+              "observed": 0.3333333333333333
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.35000000000000003,
+              "n": 450,
+              "predicted": 0.3502022466756101,
+              "observed": 0.33555555555555555
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.45,
+              "n": 112,
+              "predicted": 0.43633062127542616,
+              "observed": 0.33035714285714285
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.55,
+              "n": 31,
+              "predicted": 0.552303929113795,
+              "observed": 0.22580645161290322
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.05,
+              "n": 29,
+              "predicted": 7.23819092674592e-05,
+              "observed": 0.3103448275862069
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.15000000000000002,
+              "n": 25,
+              "predicted": 0.1706126098537413,
+              "observed": 0.2
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.25,
+              "n": 181,
+              "predicted": 0.273486965373023,
+              "observed": 0.40331491712707185
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.35000000000000003,
+              "n": 322,
+              "predicted": 0.36142897758839915,
+              "observed": 0.3695652173913043
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.45,
+              "n": 329,
+              "predicted": 0.4374429447454751,
+              "observed": 0.3799392097264438
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.55,
+              "n": 70,
+              "predicted": 0.5358683582426851,
+              "observed": 0.38571428571428573
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.05,
+              "n": 24,
+              "predicted": 0.029537099747002766,
+              "observed": 0.4166666666666667
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.15000000000000002,
+              "n": 73,
+              "predicted": 0.17181781338338303,
+              "observed": 0.2328767123287671
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.25,
+              "n": 377,
+              "predicted": 0.24582188805853483,
+              "observed": 0.2891246684350133
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.35000000000000003,
+              "n": 413,
+              "predicted": 0.344847991637091,
+              "observed": 0.3050847457627119
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.45,
+              "n": 59,
+              "predicted": 0.4359034189815598,
+              "observed": 0.3220338983050847
+            }
+          ],
+          "folds": [
+            {
+              "fold": 0,
+              "trades": 1,
+              "total_net": 0.00025935823782158524,
+              "start": "2023-01-01"
+            },
+            {
+              "fold": 1,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-04-01"
+            },
+            {
+              "fold": 2,
+              "trades": 2,
+              "total_net": -0.004037654050283996,
+              "start": "2023-07-01"
+            },
+            {
+              "fold": 3,
+              "trades": 3,
+              "total_net": -0.008518627600356427,
+              "start": "2023-10-01"
+            },
+            {
+              "fold": 4,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-01-01"
+            },
+            {
+              "fold": 5,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-04-01"
+            },
+            {
+              "fold": 6,
+              "trades": 1,
+              "total_net": -0.03365186028853456,
+              "start": "2024-07-01"
+            },
+            {
+              "fold": 7,
+              "trades": 6,
+              "total_net": 0.05844904215913406,
+              "start": "2024-10-01"
+            },
+            {
+              "fold": 8,
+              "trades": 3,
+              "total_net": -0.0009232136004247368,
+              "start": "2025-01-01"
+            },
+            {
+              "fold": 9,
+              "trades": 3,
+              "total_net": 0.028258183862698905,
+              "start": "2025-04-01"
+            },
+            {
+              "fold": 10,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-07-01"
+            },
+            {
+              "fold": 11,
+              "trades": 2,
+              "total_net": -0.020884844783618624,
+              "start": "2025-10-01"
+            },
+            {
+              "fold": 12,
+              "trades": 2,
+              "total_net": 0.007199916279394314,
+              "start": "2026-01-01"
+            },
+            {
+              "fold": 13,
+              "trades": 4,
+              "total_net": -0.009145268710413535,
+              "start": "2026-04-01"
+            },
+            {
+              "fold": 14,
+              "trades": 1,
+              "total_net": -0.003448018219238511,
+              "start": "2026-07-01"
+            }
+          ],
+          "verdict": "NO-GO",
+          "failed": [
+            "28 trades < 300",
+            "net PF 1.063 < 1.30",
+            "stressed PF 0.882 < 1.10",
+            "95% CI lower bound not positive",
+            "profitable folds 27% < 75%",
+            "Brier skill -0.0297 < 0.05"
+          ],
+          "policy_a": {
+            "trades": 28,
+            "win_rate": 0.42857142857142855,
+            "net_profit_factor": 1.062925993097343,
+            "net_expectancy_bps": 4.841790459349458,
+            "max_drawdown": -0.08345132473235434,
+            "ci95_low_bps": -30.917108638784697,
+            "ci95_high_bps": 59.72438485368824
+          },
+          "policy_b": {
+            "trades": 28,
+            "win_rate": 0.5,
+            "net_profit_factor": 1.3338194314055376,
+            "net_expectancy_bps": 24.591515106239356,
+            "max_drawdown": -0.10839236949889791,
+            "ci95_low_bps": -33.31920085509617,
+            "ci95_high_bps": 115.52649926809953
+          },
+          "policy_a_stressed": {
+            "trades": 28,
+            "win_rate": 0.39285714285714285,
+            "net_profit_factor": 0.8818245589173451,
+            "net_expectancy_bps": -10.158209540650546,
+            "max_drawdown": -0.09095132473235433,
+            "ci95_low_bps": -45.91710863878471,
+            "ci95_high_bps": 44.724384853688235
+          },
+          "revision_actions": {
+            "flat": 24,
+            "hold": 3,
+            "reverse": 1
+          },
+          "paired_b_minus_a_bps": 19.74972464688991,
+          "paired_ci95_low_bps": -37.61556089510586,
+          "paired_ci95_high_bps": 99.1272971232003,
+          "revision_improves": false,
+          "long_trades": 18,
+          "short_trades": 10,
+          "long_expectancy_bps": 16.287809040790133,
+          "short_expectancy_bps": -15.761042987243764,
+          "profitable_fold_rate": 0.26666666666666666,
+          "cost_sensitivity": {
+            "0bps": {
+              "net_profit_factor": 1.4711510049248409,
+              "net_expectancy_bps": 29.84179045934946
+            },
+            "13bps": {
+              "net_profit_factor": 1.2395622844359546,
+              "net_expectancy_bps": 16.84179045934946
+            },
+            "19bps": {
+              "net_profit_factor": 1.1474739837590628,
+              "net_expectancy_bps": 10.841790459349465
+            },
+            "25bps": {
+              "net_profit_factor": 1.062925993097343,
+              "net_expectancy_bps": 4.841790459349458
+            },
+            "40bps": {
+              "net_profit_factor": 0.8818245589173451,
+              "net_expectancy_bps": -10.158209540650546
+            }
+          }
+        },
+        "M5_plus_cvd": {
+          "evaluated_sessions": 977,
+          "three_class_brier": 0.6909183194204319,
+          "baseline_brier_training_derived": 0.6694563454654728,
+          "brier_skill_vs_training_baseline": -0.032058810257503234,
+          "reliability": [
+            {
+              "class": "DOWN",
+              "bin_mid": 0.15000000000000002,
+              "n": 46,
+              "predicted": 0.1709090165983521,
+              "observed": 0.2826086956521739
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.25,
+              "n": 289,
+              "predicted": 0.2620173355528383,
+              "observed": 0.31833910034602075
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.35000000000000003,
+              "n": 460,
+              "predicted": 0.3471649646943635,
+              "observed": 0.33695652173913043
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.45,
+              "n": 125,
+              "predicted": 0.4317358984995131,
+              "observed": 0.336
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.55,
+              "n": 33,
+              "predicted": 0.543853681886561,
+              "observed": 0.30303030303030304
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.05,
+              "n": 37,
+              "predicted": 0.0042790093703829685,
+              "observed": 0.35135135135135137
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.25,
+              "n": 166,
+              "predicted": 0.2748353304824838,
+              "observed": 0.40963855421686746
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.35000000000000003,
+              "n": 343,
+              "predicted": 0.36176200234909767,
+              "observed": 0.3673469387755102
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.45,
+              "n": 319,
+              "predicted": 0.4375695198344738,
+              "observed": 0.3667711598746082
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.55,
+              "n": 78,
+              "predicted": 0.5333853199138244,
+              "observed": 0.3974358974358974
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.05,
+              "n": 31,
+              "predicted": 0.018198055724518575,
+              "observed": 0.3225806451612903
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.15000000000000002,
+              "n": 91,
+              "predicted": 0.16189934327092578,
+              "observed": 0.3076923076923077
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.25,
+              "n": 361,
+              "predicted": 0.2484417893755702,
+              "observed": 0.27977839335180055
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.35000000000000003,
+              "n": 418,
+              "predicted": 0.3421518366998692,
+              "observed": 0.29904306220095694
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.45,
+              "n": 51,
+              "predicted": 0.44301586044468244,
+              "observed": 0.3333333333333333
+            }
+          ],
+          "folds": [
+            {
+              "fold": 0,
+              "trades": 1,
+              "total_net": -0.007869187665506648,
+              "start": "2023-01-01"
+            },
+            {
+              "fold": 1,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-04-01"
+            },
+            {
+              "fold": 2,
+              "trades": 2,
+              "total_net": -0.03004487405358846,
+              "start": "2023-07-01"
+            },
+            {
+              "fold": 3,
+              "trades": 2,
+              "total_net": 0.003025612058028097,
+              "start": "2023-10-01"
+            },
+            {
+              "fold": 4,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-01-01"
+            },
+            {
+              "fold": 5,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-04-01"
+            },
+            {
+              "fold": 6,
+              "trades": 1,
+              "total_net": -0.03365186028853456,
+              "start": "2024-07-01"
+            },
+            {
+              "fold": 7,
+              "trades": 3,
+              "total_net": 0.04535176712405404,
+              "start": "2024-10-01"
+            },
+            {
+              "fold": 8,
+              "trades": 3,
+              "total_net": -0.0009232136004247368,
+              "start": "2025-01-01"
+            },
+            {
+              "fold": 9,
+              "trades": 2,
+              "total_net": 0.032489440204480635,
+              "start": "2025-04-01"
+            },
+            {
+              "fold": 10,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-07-01"
+            },
+            {
+              "fold": 11,
+              "trades": 1,
+              "total_net": -0.014928409733001411,
+              "start": "2025-10-01"
+            },
+            {
+              "fold": 12,
+              "trades": 2,
+              "total_net": 0.007199916279394314,
+              "start": "2026-01-01"
+            },
+            {
+              "fold": 13,
+              "trades": 5,
+              "total_net": -0.028442249693567165,
+              "start": "2026-04-01"
+            },
+            {
+              "fold": 14,
+              "trades": 3,
+              "total_net": -0.02209190515618758,
+              "start": "2026-07-01"
+            }
+          ],
+          "verdict": "NO-GO",
+          "failed": [
+            "25 trades < 300",
+            "net PF 0.793 < 1.30",
+            "stressed PF 0.670 < 1.10",
+            "95% CI lower bound not positive",
+            "profitable folds 27% < 75%",
+            "Brier skill -0.0321 < 0.05"
+          ],
+          "policy_a": {
+            "trades": 25,
+            "win_rate": 0.36,
+            "net_profit_factor": 0.7927213177164832,
+            "net_expectancy_bps": -19.953985809941397,
+            "max_drawdown": -0.07326363333995539,
+            "ci95_low_bps": -43.10243924248466,
+            "ci95_high_bps": 53.018572565080085
+          },
+          "policy_b": {
+            "trades": 25,
+            "win_rate": 0.48,
+            "net_profit_factor": 0.9223238701809835,
+            "net_expectancy_bps": -5.421725931443931,
+            "max_drawdown": -0.09332645426481262,
+            "ci95_low_bps": -49.89828013813696,
+            "ci95_high_bps": 62.364654990188335
+          },
+          "policy_a_stressed": {
+            "trades": 25,
+            "win_rate": 0.36,
+            "net_profit_factor": 0.669829476842781,
+            "net_expectancy_bps": -34.9539858099414,
+            "max_drawdown": -0.08577811180747685,
+            "ci95_low_bps": -58.102439242484664,
+            "ci95_high_bps": 38.01857256508007
+          },
+          "revision_actions": {
+            "flat": 21,
+            "hold": 4
+          },
+          "paired_b_minus_a_bps": 14.532259878497467,
+          "paired_ci95_low_bps": -28.317290210780335,
+          "paired_ci95_high_bps": 33.75203644665366,
+          "revision_improves": false,
+          "long_trades": 14,
+          "short_trades": 11,
+          "long_expectancy_bps": 32.43936346975842,
+          "short_expectancy_bps": -86.63643034774114,
+          "profitable_fold_rate": 0.26666666666666666,
+          "cost_sensitivity": {
+            "0bps": {
+              "net_profit_factor": 1.0628657840074698,
+              "net_expectancy_bps": 5.046014190058612
+            },
+            "13bps": {
+              "net_profit_factor": 0.9102121763406203,
+              "net_expectancy_bps": -7.953985809941391
+            },
+            "19bps": {
+              "net_profit_factor": 0.8490260775628015,
+              "net_expectancy_bps": -13.95398580994138
+            },
+            "25bps": {
+              "net_profit_factor": 0.7927213177164832,
+              "net_expectancy_bps": -19.953985809941397
+            },
+            "40bps": {
+              "net_profit_factor": 0.669829476842781,
+              "net_expectancy_bps": -34.9539858099414
+            }
+          }
+        }
+      }
+    },
+    "weekend": {
+      "sessions": 609,
+      "class_distribution_am": {
+        "NEUTRAL": 0.7339,
+        "UP": 0.1537,
+        "DOWN": 0.1124
+      },
+      "models": {
+        "M0_unconditional": {
+          "evaluated_sessions": 391,
+          "three_class_brier": 0.42387298367408305,
+          "baseline_brier_training_derived": 0.42387298367408305,
+          "brier_skill_vs_training_baseline": 0.0,
+          "reliability": [
+            {
+              "class": "DOWN",
+              "bin_mid": 0.05,
+              "n": 156,
+              "predicted": 0.08034346529065549,
+              "observed": 0.14102564102564102
+            },
+            {
+              "class": "DOWN",
+              "bin_mid": 0.15000000000000002,
+              "n": 235,
+              "predicted": 0.11758818703330509,
+              "observed": 0.09361702127659574
+            },
+            {
+              "class": "NEUTRAL",
+              "bin_mid": 0.75,
+              "n": 391,
+              "predicted": 0.7528613643392759,
+              "observed": 0.7365728900255755
+            },
+            {
+              "class": "UP",
+              "bin_mid": 0.15000000000000002,
+              "n": 391,
+              "predicted": 0.14441023530735086,
+              "observed": 0.15089514066496162
+            }
+          ],
+          "folds": [
+            {
+              "fold": 0,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-01-01"
+            },
+            {
+              "fold": 1,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-04-01"
+            },
+            {
+              "fold": 2,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-07-01"
+            },
+            {
+              "fold": 3,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2023-10-01"
+            },
+            {
+              "fold": 4,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-01-01"
+            },
+            {
+              "fold": 5,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-04-01"
+            },
+            {
+              "fold": 6,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-07-01"
+            },
+            {
+              "fold": 7,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2024-10-01"
+            },
+            {
+              "fold": 8,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-01-01"
+            },
+            {
+              "fold": 9,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-04-01"
+            },
+            {
+              "fold": 10,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-07-01"
+            },
+            {
+              "fold": 11,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2025-10-01"
+            },
+            {
+              "fold": 12,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-01-01"
+            },
+            {
+              "fold": 13,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-04-01"
+            },
+            {
+              "fold": 14,
+              "trades": 0,
+              "total_net": 0.0,
+              "start": "2026-07-01"
+            }
+          ],
+          "verdict": "INCONCLUSIVE",
+          "reason": "entry gate admitted no trades",
+          "trades": 0
+        },
+        "M1_momentum": {
+          "verdict": "INCONCLUSIVE",
+          "reason": "no fold produced a model"
+        },
+        "M2_mean_reversion": {
+          "verdict": "INCONCLUSIVE",
+          "reason": "no fold produced a model"
+        },
+        "M3_ohlcv_structure": {
+          "verdict": "INCONCLUSIVE",
+          "reason": "no fold produced a model"
+        },
+        "M4_plus_derivatives": {
+          "verdict": "INCONCLUSIVE",
+          "reason": "no fold produced a model"
+        },
+        "M5_plus_cvd": {
+          "verdict": "INCONCLUSIVE",
+          "reason": "no fold produced a model"
+        }
+      }
+    }
+  }
+}
