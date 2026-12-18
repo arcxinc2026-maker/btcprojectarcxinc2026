@@ -426,7 +426,7 @@ function setEdition(name, seed) {
 
 const SKY = { morning: ['#cfe8f5', '#f7e3c4'], afternoon: ['#8fc8ee', '#d4ecf8'], evening: ['#e8794a', '#f6c07a'], night: ['#121c44', '#26356a'] };
 const SLOTS = [24, 58, 100, 142, 196];
-const NO_TARGET = ['piano', 'telescope', 'cake', 'cat'];      // Gus owns these, so they can't be the thing to find
+const NO_TARGET = ['piano', 'telescope', 'cake', 'cat', 'dog'];   // Gus owns these (and Baby Richard is the only dog in the flat)      // Gus owns these, so they can't be the thing to find
 
 function gus(c, x, fy, pose, o) {
   o = o || {};
@@ -627,7 +627,7 @@ function whereClue(t) { return t.clue; }
 /* ================= building ten weeks ================= */
 let W = null;                           // the current world
 let DAYS = null;
-const makeDays = () => STORY.map((s, d) => ({ d, season: d < 35 ? 0 : 1, act: s[0], time: s[1], weather: s[2], fit: outfitFor(d), santa: santaFor(d), dark: DARK_DAYS.includes(d), stranger: STRANGER_DAYS.includes(d) }));
+const makeDays = () => STORY.map((s, d) => ({ d, season: d < 35 ? 0 : 1, act: s[0], time: s[1], weather: s[2], fit: outfitFor(d), santa: santaFor(d), dog: dogFor(d), dark: DARK_DAYS.includes(d), stranger: STRANGER_DAYS.includes(d) }));
 DAYS = makeDays();
 const weekOf = d => Math.floor(d / 7) + 1;
 /* the week gets harder: Monday is gentle, Sunday is the big one */
@@ -645,6 +645,7 @@ const levelOf = seed => WEEK[dowOf(seed)];
 const tiersFor = seed => levelOf(seed).tiers;
 function buildWorld(seed) {
   setEdition(editionFor(seed), seed);
+  const dogClues = seed >= 20261219 || seed < 10000000;   // today's puzzle keeps its clues; Baby Richard's clues start tomorrow
   const practice = seed < 10000000;                  // practice puzzles reshuffle the days, so they never rehearse the real ones
   const order = DAYS.map((_, i) => i);
   if (practice) { const RP = mulberry32(seed * 13 + 5); for (const [a, b] of [[0, 35], [35, 70]]) for (let i = b - 1; i > a; i--) { const j = a + ((RP() * (i - a + 1)) | 0); [order[i], order[j]] = [order[j], order[i]]; } }
@@ -677,6 +678,7 @@ function buildWorld(seed) {
       if (ACT_WORD[D.act] && count(q => q.act === D.act) >= 2) opts.push('While Gus is ' + ACT_WORD[D.act] + '.');
       const nf = count(q => q.fit === D.fit); if (nf >= 2 && nf <= 9) opts.push('While Gus is ' + FIT[D.fit].clue + '.');
       const ns = count(q => q.santa); if (D.santa && ns >= 2 && ns <= 9) opts.push('While Gus is wearing a Santa hat.');
+      const np = count(q => q.dog.pose === D.dog.pose); if (dogClues && np >= 2 && np <= 12) opts.push('While Baby Richard is ' + DOG_WORD[D.dog.pose] + '.');
       if (!opts.length) continue;
       place(id, 'easy', room, pickOne(opts)); return true;
     }
@@ -689,6 +691,8 @@ function buildWorld(seed) {
       if (WEATHER_WORD[D.weather]) opts.push(['A ' + WEATHER_WORD[D.weather] + ' ' + D.time + ' in ' + seasonWord(D.season) + '.', q => q.weather === D.weather && q.time === D.time && q.season === D.season]);
       if (ACT_WORD[D.act]) opts.push(['While Gus is ' + ACT_WORD[D.act] + ', in ' + seasonWord(D.season) + '.', q => q.act === D.act && q.season === D.season]);
       if (D.stranger) opts.push(['A day the stranger in the trench coat looks in.', q => q.stranger]);
+      if (dogClues) opts.push(['While Baby Richard is ' + DOG_WORD[D.dog.pose] + ', in ' + seasonWord(D.season) + '.', q => q.dog.pose === D.dog.pose && q.season === D.season]);
+      if (dogClues && D.dog.sweater) opts.push(['A ' + D.time + ' when Baby Richard wears his striped sweater.', q => q.dog.sweater && q.time === D.time]);
       opts.push([(/^[ae]/.test(D.time) ? 'An ' : 'A ') + D.time + ' in ' + seasonWord(D.season) + ', ' + FIT[D.fit].clue + '.', q => q.time === D.time && q.season === D.season && q.fit === D.fit]);
       const ok = shuffle(opts).find(([, t]) => { const n = count(t); return n >= 2 && n <= 10; });
       if (!ok) continue;
@@ -735,6 +739,70 @@ function sky(c, x0, y0, w, h, time, weather) {
   if (weather === 'cloud' || weather === 'rain' || weather === 'snow') { puff(c, x0 + w * 0.35, y0 + h * 0.25, 6, weather === 'rain' ? '#9aa3b5' : '#f4f4f6'); puff(c, x0 + w * 0.78, y0 + h * 0.42, 5, weather === 'rain' ? '#b8c0cf' : '#ffffff'); }
   if (weather === 'rain') { c.save(); c.strokeStyle = 'rgba(70,110,170,.75)'; c.lineWidth = 1; for (let i = 0; i < 12; i++) { const u = (i * 37 % w), v = ((i * 23 + ANIM * 60) % h); c.beginPath(); c.moveTo(x0 + u, y0 + v); c.lineTo(x0 + u - 2, y0 + v + 6); c.stroke(); } c.restore(); }
   if (weather === 'snow') { c.fillStyle = '#ffffff'; for (let i = 0; i < 16; i++) { const u = (i * 29 % w), v = ((i * 17 + ANIM * 14) % h); c.fillRect(x0 + u, y0 + v, 2, 2); } c.fillRect(x0, y0 + h - 5, w, 5); }
+}
+/* Baby Richard: Gus's wire-haired dachshund. Grizzled coat, bushy brows, a beard, and opinions. */
+const RICH = { coat: '#8B6A4A', dark: '#4E3A2A', grey: '#C9BBA4', nose: '#1d1a18', sweater: '#C8412F' };
+const DOG_WORD = { bed: 'asleep in his bed', rug: 'stretched out on the rug', window: 'watching out of the window', beg: 'begging for food', toy: 'playing with his ball' };
+function dogFor(d) {
+  const [act, time, weather] = STORY[d], R = mulberry32(d * 911 + 5), spring = d >= 35;
+  let pose;
+  if (['cook', 'bake', 'burnt', 'cocoa', 'coffee'].includes(act) && R() < 0.7) pose = 'beg';
+  else if (time === 'night' && R() < 0.6) pose = 'bed';
+  else pose = ['rug', 'window', 'toy', 'bed', 'window', 'rug'][(R() * 6) | 0];
+  const sweater = (!spring && R() < 0.55) || (weather === 'snow' && R() < 0.5);
+  return { pose, sweater };
+}
+function richard(c, pose, sweater, x, fy) {
+  c.save(); c.translate(x, fy); pen(c); c.lineWidth = 0.9;
+  const F = (col, path) => { c.fillStyle = col; c.beginPath(); path(); c.closePath(); c.fill(); c.stroke(); };
+  const fur = (x0, y0, w, h) => { c.save(); c.strokeStyle = RICH.dark; c.lineWidth = 0.6; for (let i = 0; i < 14; i++) { const u = x0 + ((i * 7.3) % w), v = y0 + ((i * 3.7) % h); c.beginPath(); c.moveTo(u, v); c.lineTo(u + 1.2, v - 1.6); c.stroke(); } c.restore(); };
+  const head = (hx, hy, flip) => {
+    c.save(); c.translate(hx, hy); if (flip) c.scale(-1, 1);
+    F(RICH.coat, () => c.ellipse(0, 0, 5.2, 4.6, 0, 0, TAU));                                     // skull
+    F(RICH.coat, () => { c.moveTo(2, -2.6); c.lineTo(11, -1.6); c.lineTo(11.5, 1.6); c.lineTo(2, 2.6); });   // long snout
+    F(RICH.grey, () => { c.moveTo(4, 1.6); c.lineTo(11.6, 1.4); c.lineTo(9.5, 5.2); c.lineTo(7, 3.8); c.lineTo(5, 5); });  // the beard
+    D(c, 11.6, -0.6, 1.5, RICH.nose, true);
+    F(RICH.dark, () => c.ellipse(-2.6, 2.6, 2.2, 4.4, 0.3, 0, TAU));                              // floppy ear
+    D(c, 2.6, -1.4, 0.9, RICH.nose, true);
+    c.save(); c.strokeStyle = RICH.grey; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(0.8, -3.2); c.lineTo(4.6, -2.6); c.stroke(); c.restore();   // the eyebrows
+    c.restore();
+  };
+  const jumper = (cx, cy, rx, ry) => { if (!sweater) return; c.save(); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.clip(); c.fillStyle = RICH.sweater; c.fillRect(cx - rx * 0.55, cy - ry - 1, rx * 1.15, ry * 2 + 2); c.fillStyle = '#F3E9D5'; for (let u = cx - rx * 0.4; u < cx + rx * 0.6; u += 3) c.fillRect(u, cy - ry - 1, 1.2, ry * 2 + 2); c.restore(); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.stroke(); };
+  if (pose === 'bed') {
+    F('#C8412F', () => c.ellipse(0, -3, 17, 5, 0, 0, TAU)); F('#E8D9BE', () => c.ellipse(0, -5, 13, 3.4, 0, 0, TAU));
+    F(RICH.coat, () => c.ellipse(-1, -8, 12, 5, 0, 0, TAU)); fur(-11, -12, 20, 7); jumper(-1, -8, 12, 5);
+    c.save(); c.translate(9, -9); c.rotate(0.25); F(RICH.coat, () => c.ellipse(0, 0, 4.6, 4, 0, 0, TAU)); F(RICH.coat, () => { c.moveTo(2, -2); c.lineTo(9.5, 0); c.lineTo(2, 2.5); }); F(RICH.grey, () => { c.moveTo(5, 1); c.lineTo(9.5, 0.8); c.lineTo(7, 3.4); }); D(c, 9.6, -0.2, 1.2, RICH.nose, true); F(RICH.dark, () => c.ellipse(-2, 2, 2, 3.6, 0.4, 0, TAU)); L(c, 1, -1.4, 4, -1, RICH.grey, 1.3); c.restore();
+    c.fillStyle = PAL.ink; c.font = 'italic 700 6px Georgia, serif'; c.fillText('z z', 12, -18);
+  } else if (pose === 'beg') {                       // sitting up on his haunches, very serious
+    for (const u of [-6, -2]) B(c, u, -4, 3.4, 4, RICH.dark);
+    L(c, -9, -3, -15, -8, RICH.coat, 2.2);
+    c.save(); c.translate(-1, -12); c.rotate(-1.0); F(RICH.coat, () => c.ellipse(0, 0, 12, 5.4, 0, 0, TAU)); fur(-10, -4, 18, 7); jumper(0, 0, 12, 5.4); c.restore();
+    B(c, 4.5, -17, 3, 5, RICH.dark); B(c, 8, -17, 3, 5, RICH.dark);
+    head(5, -24, false);
+  } else if (pose === 'rug') {                       // flat out, chin on his paws
+    L(c, -15, -4, -21, -6, RICH.coat, 2.2);
+    F(RICH.coat, () => c.ellipse(0, -4.4, 15, 4.4, 0, 0, TAU)); fur(-14, -8, 26, 6); jumper(0, -4.4, 15, 4.4);
+    B(c, 10, -2.4, 9, 2.4, RICH.dark);
+    c.save(); c.translate(17, -6); c.scale(0.95, 0.95); c.translate(-17, 6); head(17, -6.5, false); c.restore();
+  } else {
+    const flip = pose === 'window';                  // at the window he faces left
+    c.save(); if (flip) c.scale(-1, 1);
+    L(c, -15, -9, -21, -16, RICH.coat, 2.2);         // wiry tail
+    for (const u of [-11, -7, 7, 11]) B(c, u - 1.5, -5, 3, 5, RICH.dark);
+    F(RICH.coat, () => c.ellipse(0, -8, 15, 5.4, 0, 0, TAU)); fur(-14, -12, 26, 8); jumper(0, -8, 15, 5.4);
+    head(16, -14, false);
+    if (pose === 'toy') { D(c, 30, -3, 3.2, '#D94B38'); L(c, 28.5, -4.5, 31, -2, '#F3E9D5', 0.8); }
+    c.restore();
+  }
+  c.restore();
+}
+function drawRichard(c, r, x, y, fy) {
+  const g = r.day.dog; if (!g) return;
+  if (g.pose === 'rug') richard(c, 'rug', g.sweater, x + 44, fy);
+  else if (g.pose === 'window') richard(c, 'window', g.sweater, x + 66, fy);
+  else if (g.pose === 'bed') richard(c, 'bed', g.sweater, x + 186, fy);
+  else if (g.pose === 'beg') richard(c, 'beg', g.sweater, x + 168, fy);
+  else richard(c, 'toy', g.sweater, x + 172, fy);
 }
 function stranger(c, x, fy) { const s = '#6b5a45'; c.save(); c.translate(x, fy); pen(c); B(c, -7, -50, 14, 46, s); L(c, -7, -30, 7, -30, PAL.ink, 1.2); B(c, -5, -4, 4, 4, PAL.ink); B(c, 1, -4, 4, 4, PAL.ink); D(c, 0, -56, 6, PAL.skin); B(c, -10, -62, 20, 3, PAL.ink); B(c, -6, -70, 12, 8, PAL.ink); c.restore(); }
 function xmasTree(c, d, x, fy) {
@@ -800,6 +868,7 @@ function drawRoom(c, r) {
     if (d >= TREE_UP && d < TREE_DOWN) xmasTree(c, d, x + 36, fy);
     if (ED === 'xmas' && d >= 20 && d <= 27) for (const u of [176, 200]) { c.save(); c.translate(x + u, y + 42); F2(c, '#C8412F', () => { c.moveTo(-3, 0); c.lineTo(3, 0); c.lineTo(3, 9); c.lineTo(7, 11); c.lineTo(6, 14); c.lineTo(-3, 13); }); B(c, -3.5, -1, 7, 3, '#F3E9D5'); c.restore(); }
     ACTS[act](c, R, x, y, fy);
+    drawRichard(c, r, x, y, fy);
     if (r.day.stranger) stranger(c, x + 210, fy);
     if (d > CAT_DAY && !['cat', 'catread'].includes(act)) { const k = Math.min(1, 0.6 + (d - CAT_DAY) / 60); const spot = [[x + 92, fy - 34], [x + 150, fy - 32], [x + 60, fy - 1], [x + 186, fy - 39]][d % 4]; c.save(); c.translate(spot[0], spot[1]); c.scale(k, k); pen(c); gingerCat(c, 0, 0, d % 2 === 0); c.restore(); }
     for (const it of r.items) { c.save(); c.translate(x + SLOTS[it.slot], fy + 1); c.scale(1.7, 1.7); pen(c); SPECIALS[it.id].draw(c, 0, 0, looks(it.id), it.tint); c.restore(); }
@@ -824,8 +893,9 @@ function drawRoof(c) {
   if (W && W.edKey && W.edKey !== EDKEY) setEdition(W.ed, W.seed);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   c.fillStyle = PAL.ink; c.font = '800 58px "Bricolage Grotesque", Georgia, serif'; c.fillText("What's Gus Up To?", TX, 80);
-  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : ED === 'xmas' ? 'Christmas with Gus: ten weeks of winter. Read left to right, a day at a time.' : ED === 'gen' ? 'Ten brand-new weeks in the life of Gus, written fresh today.' : 'Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
+  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : ED === 'xmas' ? 'Christmas with Gus and Baby Richard. Read left to right, a day at a time.' : ED === 'gen' ? 'Ten brand-new weeks with Gus and Baby Richard, written fresh today.' : 'Ten weeks in the life of Gus and Baby Richard. Read left to right, a day at a time.', TX + 4, 112);
   const fits = ED === 'xmas' ? ['jumper', 'velvet', 'wintercoat', 'everyday', 'artist', 'weekend', 'breton', 'gentleman', 'pyjamas'] : ['everyday', 'breton', 'artist', 'gentleman', 'gardener', 'weekend', 'raincoat', 'summer', 'pyjamas'];
+  richard(c, 'stand', ED === 'xmas', TX + TWD - 30 - fits.length * 40 - 14, 134);
   fits.forEach((k, i) => { c.save(); c.translate(TX + TWD - 30 - (fits.length - 1 - i) * 40, 134); c.scale(0.95, 0.95); gus(c, 0, 0, 'stand', { fit: k, santa: ED === 'xmas' && k === 'jumper' }); c.restore(); });
 }
 function drawLobby(c) {}
