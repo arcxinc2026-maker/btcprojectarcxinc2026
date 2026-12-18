@@ -24,6 +24,32 @@ button{font:600 15px var(--body);color:var(--ink);cursor:pointer}
 button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+
+<style>
+#ex{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(8,12,28,.72);opacity:0;transition:opacity .25s}
+#ex.in{opacity:1}
+#ex[hidden],#jr[hidden],.chip[hidden]{display:none}
+#exPanel{width:min(94vw,calc((100vh - 24px) * .6));background:var(--window);border:3px solid var(--ink);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;transform:scale(.25);transition:transform .32s cubic-bezier(.2,.9,.3,1.15)}
+#ex.in #exPanel{transform:scale(1)}
+#exHead{display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-bottom:2px solid var(--ink);background:#f6cf5a}
+#exHead b{font:800 17px var(--display)}
+#exCount{font:800 14px var(--display);background:var(--ink);color:#f6cf5a;border-radius:999px;padding:4px 10px}
+#exCv{display:block;width:100%;aspect-ratio:360/560;touch-action:none;cursor:pointer}
+#exFoot{display:flex;justify-content:flex-end;padding:8px 12px;border-top:2px solid var(--ink)}
+#exFoot button{border:2px solid var(--ink);border-radius:999px;padding:7px 14px;background:#fff}
+#exTip{color:#7a1f5c!important;font-weight:600!important}
+#jr{position:fixed;inset:0;z-index:58;background:rgba(8,12,28,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+#jrBook{width:min(360px,94vw);background:#f7efd9;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:16px 16px 16px 34px;position:relative;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+#jrBook:before{content:"";position:absolute;left:0;top:0;bottom:0;width:20px;background:#e3d6b4;border-right:2px solid var(--ink);border-radius:9px 0 0 9px}
+#jrBook h2{font:800 15px var(--display);color:#D94B38;letter-spacing:.06em;margin:0 0 2px}
+#jrBook .count{font:700 13px var(--body);opacity:.7;margin-bottom:8px}
+#jrBook .entry{display:flex;gap:12px;align-items:center;border-top:1.5px dashed rgba(37,42,41,.3);padding:11px 0}
+#jrBook .pic{width:62px;height:62px;flex:0 0 62px;border:2px solid var(--ink);background:#e9dfc6;display:flex;align-items:center;justify-content:center;font:800 26px var(--display);color:rgba(37,42,41,.35);transform:rotate(-2deg)}
+#jrBook .pic img{width:100%;height:100%;display:block}
+#jrBook b{display:block;font:800 16px var(--display)}
+#jrBook small{font:600 13px var(--body);opacity:.7}
+#jrClose{margin-top:8px;width:100%}
+</style>
 </head>
 <body>
 
@@ -62,6 +88,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 </style>
 <canvas id="cv" aria-label="Ten weeks of Gus's days. Drag to move around and pinch or use the zoom buttons to look closer."></canvas>
 <div class="hud top">
+  <div class="chip" id="exChip" hidden><div><small>Exploring Gus’s flat</small><b id="exSecrets">Secrets 0/2</b><small id="exTip"></small></div></div>
   <div class="chip" id="findChip" hidden>
     <canvas id="icon" width="104" height="104"></canvas>
     <div><small id="findN">Find 1 of 5</small><b id="findName">&nbsp;</b><span id="whereTxt"></span><div class="pips" id="pips"></div><span id="hintTxt"></span></div>
@@ -72,12 +99,20 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
     <button class="pill" id="snd" type="button" aria-pressed="true">Sound on</button>
   </div>
 </div>
+<div id="ex" hidden><div id="exPanel" role="dialog" aria-modal="true" aria-labelledby="exTitle">
+<div id="exHead"><b id="exTitle">Secret</b><span id="exCount">0:00</span></div>
+<canvas id="exCv" width="720" height="1120"></canvas>
+<div id="exFoot"><button id="exBack" type="button">Back to the flat</button></div>
+</div></div>
+<div id="jr" hidden><div id="jrBook" role="dialog" aria-modal="true" aria-labelledby="jrTitle"><h2 id="jrTitle">GUS’S JOURNAL</h2><div class="count" id="jrCount"></div><div id="jrList"></div><button class="btn" id="jrClose" type="button">Close</button></div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div class="hud bottom">
   <div class="left">
     <button class="pill" id="hint" type="button" hidden>Hint 1 +10s</button>
     <button class="pill" id="stop" type="button" hidden>Stop here</button>
     <button class="pill" id="menu" type="button" hidden>Menu</button>
+    <button class="pill" id="exJournal" type="button" hidden>Gus’s journal</button>
+    <button class="pill" id="exLeave" type="button" hidden>Leave</button>
   </div>
   <div class="zoom">
     <button class="pill" id="zout" type="button" aria-label="Zoom out">−</button>
@@ -176,6 +211,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
       <button class="btn" id="b3" type="button" hidden>Look around</button>
     </div>
     <div class="links" id="more">
+      <button class="link" id="bExp" type="button" data-act="explore">Explore</button>
       <button class="link" id="bArch" type="button" data-act="archive">Past puzzles</button>
       <button class="link" id="bStats" type="button" data-act="stats">My results</button>
     </div>
@@ -353,14 +389,11 @@ function outfitForX(d, salt) {
   if (time === 'night' && R() < 0.3) return 'pyjamas';
   const r = R(); return d < 35 && r < 0.3 ? 'jumper' : r < 0.55 ? 'everyday' : r < 0.8 ? 'artist' : 'breton';
 }
-const santaFor = d => { if (ED !== 'xmas' || d < 9 || d > 27) return false; const R = mulberry32(d * 7 + 3), act = STORY[d][0]; return d === 27 || (['carols', 'party', 'tree', 'wrap', 'gingerbread'].includes(act) && R() < 0.55); };
-const outfitFor = (d, salt) => ED === 'xmas' ? outfitForX(d, salt) : outfitForN(d, salt);
+const santaFor = d => { if (ED === 'real') return santaForR(d); if (ED !== 'xmas' || d < 9 || d > 27) return false; const R = mulberry32(d * 7 + 3), act = STORY[d][0]; return d === 27 || (['carols', 'party', 'tree', 'wrap', 'gingerbread'].includes(act) && R() < 0.55); };
+const outfitFor = (d, salt) => ED === 'real' ? outfitForR(d, salt) : ED === 'xmas' ? outfitForX(d, salt) : outfitForN(d, salt);
 const isXmasDate = sd => { const md = sd % 10000; return md >= 1219 || md <= 101; };
 const FRESH_FROM = 20270102;                     // from here on, every day gets a newly written ten weeks
-function editionFor(seed) {
-  if (seed >= 10000000) return isXmasDate(seed) ? 'xmas' : seed >= FRESH_FROM ? 'gen' : 'normal';
-  const md = todaySeed() % 10000; return md >= 1218 || md <= 101 ? 'xmas' : 'gen';    // practice turns festive a day early
-}
+function editionFor(seed) { return 'real'; }        // every puzzle is Gus's last ten weeks up to its own date
 /* ten fresh weeks of Gus, written from the day's seed: same rules, new order, new milestones */
 function genStory(seed) {
   const R = mulberry32((seed * 2654435761) >>> 0 ^ 0x5bd1e995);
@@ -402,12 +435,83 @@ function genStory(seed) {
   const events = [[0, 'Gus moved in'], [pc, 'the power cut'], [val, 'the Valentine\'s dinner'], [parcel, 'the first parcel came'], [cat, 'the big box arrived'], [bday, 'Gus\'s birthday'], [party, 'the big party'], [tom, 'Gus planted his tomatoes'], [Math.min(...kites), 'the first kite day'], [fruit, 'the first tomato appeared']].filter(e => Number.isFinite(e[0]));
   return { story: S, dark, strangers: strangers.sort((a, b) => a - b), cat, tom, fruit, art: firstPaint === undefined ? 999 : firstPaint + 1, events };
 }
+
+/* ================= Real time: the building is always Gus's last ten weeks, ending today ================= */
+let RDAY = null, SEASON_OF = null, PRESENTS_FROM = 999, STOCK_FROM = 999;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+function realStory(dateSeed) {
+  const y0 = Math.floor(dateSeed / 10000), m0 = Math.floor(dateSeed / 100) % 100, d0 = dateSeed % 100, end = Date.UTC(y0, m0 - 1, d0), start = end - 69 * 864e5;
+  const days = []; for (let i = 0; i < 70; i++) { const t = new Date(start + i * 864e5); days.push({ y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), dow: t.getUTCDay(), key: t.getUTCFullYear() * 10000 + (t.getUTCMonth() + 1) * 100 + t.getUTCDate() }); }
+  const H = (k, salt) => mulberry32(((k * 2654435761) ^ (salt * 40503 + 977)) >>> 0)();      // the same date always gets the same scene
+  const FIXED = { 1201: ['lights', 'evening', 'clear'], 1206: ['tree', 'afternoon', 'snow'], 1213: ['gingerbread', 'afternoon', 'snow'], 1216: ['wrap', 'evening', 'clear'], 1218: ['carols', 'evening', 'snow'],
+    1220: ['party', 'night', 'clear'], 1221: ['cleanup', 'morning', 'snow'], 1222: ['carols', 'evening', 'snow'], 1223: ['wrap', 'night', 'clear'], 1224: ['sleep', 'night', 'clear'], 1225: ['cat', 'morning', 'snow'],
+    1226: ['cocoa', 'morning', 'snow'], 1231: ['nye', 'night', 'clear'], 101: ['sick', 'morning', 'snow'], 106: ['treedown', 'afternoon', 'cloud'], 214: ['valentine', 'evening', 'clear'], 314: ['birthday', 'evening', 'clear'],
+    320: ['spring', 'afternoon', 'sun'], 412: ['tomato', 'morning', 'sun'], 516: ['burnt', 'evening', 'clear'], 701: ['party', 'night', 'clear'], 702: ['cleanup', 'morning', 'sun'], 812: ['stars', 'night', 'clear'],
+    918: ['paint', 'afternoon', 'sun'], 1031: ['party', 'night', 'clear'], 1101: ['cleanup', 'morning', 'cloud'] };
+  const NAMES = { 1201: 'the lights went up', 1206: 'the tree went up', 1213: 'the gingerbread house', 1220: 'the Christmas party', 1224: 'Christmas Eve', 1225: 'Christmas Day', 1231: 'New Year\u2019s Eve', 106: 'the tree came down',
+    214: 'the Valentine\u2019s dinner', 314: 'Gus\u2019s birthday', 320: 'the first day of spring', 412: 'Gus planted his tomatoes', 516: 'the burnt dinner', 701: 'the summer party',
+    812: 'the meteor shower', 918: 'the big painting day', 1031: 'the Halloween party' };
+  const seasonOf = m => m === 12 || m <= 2 ? 'w' : m <= 5 ? 'sp' : m <= 8 ? 'su' : 'au';
+  const BASE = [['read', ['evening', 'night']], ['cook', ['evening']], ['phone', ['evening']], ['coffee', ['morning']], ['tv', ['night']], ['piano', ['afternoon']], ['visit', ['afternoon']], ['nap', ['morning', 'afternoon']],
+    ['yoga', ['morning']], ['jigsaw', ['night']], ['dance', ['evening']], ['stars', ['night']], ['bake', ['evening']], ['mop', ['morning']], ['burnt', ['evening']]];
+  const POOLS = { w: BASE.concat([['knit', ['night', 'afternoon']], ['cocoa', ['morning']], ['cocoa', ['morning']]]), sp: BASE.concat([['plants', ['morning']], ['kite', ['afternoon']], ['paint', ['afternoon']]]),
+    su: BASE.concat([['plants', ['morning']], ['kite', ['afternoon']], ['paint', ['afternoon']], ['catread', ['afternoon']]]), au: BASE.concat([['knit', ['night', 'afternoon']], ['ladder', ['evening']], ['shelf', ['evening']], ['catread', ['evening', 'night']]]) };
+  const baseAct = D => { const pool = POOLS[seasonOf(D.m)]; return pool[(H(D.key, 2) * pool.length) | 0]; };
+  const prevOf = D => { const t = new Date(Date.UTC(D.y, D.m - 1, D.d) - 864e5); return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate(), key: t.getUTCFullYear() * 10000 + (t.getUTCMonth() + 1) * 100 + t.getUTCDate() }; };
+  const S = days.map(D => {
+    const md = D.m * 100 + D.d; if (FIXED[md]) return FIXED[md].slice();
+    const r = H(D.key, 1); if (r < 0.035) return ['powercut', 'night', 'clear']; if (r < 0.08) return ['package', 'morning', null];
+    if (D.m === 12 && D.d >= 8 && D.d <= 23 && r < 0.2) return [['wrap', 'evening', null], ['carols', 'evening', 'snow'], ['gingerbread', 'afternoon', 'snow']][(H(D.key, 7) * 3) | 0].slice();
+    let a = baseAct(D); if (a[0] === baseAct(prevOf(D))[0]) { const pool = POOLS[seasonOf(D.m)]; a = pool[(pool.indexOf(a) + 1) % pool.length]; }
+    return [a[0], a[1][(H(D.key, 3) * a[1].length) | 0], a[0] === 'stars' ? 'clear' : null];
+  });
+  S.forEach((s, i) => { if (s[2]) return; const t = s[1], r = H(days[i].key, 4), w = seasonOf(days[i].m);
+    const opts = t === 'night' ? { w: ['clear', 'clear', 'snow'], sp: ['clear', 'clear', 'rain'], su: ['clear', 'clear', 'clear'], au: ['clear', 'rain', 'cloud'] } : t === 'evening' ? { w: ['clear', 'snow', 'cloud'], sp: ['clear', 'rain', 'cloud'], su: ['clear', 'clear', 'sun'], au: ['clear', 'rain', 'cloud'] }
+      : { w: ['snow', 'snow', 'cloud', 'sun'], sp: ['sun', 'sun', 'rain', 'cloud'], su: ['sun', 'sun', 'sun', 'cloud'], au: ['cloud', 'rain', 'sun', 'cloud'] };
+    const o = opts[w]; s[2] = o[(r * o.length) | 0]; });
+  // dark rooms, strangers, and the milestones the clues can mention
+  const dark = []; S.forEach((s, i) => { if (s[1] === 'night' && i !== 69 && !['party', 'nye', 'sleep'].includes(s[0]) && H(days[i].key, 5) < 0.4) dark.push(i); });
+  const strangers = []; days.forEach((D, i) => { if (i > 0 && i < 69 && H(D.key, 6) < 0.045) strangers.push(i); });
+  const events = []; days.forEach((D, i) => { const n = NAMES[D.m * 100 + D.d]; if (n && i >= 2 && i <= 67) events.push([i, n]); });
+  const pcs = S.map((s, i) => s[0] === 'powercut' ? i : -1).filter(i => i >= 2 && i <= 67); if (pcs.length === 1) events.push([pcs[0], 'the power cut']);
+  // the Christmas tree, lights, presents and stockings follow the real calendar
+  const off = (y, m, d) => Math.round((Date.UTC(y, m - 1, d) - start) / 864e5);
+  let Y = null; for (const D of days) { if (D.m === 12) { Y = D.y; break; } if (D.m === 1 && D.d <= 5) { Y = D.y - 1; break; } }
+  const xm = Y === null ? null : { lights: off(Y, 12, 1), tree: off(Y, 12, 6), presents: off(Y, 12, 10), stock: off(Y, 12, 14), xmas: off(Y, 12, 25), down: off(Y + 1, 1, 6) };
+  let T = null; for (const D of days) if ((D.m > 4 || (D.m === 4 && D.d >= 12)) && D.m <= 9) { T = D.y; break; }
+  const months = []; const seasonIdx = days.map(D => { const name = MONTHS[D.m - 1]; let k = months.indexOf(name); if (k < 0) { months.push(name); k = months.length - 1; } return k; });
+  return { story: S, days, dark, strangers, events, xm, tom: T === null ? 999 : off(T, 4, 12), fruit: T === null ? 999 : off(T, 6, 10), months, seasonIdx };
+}
+function outfitForR(d, salt) {
+  const D = RDAY[d], [act, time, weather] = STORY[d], R = mulberry32((D.key * 7 + 13 + (salt | 0)) >>> 0), winter = D.m === 12 || D.m <= 2;
+  if (['sleep', 'nap', 'sick'].includes(act)) return 'pyjamas';
+  if (['party', 'nye'].includes(act)) return winter ? 'velvet' : 'gentleman';
+  if (['birthday', 'valentine'].includes(act)) return 'gentleman';
+  if (['plants', 'tomato'].includes(act)) return 'gardener';
+  if (act === 'paint') return 'artist';
+  if (D.m === 12 && (D.d === 24 || D.d === 25 || (['tree', 'wrap', 'carols', 'gingerbread', 'lights'].includes(act) && R() < 0.8))) return 'jumper';
+  if (weather === 'rain' && time !== 'night' && R() < 0.75) return 'raincoat';
+  if (D.m >= 6 && D.m <= 8 && weather === 'sun' && time === 'afternoon' && R() < 0.7) return 'summer';
+  if (winter && (act === 'cocoa' || (weather === 'snow' && time === 'morning')) && R() < 0.6) return 'wintercoat';
+  if ((D.dow === 0 || D.dow === 6) && R() < 0.5) return 'weekend';
+  if (time === 'night' && R() < 0.3) return 'pyjamas';
+  const r = R(); return D.m === 12 && r < 0.25 ? 'jumper' : r < 0.5 ? 'everyday' : r < 0.75 ? 'artist' : 'breton';
+}
+const santaForR = d => { const D = RDAY[d]; if (D.m !== 12) return false; if (D.d === 24 || D.d === 25) return true; return D.d >= 8 && ['carols', 'party', 'tree', 'wrap', 'gingerbread'].includes(STORY[d][0]) && mulberry32(D.key * 7 + 3)() < 0.55; };
 let EDKEY = '';
 function setEdition(name, seed) {
-  const key = name === 'gen' ? 'gen' + seed : name;
+  const rdate = seed >= 10000000 ? seed : todaySeed();        // practice and Explore use today's ten weeks, shuffled
+  const key = name === 'gen' ? 'gen' + seed : name === 'real' ? 'real' + rdate : name;
   if (EDKEY === key && DAYS) return;
   ED = name; EDKEY = key;
-  if (name === 'xmas') {
+  SEASON_OF = null; RDAY = null; PRESENTS_FROM = 999; STOCK_FROM = 999;
+  if (name === 'real') {
+    const g = realStory(rdate); RDAY = g.days; SEASON_OF = g.seasonIdx;
+    SEASONS = g.months; SEASON_WORDS = g.months; STORY = g.story; EVENTS = g.events;
+    DARK_DAYS = g.dark; STRANGER_DAYS = g.strangers; TOMATO_DAY = g.tom; FRUIT_DAY = g.fruit; NEW_ART_DAY = 999;
+    if (g.xm) { LIGHTS_UP = g.xm.lights; TREE_UP = g.xm.tree; TREE_DOWN = g.xm.down; PRESENTS_FROM = g.xm.presents; STOCK_FROM = g.xm.stock; CAT_DAY = g.xm.xmas; }
+    else { LIGHTS_UP = 999; TREE_UP = 999; TREE_DOWN = 999; CAT_DAY = 999; }
+  } else if (name === 'xmas') {
     SEASONS = ['December', 'January']; SEASON_WORDS = ['December', 'January']; STORY = STORY_X; EVENTS = EVENTS_X;
     DARK_DAYS = [11, 18, 26, 33, 39, 55, 69]; CAT_DAY = 27; TOMATO_DAY = 999; FRUIT_DAY = 999; NEW_ART_DAY = 42; STRANGER_DAYS = [8, 30, 60];
     TREE_UP = 9; TREE_DOWN = 41; LIGHTS_UP = 5;
@@ -622,12 +726,23 @@ const SPECIALS = {
   chef: { name: 'the chef', riddle: "Tallest hat in the building.", h: 33, draw(c, x, fy, R) { person(c, R, x, fy, 'reach', { shirt: '#fbfbff' }); const w = '#fbfbff'; D(c, x - 2.6, fy - 29.8, 2.3, w); D(c, x + 2.6, fy - 29.8, 2.3, w); D(c, x, fy - 31, 2.6, w); B(c, x - 3.2, fy - 29, 6.4, 6.4, w); B(c, x + 8.6, fy - 18.6, 6.2, 1.7, '#2e2e38'); } }
 };
 const SPECIAL_IDS = Object.keys(SPECIALS);
+// ---- Explore Mode's secret objects: drawn like the hidden things, never part of the ranked pool
+Object.assign(SPECIALS, {
+  sx_gallery: { name: 'the paintings', secret: true, h: 34, draw(c, x, fy) { L(c, x - 1, fy, x - 1, fy - 22, OUT, 1.2); L(c, x - 8, fy, x - 1, fy - 22, OUT, 1.2); L(c, x + 6, fy, x - 1, fy - 22, OUT, 1.2);
+    c.save(); c.translate(x - 1, fy - 22); c.rotate(-0.18); B(c, -9, -12, 18, 13, PAL.wood); c.fillStyle = '#bcd7ea'; c.fillRect(-7, -10, 14, 9); c.fillStyle = PAL.pine; c.fillRect(-7, -4, 14, 3); c.restore();
+    c.save(); c.translate(x + 6, fy - 4); c.rotate(0.25); B(c, -6, -9, 12, 9, PAL.wood); c.fillStyle = PAL.tomato; c.fillRect(-4, -7, 8, 5); c.restore(); } },
+  sx_switches: { name: 'the fuse box', secret: true, h: 30, draw(c, x, fy) { L(c, x, fy, x, fy - 14, OUT, 1.4); B(c, x - 8, fy - 30, 16, 18, '#c9ccd6'); B(c, x - 6, fy - 27, 5, 6, '#e9e3d4'); B(c, x + 1, fy - 27, 5, 6, '#e9e3d4');
+    c.fillStyle = PAL.tomato; c.fillRect(x - 5, fy - 26, 3, 2.5); c.fillRect(x + 2, fy - 23.5, 3, 2.5); L(c, x - 8, fy - 30, x - 14, fy - 27, OUT, 1); D(c, x + 5, fy - 17, 1.3, '#f6c945'); } },
+  sx_lunches: { name: 'the fridge', secret: true, h: 32, draw(c, x, fy) { B(c, x - 8, fy - 32, 16, 31, '#eef1ea'); L(c, x - 8, fy - 21, x + 8, fy - 21, OUT, 0.9); L(c, x + 5, fy - 29, x + 5, fy - 24, OUT, 1.4); L(c, x + 5, fy - 18, x + 5, fy - 11, OUT, 1.4);
+    c.fillStyle = 'rgba(200,235,255,.9)'; c.fillRect(x + 7.5, fy - 30, 1.6, 27); D(c, x - 3, fy - 27, 1.4, PAL.tomato); D(c, x - 4, fy - 15, 1.4, PAL.ochre); B(c, x - 6, fy - 1, 3, 1.2, PAL.ink); B(c, x + 3, fy - 1, 3, 1.2, PAL.ink); } }
+});
+
 function whereClue(t) { return t.clue; }
 
 /* ================= building ten weeks ================= */
 let W = null;                           // the current world
 let DAYS = null;
-const makeDays = () => STORY.map((s, d) => ({ d, season: d < 35 ? 0 : 1, act: s[0], time: s[1], weather: s[2], fit: outfitFor(d), santa: santaFor(d), dark: DARK_DAYS.includes(d), stranger: STRANGER_DAYS.includes(d) }));
+const makeDays = () => STORY.map((s, d) => ({ d, season: SEASON_OF ? SEASON_OF[d] : d < 35 ? 0 : 1, act: s[0], time: s[1], weather: s[2], fit: outfitFor(d), santa: santaFor(d), dark: DARK_DAYS.includes(d), stranger: STRANGER_DAYS.includes(d) }));
 DAYS = makeDays();
 const weekOf = d => Math.floor(d / 7) + 1;
 /* the week gets harder: Monday is gentle, Sunday is the big one */
@@ -700,7 +815,7 @@ function buildWorld(seed) {
     return false;
   };
   const hard = id => {
-    if (!practice && R2() < 0.65) {
+    if (!practice && EVENTS.length && R2() < 0.65) {
       for (let tries = 0; tries < 80; tries++) {
         const [ev, name] = pickOne(EVENTS), off = pickOne([-2, -1, 1, 2]), d = ev + off;
         if (usedEv.includes(ev) || d < 0 || d >= rooms.length || !lit(rooms[d]) || used.includes(rooms[d]) || !free(rooms[d]).length) continue;
@@ -711,7 +826,7 @@ function buildWorld(seed) {
         return true;
       }
     }
-    for (const s of shuffle([0, 1])) {
+    for (const s of shuffle(SEASONS.map((_, i) => i))) {
       if (usedEv.includes('dark' + s)) continue; usedEv.push('dark' + s);
       const room = fresh(r => r.dark && r.day.season === s)[0];
       if (!room) continue;
@@ -743,8 +858,9 @@ function xmasTree(c, d, x, fy) {
   const ORN = ['#D94B38', '#D5A445', '#4A6FA5', '#F3E9D5'];
   [[-10, 14], [8, 16], [-4, 26], [10, 30], [-8, 40], [4, 44], [0, 56]].forEach(([u, v], i) => D(c, x + u, fy - v, 2, ORN[i % 4], true));
   if (d > TREE_UP) { c.fillStyle = '#F2C94C'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.4 : 6; c.lineTo(x + Math.cos(a) * r, fy - 70 + Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); }
-  if (d >= 10 && d < CAT_DAY) {                     // presents pile up until Christmas morning
-    const n = Math.min(4, 1 + Math.floor((d - 10) / 4));
+  const pf = ED === 'real' ? PRESENTS_FROM : 10;
+  if (d >= pf && d < CAT_DAY) {                     // presents pile up until Christmas morning
+    const n = Math.min(4, 1 + Math.floor((d - pf) / 4));
     [['#C8412F', -14, 9], ['#4A6FA5', 2, 8], ['#D5A445', 13, 7], ['#2F6B47', -4, 6]].slice(0, n).forEach(([col, u, sz]) => { B(c, x + u - sz / 2, fy - sz, sz, sz, col); L(c, x + u, fy - sz, x + u, fy, '#F3E9D5', 1.2); });
   }
 }
@@ -798,7 +914,7 @@ function drawRoom(c, r) {
     if (act === 'tomato' && d > TOMATO_DAY) tomatoPlant(c, d, x + 36, y + 80 + 10);
     if (d >= LIGHTS_UP && d < TREE_DOWN) fairyLights(c, x + 70, x + 214, y + 8);
     if (d >= TREE_UP && d < TREE_DOWN) xmasTree(c, d, x + 36, fy);
-    if (ED === 'xmas' && d >= 20 && d <= 27) for (const u of [176, 200]) { c.save(); c.translate(x + u, y + 42); F2(c, '#C8412F', () => { c.moveTo(-3, 0); c.lineTo(3, 0); c.lineTo(3, 9); c.lineTo(7, 11); c.lineTo(6, 14); c.lineTo(-3, 13); }); B(c, -3.5, -1, 7, 3, '#F3E9D5'); c.restore(); }
+    if ((ED === 'xmas' && d >= 20 && d <= 27) || (ED === 'real' && d >= STOCK_FROM && d <= CAT_DAY)) for (const u of [176, 200]) { c.save(); c.translate(x + u, y + 42); F2(c, '#C8412F', () => { c.moveTo(-3, 0); c.lineTo(3, 0); c.lineTo(3, 9); c.lineTo(7, 11); c.lineTo(6, 14); c.lineTo(-3, 13); }); B(c, -3.5, -1, 7, 3, '#F3E9D5'); c.restore(); }
     ACTS[act](c, R, x, y, fy);
     if (r.day.stranger) stranger(c, x + 210, fy);
     for (const it of r.items) { c.save(); c.translate(x + SLOTS[it.slot], fy + 1); c.scale(1.7, 1.7); pen(c); SPECIALS[it.id].draw(c, 0, 0, looks(it.id), it.tint); c.restore(); }
@@ -810,12 +926,13 @@ function drawRoom(c, r) {
   c.strokeStyle = PAL.ink; c.lineWidth = 1.5; c.strokeRect(x + 0.75, y + 0.75, RW - 1.5, RH - 1.5);
 }
 function drawSlabs(c, f0, f1) {
-  for (const f of [0, 5]) {
-    if (f < f0 - 1 || f > f1 + 1) continue;
+  const labels = ED === 'real' && W && W.practice ? [] : ED === 'real' && SEASON_OF ? [...Array(F).keys()].map(f => { const a = SEASON_OF[f * 7], b = SEASON_OF[f * 7 + 6]; return f === 0 ? SEASONS[a] : b !== SEASON_OF[f * 7 - 1] ? SEASONS[b] : null; }) : [...Array(F).keys()].map(f => f % 5 ? null : SEASONS[f / 5]);
+  for (let f = 0; f < F; f++) {
+    if (!labels[f] || f < f0 - 1 || f > f1 + 1) continue;
     const y = TOP + f * FH;
     c.fillStyle = '#efe4cc'; c.fillRect(TX - 4, y + 2, TWD + 8, SLAB - 4);
     c.fillStyle = PAL.tomato; c.font = '800 20px "Bricolage Grotesque", Georgia, serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillText(SEASONS[f / 5].toUpperCase(), TX, y + SLAB / 2 + 1);
+    c.fillText(labels[f].toUpperCase(), TX, y + SLAB / 2 + 1);
     c.fillStyle = PAL.ink; c.fillRect(TX + 120, y + SLAB / 2, TWD - 120, 1.5);
   }
 }
@@ -823,9 +940,10 @@ function drawRoof(c) {
   if (W && W.edKey && W.edKey !== EDKEY) setEdition(W.ed, W.seed);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   c.fillStyle = PAL.ink; c.font = '800 58px "Bricolage Grotesque", Georgia, serif'; c.fillText("What's Gus Up To?", TX, 80);
-  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : ED === 'xmas' ? 'Christmas with Gus: ten weeks of winter. Read left to right, a day at a time.' : ED === 'gen' ? 'Ten brand-new weeks in the life of Gus, written fresh today.' : 'Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
-  const fits = ED === 'xmas' ? ['jumper', 'velvet', 'wintercoat', 'everyday', 'artist', 'weekend', 'breton', 'gentleman', 'pyjamas'] : ['everyday', 'breton', 'artist', 'gentleman', 'gardener', 'weekend', 'raincoat', 'summer', 'pyjamas'];
-  fits.forEach((k, i) => { c.save(); c.translate(TX + TWD - 30 - (fits.length - 1 - i) * 40, 134); c.scale(0.95, 0.95); gus(c, 0, 0, 'stand', { fit: k, santa: ED === 'xmas' && k === 'jumper' }); c.restore(); });
+  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : ED === 'real' ? 'Gus\u2019s last ten weeks, up to today. Read left to right, a day at a time.' : ED === 'xmas' ? 'Christmas with Gus: ten weeks of winter. Read left to right, a day at a time.' : ED === 'gen' ? 'Ten brand-new weeks in the life of Gus, written fresh today.' : 'Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
+  const festive = ED === 'xmas' || (ED === 'real' && RDAY && (RDAY[69].m === 12 || (RDAY[69].m === 1 && RDAY[69].d <= 6)));
+  const fits = festive ? ['jumper', 'velvet', 'wintercoat', 'everyday', 'artist', 'weekend', 'breton', 'gentleman', 'pyjamas'] : ['everyday', 'breton', 'artist', 'gentleman', 'gardener', 'weekend', 'raincoat', 'summer', 'pyjamas'];
+  fits.forEach((k, i) => { c.save(); c.translate(TX + TWD - 30 - (fits.length - 1 - i) * 40, 134); c.scale(0.95, 0.95); gus(c, 0, 0, 'stand', { fit: k, santa: festive && k === 'jumper' }); c.restore(); });
 }
 function drawLobby(c) {}
 function drawStreet(c) { c.fillStyle = '#7a6248'; c.font = '600 15px "Instrument Sans", Arial, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][DARK_DAYS.length] + ' dark days: tap one to switch the lights on.', TX, GY + 30); }
@@ -923,6 +1041,7 @@ function draw() {
     c.beginPath(); c.moveTo(sx - 9, sy - 9); c.lineTo(sx + 9, sy + 9); c.moveTo(sx + 9, sy - 9); c.lineTo(sx - 9, sy + 9); c.stroke();
     c.globalAlpha = 1; dirty = true;
   }
+  EXPL.draw(c, s);
   for (let i = pops.length - 1; i >= 0; i--) {
     const m = pops[i], age = (now - m.t) / 420;
     if (age >= 1) { pops.splice(i, 1); continue; }
@@ -1015,7 +1134,7 @@ function challengeLine(run) {
 const WRONG_MS = 10000;
 const HINT_STEPS = [[5, 10000], [2, 10000], [1, 15000]];   // floors shown, time added
 const MEDALS = [[240000, 'Gold'], [420000, 'Silver'], [720000, 'Bronze']];       // total time, penalties included
-const GEN = 5;                                    // bumps whenever the way towers are generated changes
+const GEN = 6;                                    // bumps whenever the way towers are generated changes
 const G = { phase: 'intro', run: null, last: 0 };
 
 /* small synthesised sounds: no files, nothing plays before a tap */
@@ -1151,12 +1270,13 @@ function roomAt(wx, wy) {
   return W.rooms[Math.floor((wy - TOP) / FH) * C + Math.floor((wx - TX) / RW)];
 }
 function tap(cx, cy) {
-  if (G.phase !== 'play' && G.phase !== 'done') return;
+  if (G.phase !== 'play' && G.phase !== 'done' && G.phase !== 'explore') return;
   const r = cv.getBoundingClientRect();
   const wx = view.x + (cx - r.left) / view.s, wy = view.y + (cy - r.top) / view.s;
   if (RW * view.s < 64) { zoomTo(wx, wy, 1.3); return; }       // from far away a tap only brings you closer; it never guesses
   const here = roomAt(wx, wy);
   if (here && covered(here)) { openRoom(here); return; }      // lights and curtains are free; only a guess can cost time
+  if (G.phase === 'explore') { EXPL.tap(here, wx, wy, cx, cy); return; }   // exploring never costs anything
   if (G.phase !== 'play') return;
   const run = G.run, t = W.targets[run.cur], tol = 10 / view.s, rm = t.room;
   const ix = rm.x + t.sx, iy = rm.y + RH - 11;
@@ -1213,6 +1333,7 @@ const better = (a, b) => (a.found | 0) > (b.found | 0) || ((a.found | 0) === (b.
 const foundIn = h => Number.isFinite(h.found) ? h.found : 5;
 /* results follow the player: each finished puzzle is also kept in their own private corner of the page's database */
 const SYNC = { db: null, uid: null, state: 'local' };
+const SECRET_GAMES = ['gallery', 'switches', 'lunches'];
 async function syncInit(db, uid) {
   SYNC.db = db; SYNC.uid = uid; SYNC.state = 'loading';
   try {
@@ -1221,6 +1342,7 @@ async function syncInit(db, uid) {
     const st = store(), up = [];
     for (const d of snap.docs) {
       const v = d.data(); if (!v || !Number.isFinite(v.ms) || !/^\d{8}$/.test(v.seed || '')) continue;
+      if (v.kind === 'secret') { const k = String(d.id).replace(/^secret-/, ''), sec = st.sec || (st.sec = {}); if (/^\d{8}-\d$/.test(k) && !sec[k] && SECRET_GAMES[v.found]) sec[k] = { id: SECRET_GAMES[v.found], ms: v.ms, at: v.at || 0 }; continue; }
       const box = v.kind === 'archive' ? st.arch : st.hist, mine = box[v.seed];
       const rec = { ms: v.ms, found: Number.isFinite(v.found) ? v.found : 5, wrong: v.wrong | 0, hints: v.hints | 0, at: v.at || 0 };
       if (!mine) box[v.seed] = rec; else if (v.kind === 'archive' && better(mine, rec)) up.push(['archive', v.seed, mine]);
@@ -1228,6 +1350,7 @@ async function syncInit(db, uid) {
     const have = new Set(snap.docs.map(d => d.id));
     for (const [k, v] of Object.entries(st.hist)) if (!have.has('daily-' + k)) up.push(['daily', k, v]);
     for (const [k, v] of Object.entries(st.arch)) if (!have.has('archive-' + k)) up.push(['archive', k, v]);
+    for (const [k, v] of Object.entries(st.sec || {})) if (!have.has('secret-' + k)) up.push(['secret', k, v]);
     st.bestStreak = Math.max(st.bestStreak | 0, streak()); persist();
     for (const [kind, seed, rec] of up.slice(0, 120)) await syncOne(kind, seed, rec, true);
     SYNC.state = 'saved';
@@ -1236,6 +1359,11 @@ async function syncInit(db, uid) {
 }
 async function syncOne(kind, seed, rec, quiet) {
   if (!SYNC.db || !SYNC.uid) return;
+  if (kind === 'secret') {                       // a solved secret puzzle: key is date-slot, 'found' holds which puzzle it was
+    try { await SYNC.db.doc('data/users/' + SYNC.uid + '/secret-' + seed).set({ kind, seed: String(seed).slice(0, 8), ms: rec.ms, found: SECRET_GAMES.indexOf(rec.id), wrong: 0, hints: 0, at: rec.at || Date.now() }); if (!quiet) SYNC.state = 'saved'; }
+    catch (e) { SYNC.state = 'error'; }
+    return;
+  }
   try { await SYNC.db.doc('data/users/' + SYNC.uid + '/' + kind + '-' + seed).set({ kind, seed: String(seed), ms: rec.ms, found: foundIn(rec), wrong: rec.wrong | 0, hints: rec.hints | 0, at: rec.at || Date.now() }); if (!quiet) SYNC.state = 'saved'; }
   catch (e) { SYNC.state = 'error'; }
 }
@@ -1396,7 +1524,7 @@ function card(kind) {
   $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : st === 'resume' ? '' : 'Today: ' + medalLine(todaySeed()) + '.';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
   if (practice && done) { set('b1', 'Back to today\'s puzzle', 'today'); set('b2', run.archive ? 'More past puzzles' : 'Another practice', run.archive ? 'archive' : 'practice'); set('b3', 'See the scenes', 'look'); }
-  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Practice', 'practice'); set('b3', 'See the scenes', 'look'); }
+  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Explore Gus\u2019s flat', 'explore'); set('b3', 'Practice', 'practice'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
   else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Practice first', 'practice'); set('b3'); }
   $('veil').hidden = false; renderBoard();
@@ -1416,6 +1544,7 @@ function act(name, arg) {
   if (name === 'ranked') { const r = todayRun(); if (r && r.done) { showToday(); return; } begin(r || newRun(todaySeed(), true)); }
   else if (name === 'practice') { const r = newRun(100000 + Math.floor(Math.random() * 900000), false); begin(r); }
   else if (name === 'today') showToday();
+  else if (name === 'explore') EXPL.enter();
   else if (name === 'look') { $('veil').hidden = true; }
   else if (name === 'share') {
     const text = shareText(G.run), b = $('b1');
@@ -1430,7 +1559,7 @@ function act(name, arg) {
     try { navigator.clipboard.writeText(text).then(() => { $('b1').textContent = 'Copied'; }, fallback); } catch (e) { fallback(); }
   }
 }
-for (const id of ['b1', 'b2', 'b3', 'bArch', 'bStats']) $(id).addEventListener('click', e => act(e.currentTarget.dataset.act));
+for (const id of ['b1', 'b2', 'b3', 'bExp', 'bArch', 'bStats']) $(id).addEventListener('click', e => act(e.currentTarget.dataset.act));
 SFX.on = store().sound !== false;
 const paintSnd = () => { $('snd').textContent = SFX.on ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', String(SFX.on)); };
 paintSnd();
@@ -1597,6 +1726,310 @@ function start(saved) {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ run: G.run && G.phase === 'play' ? G.run : null, view: { x: view.x, y: view.y, s: view.s } }));
 if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+// ======== Explore Mode secret PUZZLES (lab): paintings, switches, fridge. Generated from a seed, unique answers, Mon-Sun difficulty.
+const PZ = (() => {
+  const el = $('ex'), panel = $('exPanel'), cv = $('exCv'), c = cv.getContext('2d');
+  const VW = 360, VH = 560, INK = PAL.ink, CREAM = '#fbf8f1', TW = Math.PI * 2;
+  const FD = () => getComputedStyle(document.body).getPropertyValue('--display'), FB = () => getComputedStyle(document.body).getPropertyValue('--body');
+  const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t), lerp = (a, b, k) => a + (b - a) * k;
+  const back = t => { const s = 1.7; t = Math.max(0, Math.min(1, t)) - 1; return t * t * ((s + 1) * t + s) + 1; };
+  let S = null, raf = 0, last = 0, T = 0, onFound = null, closing = false, t0 = 0, lastMs = 0;
+  const rr = (x, y, w, h, r, fill, lw) => { c.beginPath(); c.roundRect(x, y, w, h, r); if (fill) { c.fillStyle = fill; c.fill(); } if (lw !== 0) { c.lineWidth = lw || 3; c.strokeStyle = INK; c.stroke(); } };
+  const circ = (x, y, r, fill, lw) => { c.beginPath(); c.arc(x, y, r, 0, TW); if (fill) { c.fillStyle = fill; c.fill(); } if (lw !== 0) { c.lineWidth = lw || 3; c.strokeStyle = INK; c.stroke(); } };
+  const text = (s, x, y, size, col, weight, align, fam) => { c.fillStyle = col || INK; c.font = (weight || '800') + ' ' + size + 'px ' + (fam || FD()); c.textAlign = align || 'center'; c.textBaseline = 'middle'; c.fillText(s, x, y); };
+  const shuffle = (a, R) => { for (let i = a.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const click = () => { tone(1900, 0, 0.03, 'square', 0.05); tone(700, 0.02, 0.05, 'triangle', 0.06); };
+  const sparkle = () => [1319, 1568, 2093, 2637].forEach((f, i) => tone(f, i * 0.07, 0.25, 'triangle', 0.06));
+  function bubble(x, y, line, k) { if (k <= 0) return; const b = back(k * 3); let fs = 20; c.font = '800 20px ' + FD(); while (c.measureText(line).width > 290 && fs > 13) { fs--; c.font = '800 ' + fs + 'px ' + FD(); }
+    const w = c.measureText(line).width + 28; x = Math.max(w / 2 + 8, Math.min(VW - w / 2 - 8, x)); c.save(); c.translate(x, y); c.scale(b, b); rr(-w / 2, -22, w, 40, 14, '#fff');
+    c.beginPath(); c.moveTo(-10, 17); c.lineTo(-18, 32); c.lineTo(6, 17); c.fillStyle = '#fff'; c.fill(); c.stroke(); c.fillStyle = '#fff'; c.fillRect(-12, 13, 20, 6); text(line, 0, -2, fs); c.restore(); }
+  function goal(line) { rr(10, 8, VW - 20, 34, 10, '#fff6b8', 2); text(line, VW / 2, 25, 15, INK, 'italic 700', 'center', FB()); }
+  function card(k) { if (k <= 0) return; const a = ease(k * 3), b = back(k * 2.2); c.save(); c.fillStyle = `rgba(12,18,38,${0.65 * a})`; c.fillRect(0, 0, VW, VH); c.translate(VW / 2, VH / 2); c.scale(b, b); c.rotate(-0.03);
+    rr(-140, -190, 280, 360, 10, '#f7efd9'); c.fillStyle = '#e3d6b4'; c.fillRect(-140, -190, 22, 360); text('GUS\u2019S JOURNAL', 12, -162, 14, PAL.tomato);
+    if (S.snap) { c.save(); c.translate(12, -42); c.rotate(0.03); c.fillStyle = '#fff'; c.fillRect(-100, -100, 200, 200); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(-100, -100, 200, 200); c.drawImage(S.snap, -92, -92, 184, 184); c.restore(); }
+    let fs = 22; c.font = '800 22px ' + FD(); while (c.measureText(S.jtitle).width > 230 && fs > 14) { fs--; c.font = '800 ' + fs + 'px ' + FD(); } text(S.jtitle, 12, 92, fs);
+    text(S.jline, 12, 120, 14, INK, 'italic 600', 'center', FB()); text('Solved in ' + fmt(S.solveMs) + (S.tries > 1 ? ' \u00b7 ' + S.tries + ' tries' : ''), 12, 150, 13, '#7a6a4a', '700'); c.restore(); }
+  function solved(line) { if (S.done) return; S.done = T; S.solveMs = performance.now() - t0; lastMs = S.solveMs; S.line = line; sparkle();
+    setTimeout(() => { if (!S) return; S.snap = document.createElement('canvas'); S.snap.width = S.snap.height = 220; const r = S.snapRect; S.snap.getContext('2d').drawImage(cv, r[0] * cv.width / VW, r[1] * cv.height / VH, r[2] * cv.width / VW, r[3] * cv.height / VH, 0, 0, 220, 220); }, 700); }
+  function gusSays(x, y, k) { if (!S.done) return; const kk = T - S.done; c.save(); c.translate(x, y); const s = 2.2; c.scale(s, s); pen(c); const keep = CUR_SANTA; CUR_SANTA = false; gus(c, 0, 0, kk < 0.5 ? 'up' : 'stand', { fit: 'everyday' }); CUR_SANTA = keep; c.restore(); bubble(x + 90, y - 160, S.line, kk - 0.3); }
+
+  // ============================== 1. THE IMPOSSIBLE GALLERY (edge-matching mural)
+  const MOTIF = [['river', 0.5], ['road', 0.5], ['rail', 0.5], ['hedge', 0.5], ['river', 0.3], ['road', 0.7], ['rail', 0.3], ['hedge', 0.7]];
+  function gallery(seed, lvl) {
+    const R = mulberry32(seed), cfg = [{ rows: 2, cols: 3, codes: [0, 1, 2, 3, 4] }, { rows: 3, cols: 3, codes: [0, 1, 2, 4, 5, 6] }, { rows: 3, cols: 3, codes: [0, 1, 4, 5] }][lvl];
+    let tiles, n = cfg.rows * cfg.cols, sol = 0;
+    for (let tries = 0; tries < 400; tries++) {
+      const pick = () => cfg.codes[(R() * cfg.codes.length) | 0];
+      const H = [], V = [];                                       // H[r][c] = seam right of (r,c); V[r][c] = seam below (r,c)
+      for (let r = 0; r < cfg.rows; r++) { H.push([]); V.push([]); for (let k = 0; k < cfg.cols; k++) { H[r].push(pick()); V[r].push(pick()); } }
+      tiles = []; for (let r = 0; r < cfg.rows; r++) for (let k = 0; k < cfg.cols; k++) tiles.push({ id: tiles.length, home: tiles.length,
+        e: [r === 0 ? pick() : V[r - 1][k], k === cfg.cols - 1 ? pick() : H[r][k], r === cfg.rows - 1 ? pick() : V[r][k], k === 0 ? pick() : H[r][k - 1]] });   // top right bottom left
+      sol = countGallery(tiles, cfg, 2); if (sol === 1) break;
+    }
+    const order = [0].concat(shuffle(tiles.slice(1).map(t => t.id), R));
+    if (order.every((id, i) => id === i)) [order[1], order[2]] = [order[2], order[1]];
+    const s = { title: 'The impossible gallery', cfg, tiles, pos: order.slice(), sel: -1, anim: null, jtitle: 'Finally, Some Perspective', jline: '"I hung them like that on purpose."', tries: 1, snapRect: [10, 80, 340, 340], idle: 0 };
+    const size = Math.min(110, Math.floor(330 / cfg.cols)), gx = (VW - size * cfg.cols) / 2, gy = 70;
+    const cellAt = p => { const k = Math.floor((p[0] - gx) / size), r = Math.floor((p[1] - gy) / size); return k >= 0 && k < cfg.cols && r >= 0 && r < cfg.rows ? r * cfg.cols + k : -1; };
+    const ok = () => s.pos.every((id, i) => id === i) || isValid(s.pos.map(id => tiles[id]), cfg);
+    s.tap = p => { if (s.done || s.anim) return; const i = cellAt(p); if (i < 0) return; if (i === 0) { tone(300, 0, 0.08, 'triangle', 0.05); return; }
+      if (s.sel < 0) { s.sel = i; click(); return; } if (s.sel === i) { s.sel = -1; return; }
+      const a = s.sel, b = i; s.sel = -1; s.anim = { a, b, t: 0 }; tone(500, 0, 0.08, 'triangle', 0.05); };
+    s.step = dt => { if (s.anim) { s.anim.t += dt / 0.22; if (s.anim.t >= 1) { const { a, b } = s.anim; [s.pos[a], s.pos[b]] = [s.pos[b], s.pos[a]]; s.anim = null; click(); if (ok()) solved('Finally, some perspective.'); } } };
+    function drawTile(t, x, y, z, fade) {
+      c.save(); c.beginPath(); c.rect(x, y, z, z); c.clip(); c.fillStyle = '#cfe3b0'; c.fillRect(x, y, z, z);
+      for (let k = 0; k < 6; k++) { const R2 = mulberry32(t.id * 97 + k); circ(x + R2() * z, y + R2() * z, 2 + R2() * 3, 'rgba(70,120,60,.25)', 0); }
+      const cx = x + z / 2, cy = y + z / 2, pts = t.e.map((code, side) => { const [, f] = MOTIF[code]; return side === 0 ? [x + f * z, y] : side === 1 ? [x + z, y + f * z] : side === 2 ? [x + (1 - f) * z, y + z] : [x, y + (1 - f) * z]; });
+      // draw each feature from its edge into the middle (rivers under roads under rails)
+      for (const kind of ['river', 'hedge', 'road', 'rail']) t.e.forEach((code, side) => { const [m] = MOTIF[code]; if (m !== kind) return; const [ex, ey] = pts[side], dir = [[0, 1], [-1, 0], [0, -1], [1, 0]][side], mx = ex + dir[0] * z * 0.3, my = ey + dir[1] * z * 0.3;
+        const path = () => { c.beginPath(); c.moveTo(ex, ey); c.quadraticCurveTo(mx, my, cx, cy); };
+        if (kind === 'river') { path(); c.strokeStyle = INK; c.lineWidth = 13; c.stroke(); path(); c.strokeStyle = '#5aa6d6'; c.lineWidth = 9; c.stroke(); }
+        if (kind === 'road') { path(); c.strokeStyle = INK; c.lineWidth = 13; c.stroke(); path(); c.strokeStyle = '#9aa0ad'; c.lineWidth = 9; c.stroke(); c.setLineDash([5, 5]); path(); c.strokeStyle = '#fff'; c.lineWidth = 1.6; c.stroke(); c.setLineDash([]); }
+        if (kind === 'rail') { path(); c.strokeStyle = '#6b4a2a'; c.lineWidth = 11; c.setLineDash([2, 4]); c.stroke(); c.setLineDash([]); path(); c.strokeStyle = INK; c.lineWidth = 6; c.stroke(); path(); c.strokeStyle = '#cfd4dc'; c.lineWidth = 3; c.stroke(); }
+        if (kind === 'hedge') { path(); c.strokeStyle = INK; c.lineWidth = 11; c.setLineDash([1, 7]); c.lineCap = 'round'; c.stroke(); path(); c.strokeStyle = '#2f7a43'; c.lineWidth = 8; c.stroke(); c.setLineDash([]); c.lineCap = 'butt'; } });
+      // what's in the middle: a little building where things meet
+      const R3 = mulberry32(t.id * 13 + 5); if (R3() < 0.5) { rr(cx - 9, cy - 7, 18, 14, 1, ['#f4efe6', '#e6b89c', '#c9d6e6'][(R3() * 3) | 0], 2); c.fillStyle = PAL.tomato; c.beginPath(); c.moveTo(cx - 12, cy - 6); c.lineTo(cx, cy - 15); c.lineTo(cx + 12, cy - 6); c.closePath(); c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke(); }
+      else { circ(cx, cy - 4, 9, '#3f8a4f', 2); c.fillStyle = '#6b4a2a'; c.fillRect(cx - 1.5, cy + 4, 3, 6); }
+      c.restore(); c.save(); c.globalAlpha = fade; c.lineWidth = 3; c.strokeStyle = '#7a5530'; c.strokeRect(x + 1.5, y + 1.5, z - 3, z - 3); c.lineWidth = 1.5; c.strokeStyle = INK; c.strokeRect(x, y, z, z); c.restore(); }
+    s.draw = () => {
+      c.fillStyle = '#efe3c8'; c.fillRect(0, 0, VW, VH); c.fillStyle = PAL.wood; c.fillRect(0, VH - 70, VW, 70);
+      goal('Rehang them so it\u2019s one picture.');
+      rr(gx - 10, gy - 10, size * cfg.cols + 20, size * cfg.rows + 20, 4, '#5a3d23');
+      const fade = s.done ? Math.max(0, 1 - (T - s.done) * 1.5) : 1;
+      for (let i = 0; i < n; i++) { if (s.anim && (i === s.anim.a || i === s.anim.b)) continue; const k = i % cfg.cols, r = (i / cfg.cols) | 0, lift = i === s.sel ? -6 : 0;
+        c.save(); if (i === s.sel) { c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 14; } drawTile(tiles[s.pos[i]], gx + k * size, gy + r * size + lift, size, fade); c.restore();
+        if (i === s.sel) { c.lineWidth = 4; c.strokeStyle = '#f6cf5a'; c.strokeRect(gx + k * size + 2, gy + r * size + lift + 2, size - 4, size - 4); } }
+      if (s.anim) { const { a, b, t } = s.anim, e = ease(t); for (const [from, to] of [[a, b], [b, a]]) { const x0 = gx + (from % cfg.cols) * size, y0 = gy + ((from / cfg.cols) | 0) * size, x1 = gx + (to % cfg.cols) * size, y1 = gy + ((to / cfg.cols) | 0) * size;
+        drawTile(tiles[s.pos[from]], lerp(x0, x1, e), lerp(y0, y1, e) - Math.sin(e * Math.PI) * 18, size, 1); } }
+      if (!s.done) { circ(gx + 12, gy + 12, 6, PAL.tomato, 2); }                  // the pinned painting
+      text(['Monday', 'Wednesday', 'Sunday'][lvl] + ' difficulty', VW / 2, gy + size * cfg.rows + 30, 13, '#7a6a4a', '700');
+      gusSays(60, VH - 18);
+      card(s.done ? T - s.done - 1.8 : 0);
+    };
+    return s;
+  }
+  function isValid(arr, cfg) { for (let r = 0; r < cfg.rows; r++) for (let k = 0; k < cfg.cols; k++) { const t = arr[r * cfg.cols + k]; if (k < cfg.cols - 1 && t.e[1] !== arr[r * cfg.cols + k + 1].e[3]) return false; if (r < cfg.rows - 1 && t.e[2] !== arr[(r + 1) * cfg.cols + k].e[0]) return false; } return true; }
+  function countGallery(tiles, cfg, cap) { const n = tiles.length, arr = new Array(n), used = new Array(n).fill(false); let count = 0; arr[0] = tiles[0]; used[0] = true;
+    (function go(i) { if (count >= cap) return; if (i === n) { count++; return; } const r = (i / cfg.cols) | 0, k = i % cfg.cols;
+      for (let j = 1; j < n; j++) { if (used[j]) continue; const t = tiles[j]; if (k > 0 && arr[i - 1].e[1] !== t.e[3]) continue; if (r > 0 && arr[i - cfg.cols].e[2] !== t.e[0]) continue; used[j] = true; arr[i] = t; go(i + 1); used[j] = false; } })(1);
+    return count; }
+
+  // ============================== 2. GUS'S QUESTIONABLE ELECTRICIAN (XOR switches traced along wires)
+  function switches(seed, lvl) {
+    const R = mulberry32(seed), N = [4, 5, 6][lvl];
+    let M, target, answer;
+    const rank = rows => { const m = rows.map(r => r.slice()); let rk = 0; for (let col = 0; col < N; col++) { const p = m.findIndex((r, i) => i >= rk && r[col]); if (p < 0) continue; [m[rk], m[p]] = [m[p], m[rk]]; for (let i = 0; i < m.length; i++) if (i !== rk && m[i][col]) for (let j = 0; j < N; j++) m[i][j] ^= m[rk][j]; rk++; } return rk; };
+    for (let tries = 0; tries < 500; tries++) {
+      M = []; for (let i = 0; i < N; i++) { const row = new Array(N).fill(0), k = lvl === 0 ? 1 + ((R() * 2) | 0) : 2 + ((R() * 2) | 0); for (const j of shuffle([...Array(N).keys()], R).slice(0, k)) row[j] = 1; M.push(row); }
+      if (rank(M) < N) continue;
+      answer = new Array(N).fill(0); const kOn = [2, 3, 3][lvl] + ((R() * 2) | 0); for (const i of shuffle([...Array(N).keys()], R).slice(0, Math.min(N - 1, kOn))) answer[i] = 1;
+      target = new Array(N).fill(0); answer.forEach((on, i) => { if (on) M[i].forEach((v, j) => { if (v) target[j] ^= 1; }); });
+      if (target.every(v => !v)) continue; if (M.some(r => r.every((v, j) => v === target[j]))) continue;     // no single switch gives the answer
+      break;
+    }
+    const lampX = j => 40 + j * (280 / (N - 1)), swX = i => 40 + i * (280 / (N - 1));
+    const route = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) if (M[i][j]) route.push({ i, j, bend: (R() - 0.5) * 160, mid: 0.35 + R() * 0.3 });
+    const COLS = ['#D94B38', '#2f6fde', '#2aa876', '#D5A445', '#7a4fd0', '#e86aa6'];
+    const s = { title: 'Gus\u2019s electrician', N, M, target, sw: new Array(N).fill(0), lit: null, litT: 0, tries: 0, fail: 0, jtitle: 'Gus\u2019s Questionable Electrician', jline: '"I did the wiring myself."', snapRect: [0, 50, 360, 360], idle: 0 };
+    const wireCol = r => lvl === 0 ? COLS[r.i] : lvl === 1 ? (r.i % 2 ? '#2f6fde' : PAL.tomato) : INK;
+    s.tap = p => { if (s.done || s.lit) return;
+      for (let i = 0; i < N; i++) if (Math.abs(p[0] - swX(i)) < 24 && p[1] > 430 && p[1] < 500) { s.sw[i] ^= 1; click(); return; }
+      if (Math.hypot(p[0] - 300, p[1] - 530) < 30 || (p[1] > 505 && p[0] > 230)) { s.tries++; s.lit = new Array(N).fill(0); s.sw.forEach((on, i) => { if (on) M[i].forEach((v, j) => { if (v) s.lit[j] ^= 1; }); }); s.litT = 0; tone(90, 0, 0.3, 'sawtooth', 0.08);
+        if (s.lit.every((v, j) => v === target[j])) { setTimeout(() => solved('Too bright.'), 500); } else { s.fail = 1; } } };
+    s.step = dt => { if (s.lit) { s.litT += dt; if (s.fail && s.litT > 1.4) { s.lit = null; s.fail = 0; tone(2400, 0, 0.05, 'square', 0.08); tone(120, 0.02, 0.2, 'sawtooth', 0.06); } } };
+    s.draw = () => {
+      c.fillStyle = s.done ? '#f6e7b8' : '#2b3048'; c.fillRect(0, 0, VW, VH); c.fillStyle = s.done ? '#efdca5' : '#232840'; c.fillRect(0, 380, VW, 180);
+      goal('Make the room match the photo.');
+      // the wires, behind everything
+      for (const r of route) { const x0 = swX(r.i), y0 = 432, x1 = lampX(r.j), y1 = 108; c.beginPath(); c.moveTo(x0, y0); c.bezierCurveTo(x0 + r.bend, lerp(y0, y1, r.mid), x1 - r.bend, lerp(y0, y1, 1 - r.mid), x1, y1);
+        c.strokeStyle = 'rgba(0,0,0,.35)'; c.lineWidth = 5; c.stroke(); c.strokeStyle = wireCol(r); c.lineWidth = 2.6; c.stroke(); }
+      // lamps
+      for (let j = 0; j < N; j++) { const on = s.lit ? s.lit[j] : s.done ? target[j] : 0, x = lampX(j), y = 100;
+        if (on) { const g = c.createRadialGradient(x, y + 22, 4, x, y + 22, 70); g.addColorStop(0, 'rgba(255,226,150,.75)'); g.addColorStop(1, 'rgba(255,226,150,0)'); c.fillStyle = g; c.fillRect(x - 70, y - 30, 140, 140); }
+        c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(x, 50); c.lineTo(x, y); c.stroke(); c.fillStyle = on ? '#fff1b8' : '#8d93a8'; c.beginPath(); c.moveTo(x - 16, y + 18); c.lineTo(x - 8, y); c.lineTo(x + 8, y); c.lineTo(x + 16, y + 18); c.closePath(); c.fill(); c.lineWidth = 2.5; c.stroke();
+        circ(x, y + 22, 5, on ? '#fff8d6' : '#5d6378', 2); text(String(j + 1), x, y + 40, 12, '#cfd4dc', '700'); }
+      // the photo: how Gus wants it
+      c.save(); c.translate(250, 200); c.rotate(0.05); c.fillStyle = '#fff'; c.fillRect(-60, -40, 120, 92); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(-60, -40, 120, 92); c.fillStyle = '#2b3048'; c.fillRect(-52, -32, 104, 60);
+      for (let j = 0; j < N; j++) { const x = -44 + j * (88 / (N - 1)); if (target[j]) { c.fillStyle = 'rgba(255,226,150,.8)'; c.beginPath(); c.arc(x, -10, 9, 0, TW); c.fill(); } circ(x, -12, 4, target[j] ? '#fff1b8' : '#5d6378', 1.2); text(String(j + 1), x, 6, 9, '#cfd4dc', '700'); }
+      text('how it should look', 0, 40, 10, INK, 'italic 600', 'center', FB()); c.restore();
+      // switch plate
+      rr(14, 420, VW - 28, 90, 10, '#e9e3d4');
+      for (let i = 0; i < N; i++) { const x = swX(i), on = s.sw[i]; rr(x - 15, 436, 30, 48, 6, '#fbf8f1', 2); rr(x - 8, on ? 442 : 460, 16, 18, 4, on ? PAL.tomato : '#9aa0ad', 2); text(String.fromCharCode(65 + i), x, 497, 12, INK, '700'); }
+      // the main switch: try it
+      rr(232, 514, 116, 38, 19, s.lit && s.fail ? '#e5484d' : '#f6cf5a'); text(s.lit && s.fail ? 'POP. Fuse.' : 'Main switch', 290, 533, 15);
+      if (s.tries) text('Tries: ' + s.tries, 70, 533, 13, '#cfd4dc', '700');
+      if (s.lit && s.fail && s.litT < 0.5) { for (let k = 0; k < 8; k++) { const a = k / 8 * TW; c.strokeStyle = '#ffe27a'; c.lineWidth = 3; c.beginPath(); c.moveTo(290 + Math.cos(a) * 30, 533 + Math.sin(a) * 26); c.lineTo(290 + Math.cos(a) * 46, 533 + Math.sin(a) * 40); c.stroke(); } }
+      if (s.done) bubble(180, 300, S.line, T - s.done - 0.2);
+      card(s.done ? T - s.done - 1.6 : 0);
+    };
+    return s;
+  }
+
+  // ============================== 3. WHO PACKED THE LUNCHES? (spot what's missing, then an exact cover)
+  const FOOD = ['cheese', 'apple', 'grapes', 'yogurt', 'toast', 'milk', 'egg', 'carrot', 'jam', 'lemon', 'cake', 'pickles'];
+  function food(name, x, y, z) {
+    c.save(); c.translate(x, y); c.scale(z / 40, z / 40); c.lineWidth = 2.4; c.strokeStyle = INK;
+    const P = (col, f) => { c.fillStyle = col; c.beginPath(); f(); c.closePath(); c.fill(); c.stroke(); };
+    if (name === 'cheese') P('#f2c94c', () => { c.moveTo(-16, 10); c.lineTo(16, 10); c.lineTo(16, -4); c.lineTo(-16, -12); }), circ(4, 3, 2.5, '#d9a93b', 1.5), circ(-6, 0, 2, '#d9a93b', 1.5);
+    if (name === 'apple') { circ(0, 2, 12, '#d94b38', 2.4); c.strokeStyle = '#6b4a2a'; c.beginPath(); c.moveTo(0, -9); c.lineTo(2, -16); c.stroke(); P('#2f9e5a', () => c.ellipse(7, -13, 5, 2.6, -0.5, 0, TW)); }
+    if (name === 'grapes') for (const [u, v] of [[-6, -8], [2, -8], [-2, -1], [6, -1], [-6, 6], [2, 6], [-2, 13]]) circ(u, v, 5, '#7a4fd0', 2);
+    if (name === 'yogurt') { P('#fbf8f1', () => { c.moveTo(-11, -8); c.lineTo(11, -8); c.lineTo(8, 14); c.lineTo(-8, 14); }); rr(-13, -13, 26, 6, 2, '#e86aa6', 2); }
+    if (name === 'toast') { P('#d9a45a', () => c.roundRect(-13, -13, 26, 26, 8)); rr(-9, -9, 18, 18, 5, '#f3d9a4', 1.5); }
+    if (name === 'milk') { P('#fbf8f1', () => { c.moveTo(-9, -6); c.lineTo(0, -16); c.lineTo(9, -6); c.lineTo(9, 16); c.lineTo(-9, 16); }); c.fillStyle = '#2f6fde'; c.fillRect(-9, 2, 18, 7); c.strokeRect(-9, 2, 18, 7); }
+    if (name === 'egg') P('#f4efe6', () => c.ellipse(0, 2, 10, 13, 0, 0, TW));
+    if (name === 'carrot') { P('#e8743b', () => { c.moveTo(-6, -10); c.lineTo(6, -10); c.lineTo(0, 16); }); for (const u of [-4, 0, 4]) { c.strokeStyle = '#2f9e5a'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(u * 0.5, -10); c.lineTo(u, -17); c.stroke(); } }
+    if (name === 'jam') { P('#b8322a', () => c.roundRect(-10, -8, 20, 22, 4)); rr(-11, -13, 22, 6, 2, '#f4efe6', 2); rr(-6, 0, 12, 8, 1, '#fff6b8', 1.2); }
+    if (name === 'lemon') P('#f6e05a', () => c.ellipse(0, 2, 14, 10, 0.3, 0, TW));
+    if (name === 'cake') { P('#f7a8cb', () => { c.moveTo(-14, 12); c.lineTo(14, 12); c.lineTo(14, -2); c.lineTo(-14, -10); }); c.fillStyle = '#fff'; c.fillRect(-14, 2, 28, 3); circ(8, -8, 3, '#d94b38', 1.5); }
+    if (name === 'pickles') { P('#d9eccf', () => c.roundRect(-10, -10, 20, 25, 5)); rr(-11, -15, 22, 6, 2, '#9aa0ad', 2); for (const u of [-4, 3]) { c.fillStyle = '#5b8f3a'; c.beginPath(); c.ellipse(u, 4, 3, 7, 0.2, 0, TW); c.fill(); } }
+    c.restore(); }
+  function lunches(seed, lvl) {
+    const R = mulberry32(seed), cfg = [{ miss: 6, moved: 2, decoys: 4, sizes: [2, 2, 2] }, { miss: 8, moved: 3, decoys: 5, sizes: [2, 2, 2, 2] }, { miss: 8, moved: 4, decoys: 6, sizes: [3, 3, 2] }][lvl];
+    let yest, today, missing, orders, answer;
+    for (let tries = 0; tries < 600; tries++) {
+      const items = shuffle(FOOD.slice(), R); yest = items.slice();             // slot -> item (12 slots, 3 shelves x 4)
+      missing = items.slice(0, cfg.miss); const present = items.slice(cfg.miss);
+      today = new Array(12).fill(null); const slots = shuffle([...Array(12).keys()], R);
+      const moved = present.slice(0, cfg.moved), stay = present.slice(cfg.moved);
+      for (const it of stay) today[yest.indexOf(it)] = it;
+      const free = slots.filter(sl => today[sl] === null);
+      for (const it of moved) { const options = free.filter(sl => sl !== yest.indexOf(it) && today[sl] === null); today[options[(R() * options.length) | 0]] = it; }
+      // the real orders: a partition of the missing food
+      const mm = shuffle(missing.slice(), R); answer = []; let k = 0; for (const z of cfg.sizes) { answer.push(mm.slice(k, k + z)); k += z; }
+      // decoys: plausible orders that reuse missing food, and some that use food still in the fridge
+      orders = answer.map(o => o.slice()); let guard = 0;
+      while (orders.length < cfg.sizes.length + cfg.decoys && guard++ < 200) { const z = 2 + (lvl === 2 && R() < 0.5 ? 1 : 0); const pool = R() < 0.75 ? missing : missing.concat(moved);
+        const o = shuffle(pool.slice(), R).slice(0, z); if (orders.some(q => q.length === o.length && q.every(x => o.includes(x)))) continue; orders.push(o); }
+      if (countCover(orders, missing) === 1) break;
+    }
+    orders = shuffle(orders, R);
+    const s = { title: 'Who packed the lunches?', yest, today, missing, orders, sel: [], tries: 0, shakeT: 0, jtitle: 'I Was Investigating', jline: '"Somebody had to pack the lunches."', snapRect: [10, 50, 340, 340], idle: 0 };
+    const cardRect = i => { const per = 4, row = (i / per) | 0, col = i % per, w = 80, h = 64; return [12 + col * (w + 4), 330 + row * (h + 6), w, h]; };
+    const used = () => { const all = [].concat(...s.sel.map(i => orders[i])); return all; };
+    s.tap = p => { if (s.done) return; for (let i = 0; i < orders.length; i++) { const [x, y, w, h] = cardRect(i); if (p[0] > x && p[0] < x + w && p[1] > y && p[1] < y + h) {
+      const k = s.sel.indexOf(i); if (k >= 0) s.sel.splice(k, 1); else s.sel.push(i); click();
+      const all = used(); if (all.length >= missing.length) { s.tries++; const set = new Set(all); if (all.length === missing.length && set.size === all.length && missing.every(m => set.has(m))) solved('I was investigating.'); else { s.shakeT = 0.5; tone(150, 0, 0.25, 'sawtooth', 0.06); } }
+      return; } } };
+    s.step = dt => { s.shakeT = Math.max(0, s.shakeT - dt); };
+    s.draw = () => {
+      c.fillStyle = '#f1e6cf'; c.fillRect(0, 0, VW, VH);
+      goal('Gus packed lunches. Which ones?');
+      // yesterday's photo
+      c.save(); c.translate(16, 56); c.rotate(-0.03); c.fillStyle = '#fff'; c.fillRect(0, 0, 136, 150); c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(0, 0, 136, 150); c.fillStyle = '#e4eef2'; c.fillRect(6, 6, 124, 118);
+      for (let i = 0; i < 12; i++) { const r = (i / 4) | 0, k = i % 4; if (k === 0 && r) { c.fillStyle = '#b8cbd6'; c.fillRect(6, 6 + r * 39, 124, 2); } food(yest[i], 6 + 16 + k * 30, 6 + 22 + r * 39, 24); }
+      text('Yesterday', 68, 137, 12, INK, 'italic 600', 'center', FB()); c.restore();
+      // today's fridge
+      rr(164, 52, 182, 252, 16, '#eef1ea'); rr(172, 60, 166, 232, 10, '#dfeef6', 2);
+      for (let r = 1; r < 3; r++) { c.fillStyle = '#b8cbd6'; c.fillRect(172, 60 + r * 77, 166, 3); }
+      for (let i = 0; i < 12; i++) { const r = (i / 4) | 0, k = i % 4; if (today[i]) food(today[i], 172 + 21 + k * 41, 60 + 44 + r * 77, 34); }
+      text('Today', 255, 314, 12, INK, 'italic 600', 'center', FB());
+      // order cards
+      const sh = s.shakeT > 0 ? Math.sin(s.shakeT * 60) * 5 : 0;
+      orders.forEach((o, i) => { const [x, y, w, h] = cardRect(i), on = s.sel.includes(i); c.save(); if (on) c.translate(sh, 0);
+        rr(x, y, w, h, 8, on ? '#f6cf5a' : '#fff', on ? 3 : 2); const n = o.length; o.forEach((it, j) => food(it, x + w / 2 + (j - (n - 1) / 2) * (n === 3 ? 25 : 30), y + h / 2 + 4, n === 3 ? 22 : 26)); text('lunch', x + 12, y + 9, 8, '#7a6a4a', '700', 'left'); c.restore(); });
+      text(s.sel.length + ' lunch' + (s.sel.length === 1 ? '' : 'es') + ' chosen', VW / 2, 548, 12, '#7a6a4a', '700');
+      if (s.done) bubble(180, 230, S.line, T - s.done - 0.2);
+      card(s.done ? T - s.done - 1.6 : 0);
+    };
+    return s;
+  }
+  function countCover(orders, missing) { const valid = orders.filter(o => o.every(x => missing.includes(x))); let count = 0;
+    (function go(left, from) { if (count > 1) return; if (!left.length) { count++; return; } const first = left[0];
+      for (const o of valid) { if (!o.includes(first)) continue; if (!o.every(x => left.includes(x))) continue; go(left.filter(x => !o.includes(x))); } })(missing.slice());
+    return count; }
+
+  const MAKE = { gallery, switches, lunches };
+  function loop(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
+    if (S) { S.step(dt); c.setTransform(cv.width / VW, 0, 0, cv.height / VH, 0, 0); c.lineJoin = 'round'; S.draw(); if (!S.done) $('exCount').textContent = fmt(performance.now() - t0); }
+    raf = requestAnimationFrame(loop); }
+  function open(id, lvl, seed, cx, cy, cb) { onFound = cb; closing = false; T = 0; t0 = performance.now(); S = MAKE[id](seed, lvl); S.id = id; $('exTitle').textContent = S.title;
+    cv.width = 720; cv.height = 1120; panel.style.transformOrigin = (cx || innerWidth / 2) + 'px ' + (cy || innerHeight / 2) + 'px';
+    el.hidden = false; requestAnimationFrame(() => el.classList.add('in')); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
+  function close() { if (closing) return; closing = true; el.classList.remove('in'); setTimeout(() => { el.hidden = true; cancelAnimationFrame(raf); S = null; }, 260); }
+  const toLocal = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * VW / r.width, (e.clientY - r.top) * VH / r.height]; };
+  cv.addEventListener('pointerdown', e => { if (!S) return; audioWake(); const p = toLocal(e);
+    if (S.done && T - S.done > 2) { if (onFound) { const f = onFound; onFound = null; f(S.id, S.snap, S.jtitle); } close(); return; }
+    S.tap && S.tap(p); e.preventDefault(); });
+  $('exBack').addEventListener('click', close);
+  return { open, close, lastMs: () => lastMs };
+})();
+
+// ======== EXPLORE MODE: Gus's flat with two secret puzzles a day. No clock, no penalties; ranked play is untouched.
+const EXPL = (() => {
+  const GAMES = ['gallery', 'switches', 'lunches'], OBJ = { gallery: 'sx_gallery', switches: 'sx_switches', lunches: 'sx_lunches' };
+  const NAMES = { gallery: 'Finally, Some Perspective', switches: 'Gus\u2019s Questionable Electrician', lunches: 'I Was Investigating' };
+  const TEASE = { gallery: 'Something about the paintings', switches: 'Something about the wiring', lunches: 'Something about the fridge' };
+  const QUIP = { umbrella: 'Still not raining.', trumpet: 'Parp.', teapot: 'Gus has opinions about tea.', lighthouse: 'Ships remain unconvinced.', balloons: 'The party ended in March.', guitar: 'Gus knows two chords. Both badly.', cake: 'Not for you.', cactus: 'Do not hug.',
+    astronaut: 'Lost, apparently.', ghost: 'Rent-free.', snowman: 'Melting slowly. Indoors.', robot: 'Beep.', bicycle: 'Never ridden. Just admired.', giraffe: 'Nobody asks how it got in.', penguin: 'Wrong flat.', duck: 'Squeak.', flamingo: 'Standing on one leg, out of spite.', rocket: 'Countdown postponed.',
+    knight: 'Visiting. Indefinitely.', drums: 'The neighbours have been informed.', unicorn: 'Gus does not discuss the unicorn.', pizza: 'Cold since Tuesday.', globe: 'Gus has been to two of these places.', dino: 'Extinct, mostly.', ufo: 'Parked badly.', tent: 'Camping. Indoors.', chef: 'Gus did not hire him.', handstand: 'Showing off.', telescope: 'Pointed at the neighbours. Allegedly not.', piano: 'Out of tune, like Gus.' };
+  const exSeed = () => 3000000 + todaySeed() % 1000000;                    // a shuffled building, never today's ranked layout
+  const lvlToday = () => { const s = todaySeed(), d = new Date(Math.floor(s / 10000), Math.floor(s / 100) % 100 - 1, s % 100).getDay(); return d === 1 || d === 2 ? 0 : d >= 3 && d <= 5 ? 1 : 2; };
+  let secrets = [], fx = [];
+  const sec = () => store().sec || (store().sec = {});
+  const done = () => { const t = String(todaySeed()), out = []; for (const [k, v] of Object.entries(sec())) if (k.startsWith(t + '-') && !out.includes(v.id)) out.push(v.id);
+    for (const id of ((store().exp || {})[todaySeed()] || [])) if (!out.includes(id)) out.push(id); return out; };
+  const snaps = () => store().journal || (store().journal = {});
+  const journal = () => { const j = {}, old = snaps();
+    for (const v of Object.values(sec())) { const e = j[v.id] || (j[v.id] = { n: 0, best: 0 }); e.n++; if (!e.best || v.ms < e.best) e.best = v.ms; }
+    for (const [id, o] of Object.entries(old)) { if (!o || !o.n) continue; const e = j[id] || (j[id] = { n: 0, best: 0 }); e.n = Math.max(e.n, o.n); if (o.best && (!e.best || o.best < e.best)) e.best = o.best; }
+    for (const id of Object.keys(j)) if (old[id] && old[id].snap) j[id].snap = old[id].snap; return j; };
+  function chip() { $('exSecrets').textContent = 'Secrets ' + done().length + '/2'; $('exTip').textContent = done().length >= 2 ? 'Both found. New secrets tomorrow.' : 'Two things in here aren\u2019t quite right.'; }
+  function enter() {
+    audioWake(); const seed = todaySeed(); W = null; loadWorld(exSeed());
+    W.targets.forEach(t => { t.found = false; }); setOpened([]); G.run = null; G.phase = 'explore';
+    // today's two secrets, the same for everyone: which puzzles, and which rooms they hide in
+    const R = mulberry32(seed * 53 + 11), first = (R() * 3) | 0, pick = [GAMES[first], GAMES[(first + 1 + ((R() * 2) | 0)) % 3]];
+    secrets = []; const rooms = W.rooms.filter(r => !r.dark && SLOTS.some((_, i) => !r.items.some(it => it.slot === i)));
+    for (const [k, id] of pick.entries()) { for (let tries = 0; tries < 50; tries++) { const r = rooms[(R() * rooms.length) | 0]; if (secrets.some(s => s.room === r)) continue;
+      const free = SLOTS.map((_, i) => i).filter(i => !r.items.some(it => it.slot === i)), slot = free[(R() * free.length) | 0], obj = OBJ[id];
+      r.items.push({ id: obj, tint: null, slot }); secrets.push({ id, obj, room: r, slot, pseed: seed * 10 + k, h: SPECIALS[obj].h * 1.7 }); break; } }
+    renderCache();
+    $('veil').hidden = true; for (const id of ['findChip', 'timeChip', 'hint', 'stop', 'menu']) $(id).hidden = true;
+    $('exChip').hidden = false; $('exJournal').hidden = false; $('exLeave').hidden = false; chip(); fitView(); dirty = true;
+    toast('No clock in here. Poke around.');
+  }
+  function leave() { $('exChip').hidden = true; $('exJournal').hidden = true; $('exLeave').hidden = true; secrets = []; fx = []; G.phase = 'intro'; showToday(); }
+  function tap(here, wx, wy, cx, cy) {
+    if (!here) return;
+    for (const s of secrets) if (s.room === here) { const ix = here.x + SLOTS[s.slot], iy = here.y + RH - 11;
+      if (Math.abs(wx - ix) < 26 && wy < iy + 4 && wy > iy - s.h - 8) {
+        if (done().includes(s.id)) { toast('Solved. Gus has put it back exactly as it was.'); }
+        PZ.open(s.id, lvlToday(), s.pseed, cx, cy, (id, snap, title) => {
+          const key = String(s.pseed).slice(0, 8) + '-' + String(s.pseed).slice(8), first = !sec()[key];
+          if (first) { sec()[key] = { id, ms: PZ.lastMs(), at: Date.now() }; syncOne('secret', key, sec()[key]); }
+          if (snap) { const small = document.createElement('canvas'); small.width = small.height = 132; small.getContext('2d').drawImage(snap, 0, 0, 132, 132); const o = snaps()[id] || (snaps()[id] = {}); o.snap = small.toDataURL('image/jpeg', 0.8); }
+          const d = done();
+          persist(); chip(); sfx.done(); toast(d.length >= 2 ? 'Both secrets found. Gus is unnerved.' : 'Secret found. One more somewhere.'); dirty = true; });
+        return; } }
+    for (const it of here.items) { const sp = SPECIALS[it.id]; if (!sp || sp.secret) continue; const ix = here.x + SLOTS[it.slot], iy = here.y + RH - 11, h = sp.h * 1.7;
+      if (Math.abs(wx - ix) < 22 && wy < iy + 4 && wy > iy - h - 6) { fx.push({ x: ix, y: iy - h - 6, t: performance.now(), text: QUIP[it.id] || 'Gus says that was here when he moved in.' }); tone(520 + Math.random() * 400, 0, 0.12, 'triangle', 0.08); dirty = true; return; } }
+  }
+  // the subtle clues and the little reactions, drawn on top of the building
+  function draw(c, s) {
+    if (G.phase !== 'explore') return; const now = performance.now(), d = done();
+    for (const q of secrets) { if (d.includes(q.id)) continue; const x = (q.room.x + SLOTS[q.slot] - view.x) * s, y = (q.room.y + RH - 11 - q.h - view.y) * s, k = now / 1000;
+      if (q.id === 'gallery') { const w = Math.sin(k * 5) > 0.6 ? 1 : 0; if (w) { c.strokeStyle = 'rgba(37,42,41,.7)'; c.lineWidth = 2; for (const u of [-1, 1]) { c.beginPath(); c.moveTo(x + u * 16 * s / 3, y + 4); c.lineTo(x + u * 22 * s / 3, y - 2); c.stroke(); } } }
+      if (q.id === 'switches') { if (Math.random() < 0.18) { c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(x + 6 * s / 3, y + 10 * s / 3, 3 + Math.random() * 3, 0, TAU); c.fill(); } }
+      if (q.id === 'lunches') { const a = (k * 0.7) % 1; c.fillStyle = `rgba(230,245,255,${0.7 * (1 - a)})`; c.beginPath(); c.arc(x + 8 * s / 3, y + 6 * s / 3 - a * 14, 4 + a * 6, 0, TAU); c.fill(); } }
+    for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i], age = (now - f.t) / 1800; if (age >= 1) { fx.splice(i, 1); continue; }
+      const x = (f.x - view.x) * s, y = (f.y - view.y) * s - age * 26; c.save(); c.globalAlpha = Math.min(1, (1 - age) * 3); c.font = '700 14px ' + getComputedStyle(document.body).getPropertyValue('--body');
+      const w = c.measureText(f.text).width + 18; c.fillStyle = '#fff'; c.strokeStyle = '#151a2e'; c.lineWidth = 2; c.beginPath(); c.roundRect(x - w / 2, y - 30, w, 26, 8); c.fill(); c.stroke(); c.fillStyle = '#151a2e'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(f.text, x, y - 17); c.restore(); }
+    dirty = true;
+  }
+  function showJournal() {
+    const list = $('jrList'), j = journal(); list.textContent = '';
+    for (const id of GAMES) { const e = j[id], row = document.createElement('div'); row.className = 'entry';
+      const pic = document.createElement('span'); pic.className = 'pic'; if (e && e.snap) { const im = new Image(); im.src = e.snap; im.alt = ''; pic.appendChild(im); }
+      else if (e) { const k = document.createElement('canvas'); k.width = k.height = 124; const c = k.getContext('2d'); c.fillStyle = '#e9dfc6'; c.fillRect(0, 0, 124, 124); c.translate(62, 104); c.scale(2.6, 2.6); pen(c); SPECIALS[OBJ[id]].draw(c, 0, 0, null, null); k.style.cssText = 'width:100%;height:100%'; pic.appendChild(k); }
+      else pic.textContent = '?';
+      const txt = document.createElement('span'); const b = document.createElement('b'); b.textContent = e ? NAMES[id] : '???'; const sm = document.createElement('small');
+      sm.textContent = e ? 'Solved ' + e.n + (e.n === 1 ? ' time' : ' times') + ' \u00b7 best ' + fmt(e.best) : TEASE[id]; txt.append(b, sm); row.append(pic, txt); list.appendChild(row); }
+    const n = GAMES.filter(id => j[id]).length; $('jrCount').textContent = n + ' of ' + GAMES.length + ' discovered \u00b7 Today: ' + done().length + '/2';
+    $('jr').hidden = false; }
+  $('exJournal').addEventListener('click', showJournal); $('jrClose').addEventListener('click', () => { $('jr').hidden = true; }); $('exLeave').addEventListener('click', leave);
+  return { enter, leave, tap, draw };
+})();
+
 </script>
 </body>
 </html>

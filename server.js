@@ -80,6 +80,13 @@ async function api(req, res, url) {
       where excluded.found > results.found or (excluded.found = results.found and excluded.ms < results.ms)`, vals);
     return send(res, 200, { ok: true });
   }
+  if ((m = /^\/api\/results\/secret-(\d{8})-([0-9])$/.exec(p)) && method === 'PUT') {      // a solved secret puzzle from Explore Mode
+    const b = await readBody(req), ms = int(b.ms, 0, 864e5), which = int(b.found, 0, 9);
+    if (ms === null || which === null) return send(res, 400, { error: 'values' });
+    await pool.query('insert into results values ($1,$2,$3,$4,$5,$6,0,0,$7) on conflict (player, key) do nothing',
+      [me, 'secret-' + m[1] + '-' + m[2], 'secret', m[1], ms, which, int(b.at, 0, 1e14) || Date.now()]);
+    return send(res, 200, { ok: true });
+  }
   if ((m = /^\/api\/board\/(\d{8})$/.exec(p)) && method === 'POST') {
     if (!nearToday(m[1])) return send(res, 400, { error: 'only today' });
     const b = await readBody(req), ms = int(b.ms, 20000, 864e5), found = int(b.found, 0, 5);
