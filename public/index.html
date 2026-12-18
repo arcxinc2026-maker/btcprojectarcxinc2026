@@ -137,6 +137,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #boardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 #boardList li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;padding:4px 6px;border-radius:3px;font-variant-numeric:tabular-nums}
 #boardList li.me{background:#fff3b0;font-weight:600}
+#boardList li.par{color:var(--muted);font-style:italic}
 #boardList li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <div id="veil">
@@ -1266,6 +1267,7 @@ setInterval(() => {
 }, 200);
 
 /* ================= today's board (only where the page can keep shared data) ================= */
+const BOARD_MIN = 5;
 const LB = { db: null, user: null, uid: null, canWrite: null, rows: null, names: {}, loading: false, slow: false, error: false, posted: false, busy: false };
 /* on whatsgusupto.com the site's own server keeps results and the board */
 const API = {
@@ -1369,8 +1371,18 @@ function renderBoard() {
   box.hidden = !show; if (!show) return;
   const list = $('boardList'); list.textContent = '';
   const run = todayRun(), mine = !!run && run.done, notes = [];
-  if (LB.rows) {
+  if (LB.rows && LB.rows.length < BOARD_MIN) {
+    const k = levelOf(todaySeed()).k;                 // until enough real players post, show the targets instead
+    for (const [t, n] of MEDALS) {
+      const li = document.createElement('li'); li.className = 'par';
+      for (const v of ['', n + ' time to beat', fmt(t * k)]) { const sp = document.createElement('span'); sp.textContent = v; li.appendChild(sp); }
+      list.appendChild(li);
+    }
+    const n = LB.rows.length;
+    notes.push('The board opens when ' + BOARD_MIN + ' players have posted today' + (n ? ' (' + n + ' so far' + (LB.posted ? ', including you' : '') + ').' : '.'));
+  } else if (LB.rows) {
     const me = LB.rows.findIndex(r => r.id === LB.uid);
+    if (me >= 0 && LB.rows.length > 1) notes.push('You beat ' + Math.round(100 * (LB.rows.length - 1 - me) / (LB.rows.length - 1)) + '% of today\'s players.');
     const idx = LB.rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) {
       const r = LB.rows[i], li = document.createElement('li');
@@ -1380,7 +1392,6 @@ function renderBoard() {
       if (r.id === LB.uid) li.className = 'me';
       list.appendChild(li);
     }
-    if (!LB.rows.length) notes.push('No times posted yet today.');
   } else if (LB.loading) notes.push(LB.slow ? 'The board can\'t be reached yet.' : 'Loading the board\u2026');
   else if (LB.error) notes.push('The board is unavailable right now.');
   const canPost = mine && !!LB.uid && !LB.posted && LB.canWrite !== false && !!LB.rows;
