@@ -1485,17 +1485,9 @@ function renderBoard() {
   box.hidden = !show; if (!show) return;
   const list = $('boardList'); list.textContent = '';
   const run = todayRun(), mine = !!run && run.done, notes = [];
-  if (LB.rows && LB.rows.length < BOARD_MIN) {
-    const k = levelOf(todaySeed()).k;                 // until enough real players post, show the targets instead
-    for (const [t, n] of MEDALS) {
-      const li = document.createElement('li'); li.className = 'par';
-      for (const v of ['', n + ' time to beat', fmt(t * k)]) { const sp = document.createElement('span'); sp.textContent = v; li.appendChild(sp); }
-      list.appendChild(li);
-    }
-    const n = LB.rows.length;
-    notes.push('The board opens when ' + BOARD_MIN + ' players have posted today' + (n ? ' (' + n + ' so far' + (LB.posted ? ', including you' : '') + ').' : '.'));
-  } else if (LB.rows) {
+  if (LB.rows) {
     const me = LB.rows.findIndex(r => r.id === LB.uid);
+    if (!LB.rows.length) notes.push('No times posted yet today. Be the first.');
     if (me >= 0 && LB.rows.length > 1) notes.push('You beat ' + Math.round(100 * (LB.rows.length - 1 - me) / (LB.rows.length - 1)) + '% of today\'s players.');
     const idx = LB.rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) {
