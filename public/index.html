@@ -8,7 +8,7 @@
 <meta property="og:title" content="What's Gus Up To?">
 <meta property="og:description" content="A daily seek-and-find puzzle in the life of Gus. Same puzzle for everyone, new one every midnight.">
 <meta property="og:url" content="https://whatsgusupto.com/">
-<meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with a red neckerchief and a wardrobe of nine outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the cat arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
+<meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the cat arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -279,18 +279,18 @@ const WEATHER_WORD = { rain: 'rainy', snow: 'snowy', sun: 'sunny' };
 const ACT_WORD = { cook: 'cooking', read: 'reading', paint: 'painting', knit: 'knitting', yoga: 'doing yoga', phone: 'on the phone', coffee: 'making coffee', jigsaw: 'doing a jigsaw', party: 'throwing a party', sub: 'building his submarine', plants: 'watering the plants', piano: 'at the piano', dance: 'dancing', burnt: 'burning dinner', visit: 'having company', nap: 'napping', cleanup: 'tidying up after a party', package: 'getting a parcel', tomato: 'tending his tomatoes', bake: 'baking', kite: 'flying a kite', mop: 'mopping' };
 const EVENTS = [[0, 'Gus moved in'], [12, 'the power cut'], [13, 'the Valentine\'s dinner'], [16, 'the first parcel came'], [CAT_DAY, 'the cat arrived'], [26, 'Gus\'s birthday'], [TOMATO_DAY, 'Gus planted his tomatoes'], [41, 'the first kite day'], [FRUIT_DAY, 'the first tomato appeared']];
 const FIT = {
-  everyday: { top: '#345A49', bot: '#252A29', kind: 'jacket', clue: 'in his chore jacket' },
-  breton: { top: '#F3E9D5', bot: '#345A49', kind: 'stripe', clue: 'in his striped top' },
-  artist: { top: '#D5A445', bot: '#252A29', kind: 'sweater', clue: 'in his ochre sweater' },
-  gentleman: { top: '#252A29', bot: '#252A29', kind: 'suit', clue: 'in his suit' },
-  gardener: { top: '#D5A445', bot: '#345A49', kind: 'overalls', clue: 'in his gardening overalls' },
-  weekend: { top: '#F3E9D5', bot: '#345A49', kind: 'cardigan', clue: 'in his cream cardigan' },
-  raincoat: { top: '#D5A445', bot: '#252A29', kind: 'coat', clue: 'in his raincoat' },
-  summer: { top: '#FBF5E8', bot: '#345A49', kind: 'shorts', clue: 'in shorts' },
-  pyjamas: { top: '#F3E9D5', bot: '#F3E9D5', kind: 'pj', clue: 'in his pyjamas' }
+  everyday: { top: '#2B3A55', bot: '#CDBE9F', shoe: '#F4F1EA', kind: 'peacoat', clue: 'in his navy peacoat' },
+  breton: { top: '#F6F1E6', bot: '#252A29', shoe: '#6B4226', kind: 'stripe', clue: 'in his striped top' },
+  artist: { top: '#C69C6D', bot: '#252A29', shoe: '#252A29', kind: 'turtle', clue: 'in his camel turtleneck' },
+  gentleman: { top: '#C8412F', bot: '#C8412F', shoe: '#252A29', kind: 'suit', clue: 'in his red suit' },
+  gardener: { top: '#4A6FA5', bot: '#4A6FA5', shoe: '#7A5A3A', kind: 'overalls', clue: 'in his denim overalls' },
+  weekend: { top: '#D5A445', bot: '#345A49', shoe: '#F4F1EA', kind: 'cardigan', clue: 'in his mustard cardigan' },
+  raincoat: { top: '#3F6B4F', bot: '#252A29', shoe: '#252A29', kind: 'coat', clue: 'in his green raincoat' },
+  summer: { top: '#E8743B', bot: '#F3E9D5', shoe: '#F4F1EA', kind: 'shorts', clue: 'in his holiday shirt' },
+  pyjamas: { top: '#9FB8D6', bot: '#9FB8D6', shoe: '#9FB8D6', kind: 'pj', clue: 'in his blue pyjamas' }
 };
-function outfitFor(d) {
-  const [act, time, weather] = STORY[d], R = mulberry32(d * 131 + 7), spring = d >= 35;
+function outfitFor(d, salt) {
+  const [act, time, weather] = STORY[d], R = mulberry32(d * 131 + 7 + (salt | 0)), spring = d >= 35;
   if (['sleep', 'nap', 'sick'].includes(act)) return 'pyjamas';
   if (['party', 'birthday', 'valentine'].includes(act)) return 'gentleman';
   if (['plants', 'tomato'].includes(act)) return 'gardener';
@@ -313,46 +313,61 @@ function gus(c, x, fy, pose, o) {
   if (pose === 'lie') { c.rotate(-Math.PI / 2); pose = 'stand'; }
   c.strokeStyle = PAL.ink; c.lineWidth = 0.9; c.lineJoin = 'round';
   const F = (col, path) => { c.fillStyle = col; c.beginPath(); path(); c.closePath(); c.fill(); c.stroke(); };
-  const stripes = (path, x0, y0, w, h, dir) => { c.save(); c.beginPath(); path(); c.closePath(); c.clip(); c.fillStyle = PAL.ink; if (dir === 'v') for (let u = x0; u < x0 + w; u += 4) c.fillRect(u, y0, 1.3, h); else for (let v = y0 + 2; v < y0 + h; v += 4) c.fillRect(x0, v, w, 1.4); c.restore(); };
+  const stripes = (path, x0, y0, w, h, dir, col) => { c.save(); c.beginPath(); path(); c.closePath(); c.clip(); c.fillStyle = col || PAL.ink; if (dir === 'v') for (let u = x0; u < x0 + w; u += 4) c.fillRect(u, y0, 1.3, h); else for (let v = y0 + 2; v < y0 + h; v += 4) c.fillRect(x0, v, w, 1.4); c.restore(); };
+  const TEE = '#FBF8F1', NAVY = '#2B3A55';
   const head = (hx, hy) => {
     D(c, hx, hy, 9.2, PAL.skin);
     F('#E89C80', () => c.ellipse(hx + 9, hy + 2, 5.8, 4.4, 0.15, 0, TAU));                       // the nose
-    c.save(); c.strokeStyle = PAL.ink; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx + 2, hy - 2.2); c.lineTo(hx + 6, hy - 2.2); c.stroke(); c.restore();  // half-lidded, deadpan
-    D(c, hx + 4.4, hy - 1, 1, PAL.ink, true);
-    F(PAL.ink, () => { c.moveTo(hx - 8, hy - 3); c.bezierCurveTo(hx - 12, hy - 14, hx + 2, hy - 18, hx + 8, hy - 10); c.bezierCurveTo(hx + 2, hy - 12, hx - 4, hy - 11, hx - 5, hy - 2); });  // the swept-back curl
+    c.save(); c.strokeStyle = PAL.ink; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx + 2.6, hy - 2); c.lineTo(hx + 6, hy - 2); c.stroke(); c.restore();  // half-lidded, deadpan
+    D(c, hx + 4.4, hy - 0.8, 1, PAL.ink, true);
+    F(PAL.ink, () => { c.moveTo(hx - 8.5, hy - 1); c.bezierCurveTo(hx - 11, hy - 13, hx - 1, hy - 17, hx + 7, hy - 12); c.quadraticCurveTo(hx + 9, hy - 9, hx + 6, hy - 8); c.bezierCurveTo(hx + 1, hy - 10, hx - 4, hy - 9, hx - 5.5, hy - 1); });  // a neat side part
+    c.save(); c.strokeStyle = '#7A4A2A'; c.lineWidth = 1.3; c.beginPath(); c.arc(hx + 4.4, hy - 1.2, 3.4, 0, TAU); c.stroke();   // round tortoiseshell glasses, always
+    c.beginPath(); c.moveTo(hx + 1, hy - 1.6); c.lineTo(hx - 3.5, hy - 2.4); c.stroke(); c.restore();
     if (o.phones) { c.save(); c.strokeStyle = PAL.tomato; c.lineWidth = 2.2; c.beginPath(); c.arc(hx, hy, 10.6, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); c.restore(); B(c, hx - 2.5, hy - 3, 5, 7, PAL.tomato); }
     if (o.hat) T3(c, hx - 6, hy - 9, hx + 5, hy - 9, hx, hy - 25, PAL.ochre);
     if (o.ear) { B(c, hx - 3, hy - 4, 4, 12, PAL.phone); }
   };
   const torso = (cy, h) => {
-    const top = fit.kind === 'overalls' ? PAL.ochre : fit.top;
-    const path = () => { c.moveTo(-14, cy - h / 2 + 3); c.quadraticCurveTo(-15, cy - h / 2 - 1, -10, cy - h / 2 - 1); c.lineTo(10, cy - h / 2 - 1); c.quadraticCurveTo(15, cy - h / 2 - 1, 14, cy - h / 2 + 3); c.lineTo(15, cy + h / 2 + (fit.kind === 'coat' ? 9 : 0)); c.lineTo(-15, cy + h / 2 + (fit.kind === 'coat' ? 9 : 0)); };
-    F(top, path);
-    if (fit.kind === 'stripe' || fit.kind === 'pj') { stripes(path, -16, cy - h / 2, 32, h + 2, 'h'); c.beginPath(); path(); c.closePath(); c.stroke(); }
-    if (fit.kind === 'jacket') { F(PAL.cream, () => { c.moveTo(-4, cy - h / 2 - 1); c.lineTo(4, cy - h / 2 - 1); c.lineTo(0, cy - h / 2 + 7); }); c.save(); c.strokeStyle = PAL.ochre; c.strokeRect(-11, cy + 1, 7, 6); c.strokeRect(4, cy + 1, 7, 6); c.restore(); }
-    if (fit.kind === 'suit') { F(PAL.cream, () => { c.moveTo(-5, cy - h / 2 - 1); c.lineTo(5, cy - h / 2 - 1); c.lineTo(0, cy - h / 2 + 11); }); D(c, 0, cy + 4, 1, PAL.cream, true); D(c, 0, cy + 8, 1, PAL.cream, true); }
-    if (fit.kind === 'sweater') { c.save(); c.strokeStyle = 'rgba(37,42,41,.45)'; for (let u = -13; u < 14; u += 3) { c.beginPath(); c.moveTo(u, cy + h / 2 - 4); c.lineTo(u, cy + h / 2); c.stroke(); } c.restore(); }
-    if (fit.kind === 'cardigan') { F('#FBF5E8', () => { c.moveTo(-4, cy - h / 2 - 1); c.lineTo(4, cy - h / 2 - 1); c.lineTo(0, cy - h / 2 + 9); }); for (let v = 2; v < h - 2; v += 6) D(c, 0, cy - h / 2 + 10 + v * 0.6, 1.1, PAL.ink, true); }
-    if (fit.kind === 'overalls') { B(c, -10, cy - h / 2 + 7, 20, h - 6, PAL.pine); L(c, -8, cy - h / 2 + 7, -11, cy - h / 2, PAL.pine, 2); L(c, 8, cy - h / 2 + 7, 11, cy - h / 2, PAL.pine, 2); B(c, -4, cy - 2, 8, 6, PAL.pine); }
-    if (fit.kind === 'coat') { B(c, -15, cy + 4, 30, 3, '#b8892f'); L(c, 0, cy - h / 2 + 6, 0, cy + h / 2 + 9, PAL.ink, 0.8); }
-    F(PAL.tomato, () => { c.moveTo(-6, cy - h / 2 - 2); c.lineTo(6, cy - h / 2 - 2); c.lineTo(2, cy - h / 2 + 3); c.lineTo(5, cy - h / 2 + 10); c.lineTo(0, cy - h / 2 + 4); c.lineTo(-3, cy - h / 2 + 9); });   // the neckerchief, every day
+    const t = cy - h / 2, long = fit.kind === 'coat' ? 10 : fit.kind === 'peacoat' ? 5 : 0;
+    const base = fit.kind === 'overalls' ? TEE : fit.top;
+    const path = () => { c.moveTo(-14, t + 3); c.quadraticCurveTo(-15, t - 1, -10, t - 1); c.lineTo(10, t - 1); c.quadraticCurveTo(15, t - 1, 14, t + 3); c.lineTo(15, cy + h / 2 + long); c.lineTo(-15, cy + h / 2 + long); };
+    F(base, path);
+    const vee = (col, depth) => F(col, () => { c.moveTo(-5, t - 1); c.lineTo(5, t - 1); c.lineTo(0, t + depth); });
+    if (fit.kind === 'stripe') { stripes(path, -16, t, 32, h + 2, 'h', NAVY); c.beginPath(); path(); c.closePath(); c.stroke(); F(fit.top, () => c.ellipse(0, t, 6, 2, 0, 0, TAU)); }
+    if (fit.kind === 'peacoat') {
+      F('#1E2A40', () => { c.moveTo(-10, t - 1); c.lineTo(-2, t - 1); c.lineTo(-7, t + 9); }); F('#1E2A40', () => { c.moveTo(10, t - 1); c.lineTo(2, t - 1); c.lineTo(7, t + 9); });
+      vee(TEE, 6);
+      for (const [u, v] of [[-4, 12], [4, 12], [-4, 18], [4, 18]]) D(c, u, t + v, 1.2, '#C9B48A', true);
+    }
+    if (fit.kind === 'turtle') { B(c, -6.5, t - 6, 13, 7, fit.top); c.save(); c.strokeStyle = 'rgba(37,42,41,.35)'; for (let u = -4.5; u < 6; u += 2.5) { c.beginPath(); c.moveTo(u, t - 5); c.lineTo(u, t); c.stroke(); } c.restore(); }
+    if (fit.kind === 'suit') {
+      vee(TEE, 12);
+      F('#A8331F', () => { c.moveTo(-5, t - 1); c.lineTo(-9, t + 4); c.lineTo(-1, t + 12); }); F('#A8331F', () => { c.moveTo(5, t - 1); c.lineTo(9, t + 4); c.lineTo(1, t + 12); });
+      F(TEE, () => { c.moveTo(6, t + 8); c.lineTo(11, t + 8); c.lineTo(8.5, t + 5); });                 // pocket square
+      D(c, 0, cy + 5, 1, PAL.ink, true);
+    }
+    if (fit.kind === 'overalls') { B(c, -10, t + 7, 20, h - 6, fit.top); L(c, -8, t + 7, -11, t, fit.top, 2.2); L(c, 8, t + 7, 11, t, fit.top, 2.2); B(c, -4, cy - 2, 8, 6, '#3D5F90'); D(c, -8, t + 8, 1, '#E2C16B', true); D(c, 8, t + 8, 1, '#E2C16B', true); }
+    if (fit.kind === 'cardigan') { vee(TEE, 12); for (let v = 0; v < 3; v++) D(c, 1.6, t + 14 + v * 5, 1.1, '#6B4226', true); B(c, -15, cy + h / 2 - 3, 30, 3, '#C2902F'); }
+    if (fit.kind === 'coat') { F('#2F523C', () => { c.moveTo(-10, t - 1); c.lineTo(10, t - 1); c.lineTo(6, t + 6); c.lineTo(0, t + 2); c.lineTo(-6, t + 6); }); B(c, -15, cy + 4, 30, 3, '#2F523C'); B(c, -2, cy + 3, 4, 5, '#C9B48A'); L(c, 0, t + 6, 0, cy + h / 2 + long, PAL.ink, 0.8); }
+    if (fit.kind === 'shorts') { c.save(); c.beginPath(); path(); c.closePath(); c.clip(); for (const [u, v] of [[-9, 6], [3, 4], [-3, 13], [8, 14], [-10, 20], [4, 22]]) { D(c, u, t + v, 2.2, '#F3E9D5', true); D(c, u, t + v, 0.8, PAL.ochre, true); } c.restore(); c.beginPath(); path(); c.closePath(); c.stroke(); vee(PAL.skin, 6); }
+    if (fit.kind === 'pj') { c.save(); c.strokeStyle = TEE; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-5, t); c.lineTo(0, t + 8); c.lineTo(5, t); c.moveTo(0, t + 8); c.lineTo(0, cy + h / 2); c.stroke(); c.restore(); for (let v = 0; v < 3; v++) D(c, 1.8, t + 11 + v * 5, 0.9, TEE, true); }
   };
-  const sleeve = fit.kind === 'overalls' ? PAL.ochre : fit.kind === 'summer' ? '#FBF5E8' : fit.top;
-  const arm = (x0, y0, len, ang) => { c.save(); c.translate(x0, y0); c.rotate(ang); B(c, -2.3, 0, 4.6, fit.kind === 'shorts' ? len * 0.45 : len, sleeve); if (fit.kind === 'shorts') B(c, -1.8, len * 0.45, 3.6, len * 0.55, PAL.skin); D(c, 0, len + 2, 2.4, PAL.skin); c.restore(); };
+  const short = fit.kind === 'shorts' || fit.kind === 'overalls', sleeve = fit.kind === 'overalls' ? TEE : fit.top;
+  const arm = (x0, y0, len, ang) => { c.save(); c.translate(x0, y0); c.rotate(ang); B(c, -2.3, 0, 4.6, short ? len * 0.45 : len, sleeve); if (short) B(c, -1.8, len * 0.45, 3.6, len * 0.55, PAL.skin); else if (fit.kind === 'pj') L(c, -2.3, len - 1, 2.3, len - 1, TEE, 1); D(c, 0, len + 2, 2.4, PAL.skin); c.restore(); };
   if (pose === 'sit') {
     const st = o.seat === undefined ? 16 : o.seat;
     const legs = () => { c.moveTo(-4, -st - 7); c.lineTo(15, -st - 7); c.lineTo(17, 0); c.lineTo(9, 0); c.lineTo(9, -st + 1); c.lineTo(-4, -st + 1); };
-    F(fit.bot, legs); if (fit.kind === 'pj') { stripes(legs, -5, -st - 8, 24, st + 8, 'v'); c.beginPath(); legs(); c.closePath(); c.stroke(); }
+    F(fit.bot, legs);
     if (fit.kind === 'shorts') B(c, 9.5, -st + 2, 7, st - 3, PAL.skin);
-    E(c, 14, -1.5, 5, 2.4, PAL.ink);
+    E(c, 14, -1.5, 5, 2.4, fit.shoe || PAL.ink);
     torso(-st - 19, 26);
     arm(8, -st - 28, 13, -1.25);
     head(3, -st - 43);
   } else {
     const legs = () => { c.moveTo(-9, -25); c.lineTo(9, -25); c.lineTo(12, -2); c.lineTo(1.5, -2); c.lineTo(0, -16); c.lineTo(-1.5, -2); c.lineTo(-12, -2); };
-    F(fit.bot, legs); if (fit.kind === 'pj') { stripes(legs, -13, -26, 26, 25, 'v'); c.beginPath(); legs(); c.closePath(); c.stroke(); }
+    F(fit.bot, legs);
     if (fit.kind === 'shorts') { B(c, -10, -12, 7, 10, PAL.skin); B(c, 3, -12, 7, 10, PAL.skin); }
-    E(c, -7, -1.6, 5, 2.2, PAL.ink); E(c, 8, -1.6, 5, 2.2, PAL.ink);
+    E(c, -7, -1.6, 5, 2.2, fit.shoe || PAL.ink); E(c, 8, -1.6, 5, 2.2, fit.shoe || PAL.ink);
     torso(-37, 26);
     if (pose === 'reach') { arm(-13, -48, 15, 0.12); arm(12, -48, 16, -1.45); }
     else if (pose === 'up') { arm(-13, -48, 17, Math.PI - 0.25); arm(12, -48, 17, Math.PI + 0.25); }
@@ -476,12 +491,16 @@ const dowOf = seed => seed > 19000000 ? new Date(Math.floor(seed / 10000), Math.
 const levelOf = seed => WEEK[dowOf(seed)];
 const tiersFor = seed => levelOf(seed).tiers;
 function buildWorld(seed) {
-  const rooms = DAYS.map(D => ({ d: D.d, f: Math.floor(D.d / 7), col: D.d % 7, x: TX + (D.d % 7) * RW, y: TOP + SLAB + Math.floor(D.d / 7) * FH, story: STORY[D.d], day: D, dark: D.dark, closed: false, opened: false, items: [], seed: 1000 + D.d }));
+  const practice = seed < 10000000;                  // practice puzzles reshuffle the days, so they never rehearse the real ones
+  const order = DAYS.map((_, i) => i);
+  if (practice) { const RP = mulberry32(seed * 13 + 5); for (const [a, b] of [[0, 35], [35, 70]]) for (let i = b - 1; i > a; i--) { const j = a + ((RP() * (i - a + 1)) | 0); [order[i], order[j]] = [order[j], order[i]]; } }
+  const rooms = order.map((src, p) => { const D = practice ? Object.assign({}, DAYS[src], { fit: outfitFor(src, seed) }) : DAYS[src];
+    return { d: src, f: Math.floor(p / 7), col: p % 7, x: TX + (p % 7) * RW, y: TOP + SLAB + Math.floor(p / 7) * FH, story: STORY[src], day: D, dark: D.dark, closed: false, opened: false, items: [], seed: 1000 + src + (practice ? seed % 997 : 0) }; });
   const R2 = mulberry32(seed * 7 + 99);
   const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (R2() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const pickOne = a => a[(R2() * a.length) | 0];
-  const order = shuffle(SPECIAL_IDS.filter(id => !NO_TARGET.includes(id)));
-  const withVars = order.filter(id => SPECIALS[id].vars), plain = order.filter(id => !SPECIALS[id].vars);
+  const ids = shuffle(SPECIAL_IDS.filter(id => !NO_TARGET.includes(id)));
+  const withVars = ids.filter(id => SPECIALS[id].vars), plain = ids.filter(id => !SPECIALS[id].vars);
   const free = r => SLOTS.map((_, i) => i).filter(i => !r.items.some(it => it.slot === i));
   const put = (r, id, tint) => { const fs = free(r); if (!fs.length) return -1; const slot = pickOne(fs); r.items.push({ id, tint: tint || null, slot }); return slot; };
   const lit = r => !r.dark;
@@ -526,7 +545,7 @@ function buildWorld(seed) {
     return false;
   };
   const hard = id => {
-    if (R2() < 0.65) {
+    if (!practice && R2() < 0.65) {
       for (let tries = 0; tries < 80; tries++) {
         const [ev, name] = pickOne(EVENTS), off = pickOne([-2, -1, 1, 2]), d = ev + off;
         if (usedEv.includes(ev) || d < 0 || d >= rooms.length || !lit(rooms[d]) || used.includes(rooms[d]) || !free(rooms[d]).length) continue;
@@ -549,9 +568,9 @@ function buildWorld(seed) {
   };
   for (const tier of tiers) { const id = nextId(tier); (tier === 'easy' ? easy(id) || medium(withVars[vi++]) : tier === 'medium' ? medium(id) : hard(id)); }
   // plenty of other oddities, so every day has something to look at
-  const rest = order.filter(id => !targets.some(t => t.id === id));
+  const rest = ids.filter(id => !targets.some(t => t.id === id));
   for (let i = 0; i < 40; i++) { const id = rest[i % rest.length], v = SPECIALS[id].vars, r = pickOne(rooms.filter(q => free(q).length > 1)); if (r) put(r, id, v && R2() < 0.5 ? pickOne(v) : null); }
-  return { seed, rooms, targets };
+  return { seed, rooms, targets, practice };
 }
 function sky(c, x0, y0, w, h, time, weather) {
   const [a, b] = SKY[time], g = c.createLinearGradient(0, y0, 0, y0 + h);
@@ -628,7 +647,7 @@ function drawSlabs(c, f0, f1) {
 function drawRoof(c) {
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   c.fillStyle = PAL.ink; c.font = '800 58px "Bricolage Grotesque", Georgia, serif'; c.fillText("What's Gus Up To?", TX, 80);
-  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText('Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
+  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : 'Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
   const fits = ['everyday', 'breton', 'artist', 'gentleman', 'gardener', 'weekend', 'raincoat', 'summer', 'pyjamas'];
   fits.forEach((k, i) => { c.save(); c.translate(TX + TWD - 30 - (fits.length - 1 - i) * 40, 134); c.scale(0.95, 0.95); gus(c, 0, 0, 'stand', { fit: k }); c.restore(); });
 }
