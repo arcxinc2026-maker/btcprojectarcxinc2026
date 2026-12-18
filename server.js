@@ -1,7 +1,9 @@
 // What's Gus Up To? — serves the game and keeps players' results and the daily board.
-const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const { Pool } = require('pg');
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL && !/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) ? { rejectUnauthorized: false } : false, max: 5 });
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL && !/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) ? { rejectUnauthorized: false } : false, max: 10, idleTimeoutMillis: 30000, connectionTimeoutMillis: 5000, statement_timeout: 8000 });
+pool.on('error', e => console.error('db', e.message));   // a dropped connection must not take the site down
+process.on('unhandledRejection', e => console.error(e));
 const PUB = path.join(__dirname, 'public');
 
 async function migrate() {
@@ -17,6 +19,7 @@ const int = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi ? Math.round
 const seedOk = s => /^\d{8}$/.test(s);
 const nearToday = s => { const now = Date.now(); for (const k of [-1, 0, 1]) { const d = new Date(now + k * 86400000); if (s === d.toISOString().slice(0, 10).replace(/-/g, '')) return true; } return false; };   // any player's local "today"
 
+const boardCache = new Map();                     // the board is read by everyone; 15 s old is fine
 const hits = new Map();                           // light rate limit per address
 function limited(req, bucket, max) {
   const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), k = bucket + ip, now = Date.now();
@@ -34,7 +37,7 @@ async function who(req) {
 async function api(req, res, url) {
   const p = url.pathname, method = req.method;
   if (p === '/api/player' && method === 'POST') {
-    if (limited(req, 'new', 30)) return send(res, 429, { error: 'slow down' });
+    if (limited(req, 'new', 300)) return send(res, 429, { error: 'slow down' });
     const id = crypto.randomBytes(8).toString('hex'), secret = crypto.randomBytes(16).toString('hex');
     await pool.query('insert into players (id, secret_hash) values ($1, $2)', [id, hash(secret)]);
     return send(res, 200, { id, secret });
@@ -42,7 +45,11 @@ async function api(req, res, url) {
   if (p === '/api/board' && method === 'GET') {
     const seed = url.searchParams.get('seed') || '';
     if (!seedOk(seed)) return send(res, 400, { error: 'seed' });
+    const c = boardCache.get(seed);
+    if (c && Date.now() - c.at < 15000) return send(res, 200, c.body);
     const r = await pool.query('select s.player as id, s.ms, s.found, p.name from scores s join players p on p.id = s.player where s.seed = $1 order by s.found desc, s.ms asc limit 200', [seed]);
+    if (boardCache.size > 500) boardCache.clear();
+    boardCache.set(seed, { at: Date.now(), body: { rows: r.rows } });
     return send(res, 200, { rows: r.rows });
   }
   const me = await who(req);
@@ -85,6 +92,14 @@ async function api(req, res, url) {
   return send(res, 404, { error: 'none' });
 }
 
+const files = new Map();                          // files are read and compressed once, then served from memory
+function fileFor(file) {
+  if (files.has(file)) return files.get(file);
+  let raw; try { raw = fs.readFileSync(path.join(PUB, file)); } catch (e) { return null; }
+  const f = { raw, type: TYPES[path.extname(file)] || 'application/octet-stream', etag: '"' + hash(raw.toString('base64')).slice(0, 16) + '"',
+    gz: zlib.gzipSync(raw, { level: 9 }), br: zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }) };
+  files.set(file, f); return f;
+}
 const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
@@ -94,11 +109,14 @@ http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
     if (!/^[a-z0-9_.-]+$/i.test(file)) return send(res, 404, 'Not found', 'text/plain');
-    fs.readFile(path.join(PUB, file), (err, data) => {
-      if (err) return send(res, 404, 'Not found', 'text/plain');
-      res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': file === 'index.html' ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff' });
-      res.end(data);
-    });
+    const f = fileFor(file);
+    if (!f) return send(res, 404, 'Not found', 'text/plain');
+    if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, { etag: f.etag }); return res.end(); }
+    const ae = req.headers['accept-encoding'] || '', enc = /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null;
+    const h = { 'content-type': f.type, 'cache-control': file === 'index.html' ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff', etag: f.etag, vary: 'accept-encoding' };
+    if (enc) h['content-encoding'] = enc;
+    res.writeHead(200, h);
+    res.end(req.method === 'HEAD' ? undefined : enc === 'br' ? f.br : enc === 'gzip' ? f.gz : f.raw);
   } catch (e) { console.error(e); send(res, 500, { error: 'server' }); }
 }).listen(process.env.PORT || 3000, () => console.log('listening'));
 let ready = false;
