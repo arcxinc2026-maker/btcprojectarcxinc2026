@@ -45,6 +45,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook .count{font:700 13px var(--body);opacity:.7;margin-bottom:8px}
 #jrBook .entry{display:flex;gap:12px;align-items:center;border-top:1.5px dashed rgba(37,42,41,.3);padding:11px 0}
 #jrBook .pic{width:62px;height:62px;flex:0 0 62px;border:2px solid var(--ink);background:#e9dfc6;display:flex;align-items:center;justify-content:center;font:800 26px var(--display);color:rgba(37,42,41,.35);transform:rotate(-2deg)}
+#exChip{cursor:pointer}
 #jrBook .pic img{width:100%;height:100%;display:block}
 #jrBook b{display:block;font:800 16px var(--display)}
 #jrBook small{font:600 13px var(--body);opacity:.7}
@@ -88,7 +89,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 </style>
 <canvas id="cv" aria-label="Ten weeks of Gus's days. Drag to move around and pinch or use the zoom buttons to look closer."></canvas>
 <div class="hud top">
-  <div class="chip" id="exChip" hidden><div><small>Exploring Gus’s flat</small><b id="exSecrets">Secrets 0/2</b><small id="exTip"></small></div></div>
+  <div class="chip" id="exChip" hidden><div><small>Gus’s secret puzzles</small><b id="exSecrets">Solved 0/2</b><small id="exTip"></small></div></div>
   <div class="chip" id="findChip" hidden>
     <canvas id="icon" width="104" height="104"></canvas>
     <div><small id="findN">Find 1 of 5</small><b id="findName">&nbsp;</b><span id="whereTxt"></span><div class="pips" id="pips"></div><span id="hintTxt"></span></div>
@@ -211,7 +212,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
       <button class="btn" id="b3" type="button" hidden>Look around</button>
     </div>
     <div class="links" id="more">
-      <button class="link" id="bExp" type="button" data-act="explore">Explore</button>
+      <button class="link" id="bExp" type="button" data-act="explore">Secret puzzles</button>
       <button class="link" id="bArch" type="button" data-act="archive">Past puzzles</button>
       <button class="link" id="bStats" type="button" data-act="stats">My results</button>
     </div>
@@ -1524,7 +1525,7 @@ function card(kind) {
   $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : st === 'resume' ? '' : 'Today: ' + medalLine(todaySeed()) + '.';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
   if (practice && done) { set('b1', 'Back to today\'s puzzle', 'today'); set('b2', run.archive ? 'More past puzzles' : 'Another practice', run.archive ? 'archive' : 'practice'); set('b3', 'See the scenes', 'look'); }
-  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Explore Gus\u2019s flat', 'explore'); set('b3', 'Practice', 'practice'); }
+  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Today\u2019s secret puzzles', 'explore'); set('b3', 'Practice', 'practice'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
   else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Practice first', 'practice'); set('b3'); }
   $('veil').hidden = false; renderBoard();
@@ -1964,7 +1965,7 @@ const EXPL = (() => {
     knight: 'Visiting. Indefinitely.', drums: 'The neighbours have been informed.', unicorn: 'Gus does not discuss the unicorn.', pizza: 'Cold since Tuesday.', globe: 'Gus has been to two of these places.', dino: 'Extinct, mostly.', ufo: 'Parked badly.', tent: 'Camping. Indoors.', chef: 'Gus did not hire him.', handstand: 'Showing off.', telescope: 'Pointed at the neighbours. Allegedly not.', piano: 'Out of tune, like Gus.' };
   const exSeed = () => 3000000 + todaySeed() % 1000000;                    // a shuffled building, never today's ranked layout
   const lvlToday = () => { const s = todaySeed(), d = new Date(Math.floor(s / 10000), Math.floor(s / 100) % 100 - 1, s % 100).getDay(); return d === 1 || d === 2 ? 0 : d >= 3 && d <= 5 ? 1 : 2; };
-  let secrets = [], fx = [];
+  let secrets = [], fx = [], spot = null, party = [];
   const sec = () => store().sec || (store().sec = {});
   const done = () => { const t = String(todaySeed()), out = []; for (const [k, v] of Object.entries(sec())) if (k.startsWith(t + '-') && !out.includes(v.id)) out.push(v.id);
     for (const id of ((store().exp || {})[todaySeed()] || [])) if (!out.includes(id)) out.push(id); return out; };
@@ -1973,7 +1974,7 @@ const EXPL = (() => {
     for (const v of Object.values(sec())) { const e = j[v.id] || (j[v.id] = { n: 0, best: 0 }); e.n++; if (!e.best || v.ms < e.best) e.best = v.ms; }
     for (const [id, o] of Object.entries(old)) { if (!o || !o.n) continue; const e = j[id] || (j[id] = { n: 0, best: 0 }); e.n = Math.max(e.n, o.n); if (o.best && (!e.best || o.best < e.best)) e.best = o.best; }
     for (const id of Object.keys(j)) if (old[id] && old[id].snap) j[id].snap = old[id].snap; return j; };
-  function chip() { $('exSecrets').textContent = 'Secrets ' + done().length + '/2'; $('exTip').textContent = done().length >= 2 ? 'Both found. New secrets tomorrow.' : 'Two things in here aren\u2019t quite right.'; }
+  function chip() { $('exSecrets').textContent = 'Solved ' + done().length + '/2'; $('exTip').textContent = done().length >= 2 ? 'Both solved. Two new puzzles tomorrow.' : 'Two hidden in Gus\u2019s flat. Find the glow, or tap here.'; }
   function enter() {
     audioWake(); const seed = todaySeed(); W = null; loadWorld(exSeed());
     W.targets.forEach(t => { t.found = false; }); setOpened([]); G.run = null; G.phase = 'explore';
@@ -1986,28 +1987,69 @@ const EXPL = (() => {
     renderCache();
     $('veil').hidden = true; for (const id of ['findChip', 'timeChip', 'hint', 'stop', 'menu']) $(id).hidden = true;
     $('exChip').hidden = false; $('exJournal').hidden = false; $('exLeave').hidden = false; chip(); fitView(); dirty = true;
-    toast('No clock in here. Poke around.');
+    toast('Two puzzles are hidden in Gus\u2019s flat today. Find them.');
   }
-  function leave() { $('exChip').hidden = true; $('exJournal').hidden = true; $('exLeave').hidden = true; secrets = []; fx = []; G.phase = 'intro'; showToday(); }
+  function nudge() {
+    if (G.phase !== 'explore') return; const d = done(), q = secrets.find(x => !d.includes(x.id)); if (!q) { toast('Both solved. Two new puzzles tomorrow.'); return; }
+    zoomTo(q.room.x + RW / 2, q.room.y + RH / 2, Math.max(view.s, cw / (RW * 1.25)), 700); toast('One\u2019s hiding in this flat\u2026');
+  }
+  $('exChip').addEventListener('click', nudge);
+  function leave() { $('exChip').hidden = true; $('exJournal').hidden = true; $('exLeave').hidden = true; secrets = []; fx = []; spot = null; party = []; G.phase = 'intro'; showToday(); }
   function tap(here, wx, wy, cx, cy) {
     if (!here) return;
     for (const s of secrets) if (s.room === here) { const ix = here.x + SLOTS[s.slot], iy = here.y + RH - 11;
       if (Math.abs(wx - ix) < 26 && wy < iy + 4 && wy > iy - s.h - 8) {
-        if (done().includes(s.id)) { toast('Solved. Gus has put it back exactly as it was.'); }
-        PZ.open(s.id, lvlToday(), s.pseed, cx, cy, (id, snap, title) => {
+        if (spot) return;
+        const solved = done().includes(s.id); if (solved) toast('Solved. Gus has put it back exactly as it was.');
+        const go = () => PZ.open(s.id, lvlToday(), s.pseed, cx, cy, (id, snap, title) => {
           const key = String(s.pseed).slice(0, 8) + '-' + String(s.pseed).slice(8), first = !sec()[key];
           if (first) { sec()[key] = { id, ms: PZ.lastMs(), at: Date.now() }; syncOne('secret', key, sec()[key]); }
           if (snap) { const small = document.createElement('canvas'); small.width = small.height = 132; small.getContext('2d').drawImage(snap, 0, 0, 132, 132); const o = snaps()[id] || (snaps()[id] = {}); o.snap = small.toDataURL('image/jpeg', 0.8); }
           const d = done();
-          persist(); chip(); sfx.done(); toast(d.length >= 2 ? 'Both secrets found. Gus is unnerved.' : 'Secret found. One more somewhere.'); dirty = true; });
+          persist(); chip(); sfx.done(); toast(d.length >= 2 ? 'Both solved. Gus is impressed.' : 'Solved! One more puzzle is hidden somewhere.');
+          if (first) balloons(ix, iy - s.h / 2); dirty = true; });
+        if (solved || calm) { go(); return; }
+        // lights out, one spotlight on the thing that isn't quite right
+        zoomTo(ix, iy - s.h / 2, Math.max(view.s, cw / (RW * 1.1)), 450);
+        spot = { x: ix, y: iy - s.h / 2, t: performance.now() }; dirty = true;
+        tone(196, 0, 0.18, 'square', 0.06); tone(98, 0.05, 0.3, 'sine', 0.12);          // the big switch going off
+        setTimeout(() => { tone(880, 0, 0.5, 'triangle', 0.07); tone(1320, 0.08, 0.5, 'triangle', 0.05); }, 650);
+        setTimeout(() => { go(); setTimeout(() => { spot = null; dirty = true; }, 400); }, 1500);
         return; } }
     for (const it of here.items) { const sp = SPECIALS[it.id]; if (!sp || sp.secret) continue; const ix = here.x + SLOTS[it.slot], iy = here.y + RH - 11, h = sp.h * 1.7;
       if (Math.abs(wx - ix) < 22 && wy < iy + 4 && wy > iy - h - 6) { fx.push({ x: ix, y: iy - h - 6, t: performance.now(), text: QUIP[it.id] || 'Gus says that was here when he moved in.' }); tone(520 + Math.random() * 400, 0, 0.12, 'triangle', 0.08); dirty = true; return; } }
   }
+  function balloons(x, y) {
+    const cols = ['#e5484d', '#f6c945', '#2f6fde', '#2aa876', '#f06fa0', '#f08a24'], t = performance.now();
+    for (let i = 0; i < 34; i++) party.push({ x: x + (Math.random() - 0.5) * 120, y: y + 30 + Math.random() * 60, vx: (Math.random() - 0.5) * 30, vy: -(70 + Math.random() * 90), col: cols[i % cols.length], t: t + i * 45, w: Math.random() * TAU, conf: i % 3 === 0 });
+    for (let i = 0; i < 5; i++) setTimeout(() => tone(520 + i * 130, 0, 0.12, 'triangle', 0.07), 120 + i * 90);
+  }
   // the subtle clues and the little reactions, drawn on top of the building
   function draw(c, s) {
     if (G.phase !== 'explore') return; const now = performance.now(), d = done();
-    for (const q of secrets) { if (d.includes(q.id)) continue; const x = (q.room.x + SLOTS[q.slot] - view.x) * s, y = (q.room.y + RH - 11 - q.h - view.y) * s, k = now / 1000;
+    for (const q of secrets) { if (d.includes(q.id)) continue;                    // a soft, breathing glow behind each secret
+      const gx = (q.room.x + SLOTS[q.slot] - view.x) * s, gy = (q.room.y + RH - 11 - q.h / 2 - view.y) * s, a = 0.32 + 0.22 * Math.sin(now / 420), r = Math.max(26, q.h * 0.9 * s);
+      const g = c.createRadialGradient(gx, gy, 0, gx, gy, r); g.addColorStop(0, `rgba(255,226,122,${a})`); g.addColorStop(1, 'rgba(255,226,122,0)');
+      c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.beginPath(); c.arc(gx, gy, r, 0, TAU); c.fill(); c.restore();
+      const tw = (now / 700 + q.slot) % 1; c.fillStyle = `rgba(255,255,255,${0.9 * Math.sin(tw * Math.PI)})`; const sx2 = gx + r * 0.45, sy2 = gy - r * 0.5, z = 3 + 3 * Math.sin(tw * Math.PI);
+      c.beginPath(); c.moveTo(sx2, sy2 - z * 2); c.lineTo(sx2 + z * 0.5, sy2); c.lineTo(sx2, sy2 + z * 2); c.lineTo(sx2 - z * 0.5, sy2); c.closePath(); c.fill();
+      c.beginPath(); c.moveTo(sx2 - z * 2, sy2); c.lineTo(sx2, sy2 + z * 0.5); c.lineTo(sx2 + z * 2, sy2); c.lineTo(sx2, sy2 - z * 0.5); c.closePath(); c.fill(); dirty = true; }
+    if (spot) {                                                                       // lights out, then the spotlight
+      const age = (now - spot.t) / 1000, x = (spot.x - view.x) * s, y = (spot.y - view.y) * s, dark = Math.min(0.88, age * 3);
+      const open = age < 0.55 ? 0 : Math.min(1, (age - 0.55) / 0.35), R = Math.max(60, 70 * s / 3) * (0.2 + 0.8 * open);
+      c.save(); c.fillStyle = `rgba(6,8,18,${dark})`; c.beginPath(); c.rect(0, 0, c.canvas.width, c.canvas.height); if (open > 0) c.arc(x, y, R, 0, TAU, true); c.fill('evenodd');
+      if (open > 0) { const top = -20; c.globalCompositeOperation = 'lighter'; const g = c.createLinearGradient(x, top, x, y); g.addColorStop(0, 'rgba(255,240,190,0)'); g.addColorStop(1, `rgba(255,240,190,${0.22 * open})`);
+        c.fillStyle = g; c.beginPath(); c.moveTo(x - R * 0.25, top); c.lineTo(x + R * 0.25, top); c.lineTo(x + R, y); c.lineTo(x - R, y); c.closePath(); c.fill();
+        const h = c.createRadialGradient(x, y, R * 0.2, x, y, R); h.addColorStop(0, `rgba(255,236,170,${0.25 * open})`); h.addColorStop(1, 'rgba(255,236,170,0)'); c.fillStyle = h; c.beginPath(); c.arc(x, y, R, 0, TAU); c.fill(); }
+      c.restore(); dirty = true; }
+    for (let i = party.length - 1; i >= 0; i--) { const b = party[i], age = (now - b.t) / 1000; if (age < 0) { dirty = true; continue; } if (age > 3.2) { party.splice(i, 1); continue; }
+      const x = (b.x + b.vx * age + Math.sin(b.w + age * 3) * 8 - view.x) * s, y = (b.y + b.vy * age - view.y) * s; c.save(); c.globalAlpha = Math.min(1, (3.2 - age) * 2);
+      if (b.conf) { c.translate(x, y); c.rotate(b.w + age * 6); c.fillStyle = b.col; c.fillRect(-4, -2, 8, 4); }
+      else { const rr = Math.max(15, 12 * s / 2.2); c.strokeStyle = 'rgba(37,42,41,.6)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x, y + rr * 1.15); c.quadraticCurveTo(x - 4, y + rr * 1.9, x + 2, y + rr * 2.8); c.stroke();
+        c.fillStyle = b.col; c.strokeStyle = '#151a2e'; c.lineWidth = 1.5; c.beginPath(); c.ellipse(x, y, rr * 0.85, rr * 1.1, 0, 0, TAU); c.fill(); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.55)'; c.beginPath(); c.ellipse(x - rr * 0.3, y - rr * 0.4, rr * 0.18, rr * 0.3, -0.4, 0, TAU); c.fill(); }
+      c.restore(); dirty = true; }
+    for (const q of secrets) { if (d.includes(q.id) || spot) continue; const x = (q.room.x + SLOTS[q.slot] - view.x) * s, y = (q.room.y + RH - 11 - q.h - view.y) * s, k = now / 1000;
       if (q.id === 'gallery') { const w = Math.sin(k * 5) > 0.6 ? 1 : 0; if (w) { c.strokeStyle = 'rgba(37,42,41,.7)'; c.lineWidth = 2; for (const u of [-1, 1]) { c.beginPath(); c.moveTo(x + u * 16 * s / 3, y + 4); c.lineTo(x + u * 22 * s / 3, y - 2); c.stroke(); } } }
       if (q.id === 'switches') { if (Math.random() < 0.18) { c.fillStyle = '#ffe27a'; c.beginPath(); c.arc(x + 6 * s / 3, y + 10 * s / 3, 3 + Math.random() * 3, 0, TAU); c.fill(); } }
       if (q.id === 'lunches') { const a = (k * 0.7) % 1; c.fillStyle = `rgba(230,245,255,${0.7 * (1 - a)})`; c.beginPath(); c.arc(x + 8 * s / 3, y + 6 * s / 3 - a * 14, 4 + a * 6, 0, TAU); c.fill(); } }
