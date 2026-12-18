@@ -106,7 +106,15 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 </style>
 <style>
 #result{display:flex;flex-direction:column;gap:8px}
-#result[hidden],#board[hidden],#panel[hidden],#more[hidden]{display:none}
+#result[hidden],#board[hidden],#panel[hidden],#more[hidden],#howto[hidden]{display:none}
+.card .date{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+#b1{flex:1 1 100%}
+.links{display:flex;justify-content:center;gap:22px;margin-top:2px}
+.link{background:none;border:0;padding:8px 2px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:var(--ink);min-height:40px}
+#howto summary{cursor:pointer;font-weight:600;padding:4px 0}
+#howto ul{margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:14.5px}
+.medal{display:inline-block;font-size:13px;font-weight:700;padding:3px 8px;border-radius:999px;vertical-align:middle;margin-left:8px;font-family:var(--body);letter-spacing:0}
+.medal.Gold{background:#f2c94c}.medal.Silver{background:#cfd4dc}.medal.Bronze{background:#d9a273}
 .btn.small{min-height:38px;padding:8px 10px;font-size:14px;border-width:1.5px}
 #panel{display:flex;flex-direction:column;gap:10px}
 .arch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto}
@@ -145,6 +153,12 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
     <h1 id="cardTitle">What's Gus Up To?</h1>
     <p class="date" id="cardDate">Today's puzzle</p>
     <p id="cardBody"></p>
+    <details id="howto" hidden><summary>How to play</summary><ul>
+      <li>Each find shows its picture and a clue. Tap a day to zoom in, then tap the thing itself.</li>
+      <li>A wrong tap adds 10 seconds. Dark days light up when you tap them, free.</li>
+      <li>Stuck? Hints narrow it down to fewer weeks, for a few seconds each.</li>
+      <li>Monday is the easiest puzzle, Sunday the hardest. One ranked try a day; the clock pauses if you leave.</li>
+    </ul></details>
     <div id="result" hidden>
       <div class="big" id="cardBig">0:00</div>
       <div class="squares" id="squares"></div>
@@ -153,13 +167,6 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
     </div>
     <p id="challenge"></p>
     <p id="streak"></p>
-    <div id="board" hidden>
-      <h2>Today's board</h2>
-      <ol id="boardList"></ol>
-      <p class="fine" id="boardNote"></p>
-      <input id="nick" type="text" maxlength="24" placeholder="Your nickname" autocomplete="nickname" aria-label="Nickname for the board" hidden>
-      <button class="btn" id="post" type="button" hidden>Post my time</button>
-    </div>
     <div id="panel" hidden></div>
     <p class="fine" id="cardNote"></p>
     <textarea id="copyOut" rows="3" readonly hidden aria-label="Your result"></textarea>
@@ -168,9 +175,16 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
       <button class="btn" id="b2" type="button">Practice puzzle</button>
       <button class="btn" id="b3" type="button" hidden>Look around</button>
     </div>
-    <div class="row" id="more">
-      <button class="btn small" id="bArch" type="button" data-act="archive">Past puzzles</button>
-      <button class="btn small" id="bStats" type="button" data-act="stats">My results</button>
+    <div class="links" id="more">
+      <button class="link" id="bArch" type="button" data-act="archive">Past puzzles</button>
+      <button class="link" id="bStats" type="button" data-act="stats">My results</button>
+    </div>
+    <div id="board" hidden>
+      <h2>Today's board</h2>
+      <ol id="boardList"></ol>
+      <p class="fine" id="boardNote"></p>
+      <input id="nick" type="text" maxlength="24" placeholder="Your nickname" autocomplete="nickname" aria-label="Nickname for the board" hidden>
+      <button class="btn" id="post" type="button" hidden>Post my time</button>
     </div>
   </div>
 </div>
@@ -837,8 +851,12 @@ const view = { x: 0, y: 0, s: 1 };
 let dirty = true, settleT = 0, moving = false;
 const marks = [];                          // wrong-tap crosses
 const pops = [];                           // rings where a room just opened
-const PAD_T = 132, PAD_B = 92;                 // screen space the floating controls cover, top and bottom
-const minScale = () => ch > cw ? cw / WW : Math.min(cw / WW, Math.max(0.05, (ch - PAD_T - PAD_B) / WH));
+let PAD_T = 132, PAD_B = 92;                    // screen space the floating controls cover, top and bottom
+function setPads() {                              // on wide screens the controls sit in the corners, so the full height is free
+  const s1 = (ch - 24) / WH;
+  if (cw > ch && WW * s1 <= cw - 2 * 350) { PAD_T = 12; PAD_B = 12; } else { PAD_T = 132; PAD_B = 92; }
+}
+const minScale = () => Math.max(0.05, Math.min(cw / WW, (ch - PAD_T - PAD_B) / WH));
 function clampView() {
   view.s = Math.max(minScale(), Math.min(7, view.s));
   const vw = cw / view.s, vh = ch / view.s;
@@ -846,7 +864,7 @@ function clampView() {
   const lo = -PAD_T / view.s, hi = WH - vh + PAD_B / view.s;      // the tower can always be dragged clear of the controls
   view.y = hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, view.y));
 }
-function fitView() { view.s = minScale(); view.x = 0; view.y = TOP - 60 - PAD_T / view.s; clampView(); touch(false); }
+function fitView() { tween = null; view.s = minScale(); view.x = 0; view.y = 0; clampView(); touch(false); }
 function zoomAt(sx, sy, k) {
   const wx = view.x + sx / view.s, wy = view.y + sy / view.s;
   view.s = Math.max(minScale(), Math.min(7, view.s * k));
@@ -858,7 +876,7 @@ function touch(inMotion) {
 }
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  cw = window.innerWidth; ch = window.innerHeight;
+  cw = window.innerWidth; ch = window.innerHeight; setPads();
   cv.width = Math.round(cw * DPR); cv.height = Math.round(ch * DPR);
   clampView(); dirty = true;
 }
@@ -1346,42 +1364,42 @@ function shareText(run) {
 }
 
 /* ---- the card: today's start, resume or result, or a practice result ---- */
+function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), mins = Math.max(1, Math.round((m - n) / 60000)); return (mins >= 60 ? Math.floor(mins / 60) + ' h ' : '') + (mins % 60) + ' min'; }
 function card(kind) {
   const run = kind === 'practice' ? G.run : todayRun();
   const st = !run ? 'fresh' : run.done ? 'done' : 'resume';
   const done = st === 'done', practice = kind === 'practice';
-  $('veil').dataset.kind = kind; $('veil').dataset.st = st; $('panel').hidden = true; $('more').hidden = practice;
+  $('veil').dataset.kind = kind; $('veil').dataset.st = st; $('panel').hidden = true; $('more').hidden = false; $('howto').hidden = st !== 'fresh' || practice;
   const nf = done ? foundOf(run) : 0;
   $('cardTitle').textContent = !done ? 'What\'s Gus Up To?' : nf < 5 ? 'Stopped at ' + nf + ' of 5' : practice ? (run.archive ? 'Past puzzle cleared' : 'Practice cleared') : 'All five found';
   const lv = levelOf(practice && run ? run.seed : todaySeed());
-  $('cardDate').textContent = (practice ? (run && run.archive ? 'Past puzzle of ' + labelOf(run.seed) : 'Practice puzzle') : 'Puzzle of ' + labelOf(todaySeed())) + ' \u00B7 ' + lv.day + ', ' + lv.word;
+  $('cardDate').textContent = practice ? (run && run.archive ? 'Past puzzle \u00B7 ' + labelOf(run.seed) + ' \u00B7 ' + lv.word : 'Practice') : lv.day + ' ' + labelOf(todaySeed()).replace(/ \d{4}$/, '') + ' \u00B7 ' + lv.word;
   $('cardBody').hidden = done; $('result').hidden = !done; $('copyOut').hidden = true;
   if (st === 'resume') { if (!run.hiddenAt && !practice) { run.hiddenAt = Date.now(); persist(); } $('cardBody').textContent = 'Your ranked run is paused at ' + fmt(clock(run) + run.penalty) + ', with ' + (5 - run.cur) + ' left to find. The clock starts again when you resume.'; }
-  else if (!done) $('cardBody').textContent = BODY;
+  else if (!done) $('cardBody').textContent = practice ? 'A shuffled practice puzzle. It doesn\'t count toward your streak or the board.' : 'Five things are hidden somewhere in Gus\'s ten weeks. Read each clue and find them fast.';
   if (done) {
     $('cardBig').textContent = fmt(run.ms);
+    const md = medalOf(run.ms, nf, run.seed); if (md) { const b = document.createElement('span'); b.className = 'medal ' + md; b.textContent = md; $('cardBig').appendChild(b); }
     const box = $('squares'); box.textContent = '';
     run.splits.forEach((ms, i) => { const d = document.createElement('div'); d.className = 'sq ' + sqClass(ms); d.title = fmt(ms); if (run.hints[i]) d.textContent = 'H'; box.appendChild(d); });
     for (let i = run.splits.length; i < 5; i++) { const d = document.createElement('div'); d.className = 'sq x'; d.textContent = '\u2013'; box.appendChild(d); }
     const hints = hintCount(run), m = medalOf(run.ms, nf, run.seed), bits = [];
-    bits.push(m ? m + ' medal' : nf < 5 ? 'No medal (that needs all five)' : 'No medal this time');
-    bits.push(run.wrong ? run.wrong + (run.wrong === 1 ? ' wrong room' : ' wrong rooms') : 'no wrong rooms');
-    if (hints) bits.push(hints + (hints === 1 ? ' hint step' : ' hint steps'));
-    $('resMeta').textContent = bits.join(', ') + '. Each square is one find: green under 45 s, yellow under 2 min, orange under 4, red beyond.';
+    if (!m) bits.push(nf < 5 ? 'Medals need all five' : 'No medal this time');
+    bits.push(run.wrong ? run.wrong + (run.wrong === 1 ? ' wrong tap' : ' wrong taps') : 'No wrong taps');
+    if (hints) bits.push(hints + (hints === 1 ? ' hint' : ' hints'));
+    $('resMeta').textContent = bits.join(' \u00B7 ');
     const names = t => t.map(x => SPECIALS[x.id].name).join(', ');
-    $('foundList').textContent = W && W.seed === run.seed && genOk(run) ? (nf ? 'You found ' + names(W.targets.slice(0, nf)) + '.' : '') + (nf < 5 ? ' Still hiding: ' + names(W.targets.slice(nf)) + '.' : '') : '';
+    $('foundList').textContent = W && W.seed === run.seed && genOk(run) ? (nf < 5 ? ' Still hiding: ' + names(W.targets.slice(nf)) + '.' : '') : '';
   }
   $('challenge').textContent = practice ? '' : challengeLine(run);
   const n = streak(), best = store().bestStreak | 0;
-  $('streak').textContent = practice || !n ? '' : 'Streak: ' + n + (n === 1 ? ' day' : ' days in a row') + (done ? '' : '. Play today to keep it') + (best > n ? ' (best ' + best + ')' : '') + '.';
-  $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles are not ranked. Your best result is kept in My results.' : 'Practice runs are not ranked.') : done ? 'Today: ' + medalLine(todaySeed()) + ', all five found. Puzzles get harder from Monday to Sunday. Copy result includes a link that challenges a friend to beat you. A new puzzle appears at midnight.'
-    : st === 'resume' ? '' : 'Everyone gets the same puzzle today. Puzzles get harder through the week, from an easy Monday to the big Sunday one. A new one appears at midnight.';
+  $('streak').textContent = practice || !n ? '' : '\u{1F525} ' + n + '-day streak' + (done ? '' : ', play today to keep it') + (best > n ? ' (best ' + best + ')' : '');
+  $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : st === 'resume' ? '' : 'Today: ' + medalLine(todaySeed()) + '.';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
-  if (practice && run && run.archive) { set('b1', 'Back to today', 'today'); set('b2', 'More past puzzles', 'archive'); set('b3', 'Look around', 'look'); }
-  else if (practice) { set('b1', 'Back to today', 'today'); set('b2', 'Another practice', 'practice'); set('b3', 'Look around', 'look'); }
-  else if (done) { set('b1', 'Copy result', 'copy'); set('b2', 'Practice puzzle', 'practice'); set('b3', 'Look around', 'look'); }
-  else if (st === 'resume') { set('b1', 'Resume run', 'ranked'); set('b2'); set('b3'); }
-  else { set('b1', 'Start ranked run', 'ranked'); set('b2', 'Practice puzzle', 'practice'); set('b3'); }
+  if (practice && done) { set('b1', 'Back to today\'s puzzle', 'today'); set('b2', run.archive ? 'More past puzzles' : 'Another practice', run.archive ? 'archive' : 'practice'); set('b3', 'See the scenes', 'look'); }
+  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Practice', 'practice'); set('b3', 'See the scenes', 'look'); }
+  else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
+  else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Practice first', 'practice'); set('b3'); }
   $('veil').hidden = false; renderBoard();
   $('b1').focus({ preventScroll: true });
 }
@@ -1400,6 +1418,13 @@ function act(name, arg) {
   else if (name === 'practice') { const r = newRun(100000 + Math.floor(Math.random() * 900000), false); begin(r); }
   else if (name === 'today') showToday();
   else if (name === 'look') { $('veil').hidden = true; }
+  else if (name === 'share') {
+    const text = shareText(G.run), b = $('b1');
+    const fallback = () => { const o = $('copyOut'); o.value = text; o.hidden = false; o.focus(); o.select(); };
+    const copy = () => { try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Link copied, send it to a friend'; }, fallback); } catch (e) { fallback(); } };
+    if (navigator.share) navigator.share({ title: 'What\'s Gus Up To?', text }).catch(e => { if (!e || e.name !== 'AbortError') copy(); });
+    else copy();
+  }
   else if (name === 'copy') {
     const text = shareText(G.run);
     const fallback = () => { const o = $('copyOut'); o.value = text; o.hidden = false; o.focus(); o.select(); };
@@ -1538,7 +1563,7 @@ function renderBoard() {
     const me = LB.rows.findIndex(r => r.id === LB.uid);
     if (!LB.rows.length) notes.push('No times posted yet today. Be the first.');
     if (me >= 0 && LB.rows.length > 1) notes.push('You beat ' + Math.round(100 * (LB.rows.length - 1 - me) / (LB.rows.length - 1)) + '% of today\'s players.');
-    const idx = LB.rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
+    const idx = LB.rows.slice(0, 5).map((_, i) => i); if (me >= 5) idx.push(me);
     for (const i of idx) {
       const r = LB.rows[i], li = document.createElement('li');
       const p = LB.names && LB.names[r.id];
