@@ -342,17 +342,66 @@ function outfitForX(d, salt) {
 const santaFor = d => { if (ED !== 'xmas' || d < 9 || d > 27) return false; const R = mulberry32(d * 7 + 3), act = STORY[d][0]; return d === 27 || (['carols', 'party', 'tree', 'wrap', 'gingerbread'].includes(act) && R() < 0.55); };
 const outfitFor = (d, salt) => ED === 'xmas' ? outfitForX(d, salt) : outfitForN(d, salt);
 const isXmasDate = sd => { const md = sd % 10000; return md >= 1219 || md <= 101; };
+const FRESH_FROM = 20270102;                     // from here on, every day gets a newly written ten weeks
 function editionFor(seed) {
-  if (seed >= 10000000) return isXmasDate(seed) ? 'xmas' : 'normal';
-  const md = todaySeed() % 10000; return md >= 1218 || md <= 101 ? 'xmas' : 'normal';    // practice turns festive a day early
+  if (seed >= 10000000) return isXmasDate(seed) ? 'xmas' : seed >= FRESH_FROM ? 'gen' : 'normal';
+  const md = todaySeed() % 10000; return md >= 1218 || md <= 101 ? 'xmas' : 'gen';    // practice turns festive a day early
 }
-function setEdition(name) {
-  if (ED === name && DAYS) return;
-  ED = name;
+/* ten fresh weeks of Gus, written from the day's seed: same rules, new order, new milestones */
+function genStory(seed) {
+  const R = mulberry32((seed * 2654435761) >>> 0 ^ 0x5bd1e995);
+  const pick = a => a.length ? a[(R() * a.length) | 0] : undefined;
+  const S = new Array(70).fill(null);
+  const set = (d, act, time, weather) => { if (d !== undefined && !S[d]) S[d] = [act, time, weather || null]; return d; };
+  const free = (lo, hi, two) => { const f = []; for (let d = lo; d <= hi; d++) if (!S[d] && (!two || (d + 1 < 70 && !S[d + 1]))) f.push(d); return f; };
+  set(0, 'boxes', 'morning'); set(69, 'sleep', 'night');
+  const cat = set(pick(free(14, 30)), 'cat', 'afternoon');
+  const pc = set(pick(free(3, 33)), 'powercut', 'night', 'clear');
+  const val = set(pick(free(8, 30)), 'valentine', 'evening', 'clear');
+  const party = pick(free(5, 62, true)); set(party, 'party', 'night', 'clear'); set(party + 1, 'cleanup', 'morning');
+  const bday = set(pick(free(10, 66)), 'birthday', 'evening', 'clear');
+  const tom = set(pick(free(35, 41)), 'tomato', 'morning', 'sun');
+  const fruit = Math.min(67, tom + 17 + ((R() * 6) | 0));
+  const sick = pick(free(36, 64, true)); set(sick, 'sick', 'morning', 'rain'); set(sick + 1, 'sick', 'night', 'rain');
+  const sub = pick(free(5, 60, true)); set(sub, 'sub', 'afternoon'); set(sub + 1, 'subnight', 'night', 'clear');
+  const parcel = set(pick(free(4, 20)), 'package', 'morning'); set(pick(free(36, 64)), 'package', 'morning');
+  const kites = [set(pick(free(38, 68)), 'kite', 'afternoon', 'sun'), set(pick(free(38, 68)), 'kite', 'afternoon', 'sun')].filter(d => d !== undefined);
+  set(pick(free(50, 68)), 'spring', 'afternoon', 'sun');
+  for (let i = 0; i < 2; i++) set(pick(free(tom + 1, 68)), 'plants', 'morning', 'sun');
+  const paints = [set(pick(free(4, 30)), 'paint', 'afternoon', 'sun'), set(pick(free(36, 60)), 'paint', 'afternoon', 'sun')];
+  for (let i = 0; i < 2; i++) set(pick(free(cat + 1, 68)), 'catread', pick(['evening', 'night']));
+  const POOL = [['read', ['evening', 'night']], ['cook', ['evening']], ['phone', ['evening']], ['coffee', ['morning']], ['knit', ['night', 'afternoon']], ['tv', ['night']], ['piano', ['afternoon']], ['visit', ['afternoon']],
+    ['nap', ['morning', 'afternoon']], ['yoga', ['morning']], ['jigsaw', ['night']], ['dance', ['evening']], ['stars', ['night']], ['bake', ['evening']], ['mop', ['morning']], ['burnt', ['evening']], ['ladder', ['evening']], ['shelf', ['evening']]];
+  for (let d = 1; d < 69; d++) if (!S[d]) {
+    let a; for (let k = 0; k < 20; k++) { a = pick(POOL); if ([-3, -2, -1, 1, 2, 3].every(k => !S[d + k] || S[d + k][0] !== a[0])) break; }
+    S[d] = [a[0], pick(a[1]), a[0] === 'stars' ? 'clear' : null];
+  }
+  for (let d = 0; d < 70; d++) if (!S[d][2]) {
+    const spring = d >= 35, t = S[d][1];
+    S[d][2] = t === 'night' ? pick(spring ? ['clear', 'clear', 'rain'] : ['clear', 'clear', 'snow']) : t === 'evening' ? pick(spring ? ['clear', 'rain', 'cloud'] : ['clear', 'snow', 'cloud'])
+      : pick(spring ? ['sun', 'sun', 'rain', 'cloud'] : ['snow', 'snow', 'cloud', 'sun']);
+  }
+  const nights = lo => { const n = []; for (let d = lo; d < lo + 35; d++) if (S[d][1] === 'night' && d !== party && d !== 69) n.push(d); for (let i = n.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [n[i], n[j]] = [n[j], n[i]]; } return n; };
+  const dark = nights(0).slice(0, 4).concat(nights(35).slice(0, 3)).sort((a, b) => a - b);
+  const strangers = []; while (strangers.length < 3) { const d = 1 + ((R() * 68) | 0); if (d !== cat && !strangers.includes(d)) strangers.push(d); }
+  const firstPaint = paints.filter(d => d !== undefined && d >= 35)[0];
+  const events = [[0, 'Gus moved in'], [pc, 'the power cut'], [val, 'the Valentine\'s dinner'], [parcel, 'the first parcel came'], [cat, 'the cat arrived'], [bday, 'Gus\'s birthday'], [party, 'the big party'], [tom, 'Gus planted his tomatoes'], [Math.min(...kites), 'the first kite day'], [fruit, 'the first tomato appeared']].filter(e => Number.isFinite(e[0]));
+  return { story: S, dark, strangers: strangers.sort((a, b) => a - b), cat, tom, fruit, art: firstPaint === undefined ? 999 : firstPaint + 1, events };
+}
+let EDKEY = '';
+function setEdition(name, seed) {
+  const key = name === 'gen' ? 'gen' + seed : name;
+  if (EDKEY === key && DAYS) return;
+  ED = name; EDKEY = key;
   if (name === 'xmas') {
     SEASONS = ['December', 'January']; SEASON_WORDS = ['December', 'January']; STORY = STORY_X; EVENTS = EVENTS_X;
     DARK_DAYS = [11, 18, 26, 33, 39, 55, 69]; CAT_DAY = 27; TOMATO_DAY = 999; FRUIT_DAY = 999; NEW_ART_DAY = 42; STRANGER_DAYS = [8, 30, 60];
     TREE_UP = 9; TREE_DOWN = 41; LIGHTS_UP = 5;
+  } else if (name === 'gen') {
+    const g = genStory(seed);
+    SEASONS = ['Winter', 'Spring']; SEASON_WORDS = ['winter', 'spring']; STORY = g.story; EVENTS = g.events;
+    DARK_DAYS = g.dark; CAT_DAY = g.cat; TOMATO_DAY = g.tom; FRUIT_DAY = g.fruit; NEW_ART_DAY = g.art; STRANGER_DAYS = g.strangers;
+    TREE_UP = 999; TREE_DOWN = 999; LIGHTS_UP = 999;
   } else {
     SEASONS = ['Winter', 'Spring']; SEASON_WORDS = ['winter', 'spring']; STORY = STORY_N; EVENTS = EVENTS_N;
     DARK_DAYS = [12, 18, 21, 27, 39, 52, 69]; CAT_DAY = 23; TOMATO_DAY = 35; FRUIT_DAY = 58; NEW_ART_DAY = 37; STRANGER_DAYS = [9, 33, 61];
@@ -581,7 +630,7 @@ const dowOf = seed => seed > 19000000 ? new Date(Math.floor(seed / 10000), Math.
 const levelOf = seed => WEEK[dowOf(seed)];
 const tiersFor = seed => levelOf(seed).tiers;
 function buildWorld(seed) {
-  setEdition(editionFor(seed));
+  setEdition(editionFor(seed), seed);
   const practice = seed < 10000000;                  // practice puzzles reshuffle the days, so they never rehearse the real ones
   const order = DAYS.map((_, i) => i);
   if (practice) { const RP = mulberry32(seed * 13 + 5); for (const [a, b] of [[0, 35], [35, 70]]) for (let i = b - 1; i > a; i--) { const j = a + ((RP() * (i - a + 1)) | 0); [order[i], order[j]] = [order[j], order[i]]; } }
@@ -662,7 +711,7 @@ function buildWorld(seed) {
   // plenty of other oddities, so every day has something to look at
   const rest = ids.filter(id => !targets.some(t => t.id === id));
   for (let i = 0; i < 40; i++) { const id = rest[i % rest.length], v = SPECIALS[id].vars, r = pickOne(rooms.filter(q => free(q).length > 1)); if (r) put(r, id, v && R2() < 0.5 ? pickOne(v) : null); }
-  return { seed, rooms, targets, practice, ed: ED };
+  return { seed, rooms, targets, practice, ed: ED, edKey: EDKEY };
 }
 function sky(c, x0, y0, w, h, time, weather) {
   const [a, b] = SKY[time], g = c.createLinearGradient(0, y0, 0, y0 + h);
@@ -701,7 +750,7 @@ function tomatoPlant(c, d, x, fy) {
 }
 const F2 = (c, col, path) => { c.fillStyle = col; c.beginPath(); path(); c.closePath(); c.fill(); c.stroke(); };
 function drawRoom(c, r) {
-  if (W && W.ed && W.ed !== ED) setEdition(W.ed);
+  if (W && W.edKey && W.edKey !== EDKEY) setEdition(W.ed, W.seed);
   const R = mulberry32(r.seed), x = r.x, y = r.y, fy = y + RH - 12, [act, time, weather] = r.story, d = r.d;
   pen(c);
   c.save(); c.beginPath(); c.rect(x, y, RW, RH); c.clip();
@@ -758,15 +807,15 @@ function drawSlabs(c, f0, f1) {
   }
 }
 function drawRoof(c) {
-  if (W && W.ed && W.ed !== ED) setEdition(W.ed);
+  if (W && W.edKey && W.edKey !== EDKEY) setEdition(W.ed, W.seed);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   c.fillStyle = PAL.ink; c.font = '800 58px "Bricolage Grotesque", Georgia, serif'; c.fillText("What's Gus Up To?", TX, 80);
-  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : ED === 'xmas' ? 'Christmas with Gus: ten weeks of winter. Read left to right, a day at a time.' : 'Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
+  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : ED === 'xmas' ? 'Christmas with Gus: ten weeks of winter. Read left to right, a day at a time.' : ED === 'gen' ? 'Ten brand-new weeks in the life of Gus, written fresh today.' : 'Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
   const fits = ED === 'xmas' ? ['jumper', 'velvet', 'wintercoat', 'everyday', 'artist', 'weekend', 'breton', 'gentleman', 'pyjamas'] : ['everyday', 'breton', 'artist', 'gentleman', 'gardener', 'weekend', 'raincoat', 'summer', 'pyjamas'];
   fits.forEach((k, i) => { c.save(); c.translate(TX + TWD - 30 - (fits.length - 1 - i) * 40, 134); c.scale(0.95, 0.95); gus(c, 0, 0, 'stand', { fit: k, santa: ED === 'xmas' && k === 'jumper' }); c.restore(); });
 }
 function drawLobby(c) {}
-function drawStreet(c) { c.fillStyle = '#7a6248'; c.font = '600 15px "Instrument Sans", Arial, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('Seven dark days: tap one to switch the lights on.', TX, GY + 30); }
+function drawStreet(c) { c.fillStyle = '#7a6248'; c.font = '600 15px "Instrument Sans", Arial, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText(['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'][DARK_DAYS.length] + ' dark days: tap one to switch the lights on.', TX, GY + 30); }
 function drawBackdrop(c) {
   c.fillStyle = '#efe4cc'; c.fillRect(0, 0, WW, WH);
   const R = mulberry32(5); c.fillStyle = 'rgba(120,90,50,.07)'; for (let i = 0; i < 2400; i++) c.fillRect(R() * WW, R() * WH, 1.6, 1.6);
