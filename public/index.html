@@ -741,7 +741,7 @@ function sky(c, x0, y0, w, h, time, weather) {
   if (weather === 'snow') { c.fillStyle = '#ffffff'; for (let i = 0; i < 16; i++) { const u = (i * 29 % w), v = ((i * 17 + ANIM * 14) % h); c.fillRect(x0 + u, y0 + v, 2, 2); } c.fillRect(x0, y0 + h - 5, w, 5); }
 }
 /* Baby Richard: Gus's wire-haired dachshund. Grizzled coat, bushy brows, a beard, and opinions. */
-const RICH = { coat: '#8B6A4A', dark: '#4E3A2A', grey: '#C9BBA4', nose: '#1d1a18', sweater: '#C8412F' };
+const RICH = { coat: '#8B6A4A', dark: '#4E3A2A', grey: '#E4D9C6', nose: '#1d1a18', sweater: '#C8412F' };
 const DOG_WORD = { bed: 'asleep in his bed', rug: 'stretched out on the rug', window: 'watching out of the window', beg: 'begging for food', toy: 'playing with his ball' };
 function dogFor(d) {
   const [act, time, weather] = STORY[d], R = mulberry32(d * 911 + 5), spring = d >= 35;
@@ -756,22 +756,26 @@ function richard(c, pose, sweater, x, fy) {
   c.save(); c.translate(x, fy); pen(c); c.lineWidth = 0.9;
   const F = (col, path) => { c.fillStyle = col; c.beginPath(); path(); c.closePath(); c.fill(); c.stroke(); };
   const fur = (x0, y0, w, h) => { c.save(); c.strokeStyle = RICH.dark; c.lineWidth = 0.6; for (let i = 0; i < 14; i++) { const u = x0 + ((i * 7.3) % w), v = y0 + ((i * 3.7) % h); c.beginPath(); c.moveTo(u, v); c.lineTo(u + 1.2, v - 1.6); c.stroke(); } c.restore(); };
-  const head = (hx, hy, flip) => {
+  let sleepy = false;
+  const head = (hx, hy, flip) => {                  // big round head, short snout, button eyes: cute first, wire-haired second
     c.save(); c.translate(hx, hy); if (flip) c.scale(-1, 1);
-    F(RICH.coat, () => c.ellipse(0, 0, 5.2, 4.6, 0, 0, TAU));                                     // skull
-    F(RICH.coat, () => { c.moveTo(2, -2.6); c.lineTo(11, -1.6); c.lineTo(11.5, 1.6); c.lineTo(2, 2.6); });   // long snout
-    F(RICH.grey, () => { c.moveTo(4, 1.6); c.lineTo(11.6, 1.4); c.lineTo(9.5, 5.2); c.lineTo(7, 3.8); c.lineTo(5, 5); });  // the beard
-    D(c, 11.6, -0.6, 1.5, RICH.nose, true);
-    F(RICH.dark, () => c.ellipse(-2.6, 2.6, 2.2, 4.4, 0.3, 0, TAU));                              // floppy ear
-    D(c, 2.6, -1.4, 0.9, RICH.nose, true);
-    c.save(); c.strokeStyle = RICH.grey; c.lineWidth = 1.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(0.8, -3.2); c.lineTo(4.6, -2.6); c.stroke(); c.restore();   // the eyebrows
+    F(RICH.dark, () => c.ellipse(-3.4, 3.2, 2.8, 5.6, 0.25, 0, TAU));                            // floppy ear, behind
+    F(RICH.coat, () => c.ellipse(0.4, -0.4, 6.6, 6, 0, 0, TAU));                                  // round head
+    F(RICH.coat, () => c.ellipse(6.6, 1.4, 4.4, 3.2, 0, 0, TAU));                                 // short muzzle
+    F(RICH.grey, () => { c.moveTo(4, 2.6); c.quadraticCurveTo(7, 7.4, 10, 3.4); c.quadraticCurveTo(7.5, 4.6, 4, 2.6); });   // little beard
+    D(c, 10.2, 0.4, 1.7, RICH.nose, true); D(c, 10.6, -0.1, 0.5, '#fff', true);                     // shiny nose
+    if (sleepy) { c.save(); c.strokeStyle = RICH.nose; c.lineWidth = 1; c.beginPath(); c.arc(2.8, -1.6, 1.5, 0.2, Math.PI - 0.2); c.stroke(); c.restore(); }
+    else { D(c, 2.8, -1.2, 1.7, RICH.nose, true); D(c, 3.3, -1.8, 0.6, '#fff', true); }                // big shiny eye
+    D(c, 3.8, 2.6, 1.3, 'rgba(240,130,140,.55)', true);                                             // blush
+    c.save(); c.strokeStyle = RICH.grey; c.lineWidth = 1.5; c.lineCap = 'round'; c.beginPath(); c.moveTo(1.2, -4.2); c.quadraticCurveTo(3, -5.4, 5, -4.2); c.stroke(); c.restore();   // fluffy brow
+    c.save(); c.strokeStyle = RICH.dark; c.lineWidth = 0.7; for (const [u, v] of [[-3, -5.6], [-1, -6.4], [1, -6.6]]) { c.beginPath(); c.moveTo(u, v); c.lineTo(u + 0.6, v - 1.6); c.stroke(); } c.restore();   // a wiry tuft on top
     c.restore();
   };
   const jumper = (cx, cy, rx, ry) => { if (!sweater) return; c.save(); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.clip(); c.fillStyle = RICH.sweater; c.fillRect(cx - rx * 0.55, cy - ry - 1, rx * 1.15, ry * 2 + 2); c.fillStyle = '#F3E9D5'; for (let u = cx - rx * 0.4; u < cx + rx * 0.6; u += 3) c.fillRect(u, cy - ry - 1, 1.2, ry * 2 + 2); c.restore(); c.beginPath(); c.ellipse(cx, cy, rx, ry, 0, 0, TAU); c.stroke(); };
   if (pose === 'bed') {
     F('#C8412F', () => c.ellipse(0, -3, 17, 5, 0, 0, TAU)); F('#E8D9BE', () => c.ellipse(0, -5, 13, 3.4, 0, 0, TAU));
     F(RICH.coat, () => c.ellipse(-1, -8, 12, 5, 0, 0, TAU)); fur(-11, -12, 20, 7); jumper(-1, -8, 12, 5);
-    c.save(); c.translate(9, -9); c.rotate(0.25); F(RICH.coat, () => c.ellipse(0, 0, 4.6, 4, 0, 0, TAU)); F(RICH.coat, () => { c.moveTo(2, -2); c.lineTo(9.5, 0); c.lineTo(2, 2.5); }); F(RICH.grey, () => { c.moveTo(5, 1); c.lineTo(9.5, 0.8); c.lineTo(7, 3.4); }); D(c, 9.6, -0.2, 1.2, RICH.nose, true); F(RICH.dark, () => c.ellipse(-2, 2, 2, 3.6, 0.4, 0, TAU)); L(c, 1, -1.4, 4, -1, RICH.grey, 1.3); c.restore();
+    sleepy = true; c.save(); c.translate(10, -9); c.rotate(0.18); c.scale(0.85, 0.85); head(0, 0, false); c.restore(); sleepy = false;
     c.fillStyle = PAL.ink; c.font = 'italic 700 6px Georgia, serif'; c.fillText('z z', 12, -18);
   } else if (pose === 'beg') {                       // sitting up on his haunches, very serious
     for (const u of [-6, -2]) B(c, u, -4, 3.4, 4, RICH.dark);
@@ -787,10 +791,10 @@ function richard(c, pose, sweater, x, fy) {
   } else {
     const flip = pose === 'window';                  // at the window he faces left
     c.save(); if (flip) c.scale(-1, 1);
-    L(c, -15, -9, -21, -16, RICH.coat, 2.2);         // wiry tail
-    for (const u of [-11, -7, 7, 11]) B(c, u - 1.5, -5, 3, 5, RICH.dark);
-    F(RICH.coat, () => c.ellipse(0, -8, 15, 5.4, 0, 0, TAU)); fur(-14, -12, 26, 8); jumper(0, -8, 15, 5.4);
-    head(16, -14, false);
+    c.save(); c.strokeStyle = RICH.dark; c.lineWidth = 2.6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-12, -10); c.quadraticCurveTo(-18, -13, -17, -19); c.stroke(); c.restore();   // happy tail
+    for (const u of [-9, -5, 6, 10]) { c.fillStyle = RICH.dark; c.beginPath(); c.roundRect(u - 1.6, -5.5, 3.2, 5.5, 1.4); c.fill(); c.stroke(); }
+    F(RICH.coat, () => c.ellipse(0, -8.5, 13, 5.6, 0, 0, TAU)); fur(-12, -12, 22, 8); jumper(0, -8.5, 13, 5.6);
+    head(14, -15, false);
     if (pose === 'toy') { D(c, 30, -3, 3.2, '#D94B38'); L(c, 28.5, -4.5, 31, -2, '#F3E9D5', 0.8); }
     c.restore();
   }
