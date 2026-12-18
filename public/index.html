@@ -259,8 +259,8 @@ function deskWorker(c, R, x, fy, dir, asleepShirt) {
 
 /* ================= Gus: who he is and what he gets up to ================= */
 const PAL = { tomato: '#D94B38', ink: '#252A29', pine: '#345A49', cream: '#F3E9D5', ochre: '#D5A445', skin: '#F1C7A2', wood: '#B98457', phone: '#E8743B' };
-const SEASONS = ['Winter', 'Spring'];
-const STORY = [
+let SEASONS = ['Winter', 'Spring'], SEASON_WORDS = ['winter', 'spring'];
+const STORY_N = [
   // winter
   ['boxes', 'morning', 'cloud'], ['shelf', 'evening', 'clear'], ['cook', 'evening', 'snow'], ['read', 'night', 'clear'], ['phone', 'evening', 'cloud'], ['visit', 'afternoon', 'sun'], ['nap', 'morning', 'snow'],
   ['yoga', 'morning', 'sun'], ['ladder', 'evening', 'cloud'], ['paint', 'afternoon', 'sun'], ['knit', 'night', 'snow'], ['burnt', 'evening', 'snow'], ['powercut', 'night', 'clear'], ['valentine', 'evening', 'clear'],
@@ -274,11 +274,14 @@ const STORY = [
   ['coffee', 'morning', 'sun'], ['visit', 'afternoon', 'sun'], ['tomato', 'morning', 'sun'], ['phone', 'evening', 'cloud'], ['read', 'night', 'clear'], ['bake', 'evening', 'rain'], ['kite', 'afternoon', 'sun'],
   ['plants', 'morning', 'sun'], ['mop', 'morning', 'cloud'], ['tv', 'night', 'rain'], ['catread', 'night', 'cloud'], ['dance', 'evening', 'clear'], ['spring', 'afternoon', 'sun'], ['sleep', 'night', 'clear']
 ];
-const DARK_DAYS = [12, 18, 21, 27, 39, 52, 69];
-const CAT_DAY = 23, TOMATO_DAY = 35, FRUIT_DAY = 58, NEW_ART_DAY = 37, STRANGER_DAYS = [9, 33, 61];
+let STORY = STORY_N, ED = 'normal';
+let DARK_DAYS = [12, 18, 21, 27, 39, 52, 69];
+let CAT_DAY = 23, TOMATO_DAY = 35, FRUIT_DAY = 58, NEW_ART_DAY = 37, STRANGER_DAYS = [9, 33, 61];
+let TREE_UP = 999, TREE_DOWN = 999, LIGHTS_UP = 999;
 const WEATHER_WORD = { rain: 'rainy', snow: 'snowy', sun: 'sunny' };
-const ACT_WORD = { cook: 'cooking', read: 'reading', paint: 'painting', knit: 'knitting', yoga: 'doing yoga', phone: 'on the phone', coffee: 'making coffee', jigsaw: 'doing a jigsaw', party: 'throwing a party', sub: 'building his submarine', plants: 'watering the plants', piano: 'at the piano', dance: 'dancing', burnt: 'burning dinner', visit: 'having company', nap: 'napping', cleanup: 'tidying up after a party', package: 'getting a parcel', tomato: 'tending his tomatoes', bake: 'baking', kite: 'flying a kite', mop: 'mopping' };
-const EVENTS = [[0, 'Gus moved in'], [12, 'the power cut'], [13, 'the Valentine\'s dinner'], [16, 'the first parcel came'], [CAT_DAY, 'the cat arrived'], [26, 'Gus\'s birthday'], [TOMATO_DAY, 'Gus planted his tomatoes'], [41, 'the first kite day'], [FRUIT_DAY, 'the first tomato appeared']];
+const ACT_WORD = { tree: 'decorating the tree', lights: 'hanging the lights', wrap: 'wrapping presents', carols: 'listening to carol singers', gingerbread: 'building a gingerbread house', nye: 'seeing in the New Year', cocoa: 'drinking hot chocolate', treedown: 'taking down the tree', cook: 'cooking', read: 'reading', paint: 'painting', knit: 'knitting', yoga: 'doing yoga', phone: 'on the phone', coffee: 'making coffee', jigsaw: 'doing a jigsaw', party: 'throwing a party', sub: 'building his submarine', plants: 'watering the plants', piano: 'at the piano', dance: 'dancing', burnt: 'burning dinner', visit: 'having company', nap: 'napping', cleanup: 'tidying up after a party', package: 'getting a parcel', tomato: 'tending his tomatoes', bake: 'baking', kite: 'flying a kite', mop: 'mopping' };
+let EVENTS;
+const EVENTS_N = [[0, 'Gus moved in'], [12, 'the power cut'], [13, 'the Valentine\'s dinner'], [16, 'the first parcel came'], [CAT_DAY, 'the cat arrived'], [26, 'Gus\'s birthday'], [TOMATO_DAY, 'Gus planted his tomatoes'], [41, 'the first kite day'], [FRUIT_DAY, 'the first tomato appeared']];
 const FIT = {
   everyday: { top: '#2B3A55', bot: '#CDBE9F', shoe: '#F4F1EA', kind: 'peacoat', clue: 'in his navy peacoat' },
   breton: { top: '#F6F1E6', bot: '#252A29', shoe: '#6B4226', kind: 'stripe', clue: 'in his striped top' },
@@ -288,9 +291,12 @@ const FIT = {
   weekend: { top: '#D5A445', bot: '#345A49', shoe: '#F4F1EA', kind: 'cardigan', clue: 'in his mustard cardigan' },
   raincoat: { top: '#3F6B4F', bot: '#252A29', shoe: '#252A29', kind: 'coat', clue: 'in his green raincoat' },
   summer: { top: '#E8743B', bot: '#F3E9D5', shoe: '#F4F1EA', kind: 'shorts', clue: 'in his holiday shirt' },
-  pyjamas: { top: '#9FB8D6', bot: '#9FB8D6', shoe: '#9FB8D6', kind: 'pj', clue: 'in his blue pyjamas' }
+  pyjamas: { top: '#9FB8D6', bot: '#9FB8D6', shoe: '#9FB8D6', kind: 'pj', clue: 'in his blue pyjamas' },
+  jumper: { top: '#B8322A', bot: '#252A29', shoe: '#6B4226', kind: 'jumper', clue: 'in his Christmas jumper' },
+  velvet: { top: '#1F4D3A', bot: '#252A29', shoe: '#252A29', kind: 'velvet', clue: 'in his velvet party jacket' },
+  wintercoat: { top: '#B98A55', bot: '#252A29', shoe: '#6B4226', kind: 'wcoat', clue: 'in his camel coat and scarf' }
 };
-function outfitFor(d, salt) {
+function outfitForN(d, salt) {
   const [act, time, weather] = STORY[d], R = mulberry32(d * 131 + 7 + (salt | 0)), spring = d >= 35;
   if (['sleep', 'nap', 'sick'].includes(act)) return 'pyjamas';
   if (['party', 'birthday', 'valentine'].includes(act)) return 'gentleman';
@@ -302,7 +308,59 @@ function outfitFor(d, salt) {
   if (time === 'night' && R() < 0.3) return 'pyjamas';
   const r = R(); return r < 0.4 ? 'everyday' : r < 0.7 ? 'breton' : 'artist';
 }
-let CUR_FIT = 'everyday';
+EVENTS = EVENTS_N;
+let CUR_FIT = 'everyday', CUR_SANTA = false;
+
+/* ================= Christmas with Gus: the holiday edition (19 Dec to 1 Jan) ================= */
+const STORY_X = [
+  // December
+  ['cocoa', 'morning', 'snow'], ['read', 'evening', 'clear'], ['cook', 'evening', 'snow'], ['phone', 'evening', 'cloud'], ['knit', 'night', 'snow'], ['lights', 'evening', 'clear'], ['nap', 'afternoon', 'snow'],
+  ['yoga', 'morning', 'sun'], ['package', 'morning', 'cloud'], ['tree', 'afternoon', 'snow'], ['wrap', 'evening', 'clear'], ['tv', 'night', 'snow'], ['powercut', 'night', 'clear'], ['piano', 'afternoon', 'cloud'],
+  ['burnt', 'evening', 'snow'], ['gingerbread', 'afternoon', 'snow'], ['carols', 'evening', 'snow'], ['dance', 'evening', 'clear'], ['wrap', 'night', 'clear'], ['visit', 'afternoon', 'cloud'], ['party', 'night', 'clear'],
+  ['cleanup', 'morning', 'snow'], ['bake', 'evening', 'snow'], ['cocoa', 'morning', 'snow'], ['phone', 'evening', 'cloud'], ['carols', 'evening', 'snow'], ['sleep', 'night', 'clear'], ['cat', 'morning', 'snow'],
+  ['catread', 'afternoon', 'snow'], ['jigsaw', 'night', 'clear'], ['nap', 'afternoon', 'cloud'], ['cook', 'evening', 'snow'], ['stars', 'night', 'clear'], ['tv', 'night', 'snow'], ['nye', 'night', 'clear'],
+  // January
+  ['sick', 'morning', 'snow'], ['yoga', 'morning', 'sun'], ['read', 'evening', 'clear'], ['coffee', 'morning', 'snow'], ['knit', 'night', 'snow'], ['jigsaw', 'night', 'cloud'], ['treedown', 'afternoon', 'cloud'],
+  ['paint', 'afternoon', 'sun'], ['cook', 'evening', 'snow'], ['visit', 'afternoon', 'snow'], ['piano', 'afternoon', 'cloud'], ['mop', 'morning', 'cloud'], ['dance', 'evening', 'clear'], ['bake', 'evening', 'snow'],
+  ['phone', 'evening', 'cloud'], ['nap', 'morning', 'snow'], ['read', 'night', 'clear'], ['tv', 'night', 'snow'], ['cocoa', 'morning', 'snow'], ['package', 'morning', 'cloud'], ['stars', 'night', 'clear'],
+  ['coffee', 'morning', 'sun'], ['jigsaw', 'night', 'snow'], ['catread', 'night', 'cloud'], ['knit', 'afternoon', 'snow'], ['cook', 'evening', 'clear'], ['visit', 'afternoon', 'sun'], ['yoga', 'morning', 'snow'],
+  ['dance', 'evening', 'clear'], ['birthday', 'evening', 'clear'], ['cleanup', 'morning', 'snow'], ['tv', 'night', 'snow'], ['read', 'evening', 'cloud'], ['cocoa', 'morning', 'sun'], ['sleep', 'night', 'clear']
+];
+const EVENTS_X = [[0, 'the first snow'], [5, 'the lights went up'], [9, 'the tree went up'], [12, 'the power cut'], [14, 'the cookie disaster'], [20, 'the Christmas party'], [26, 'Christmas Eve'], [27, 'Christmas Day'], [34, 'New Year\'s Eve'], [41, 'the tree came down'], [64, 'Gus\'s birthday']];
+function outfitForX(d, salt) {
+  const [act, time, weather] = STORY[d], R = mulberry32(d * 173 + 11 + (salt | 0));
+  if (['sleep', 'nap', 'sick'].includes(act)) return 'pyjamas';
+  if (['party', 'nye'].includes(act)) return 'velvet';
+  if (act === 'birthday') return 'gentleman';
+  if (act === 'paint') return 'artist';
+  if (d === 27 || d === 28 || (['tree', 'wrap', 'carols', 'gingerbread', 'lights'].includes(act) && R() < 0.75)) return 'jumper';
+  if (act === 'cocoa' || (weather === 'snow' && time === 'morning' && R() < 0.5)) return 'wintercoat';
+  if (d % 7 >= 5 && R() < 0.5) return 'weekend';
+  if (time === 'night' && R() < 0.3) return 'pyjamas';
+  const r = R(); return d < 35 && r < 0.3 ? 'jumper' : r < 0.55 ? 'everyday' : r < 0.8 ? 'artist' : 'breton';
+}
+const santaFor = d => { if (ED !== 'xmas' || d < 9 || d > 27) return false; const R = mulberry32(d * 7 + 3), act = STORY[d][0]; return d === 27 || (['carols', 'party', 'tree', 'wrap', 'gingerbread'].includes(act) && R() < 0.55); };
+const outfitFor = (d, salt) => ED === 'xmas' ? outfitForX(d, salt) : outfitForN(d, salt);
+const isXmasDate = sd => { const md = sd % 10000; return md >= 1219 || md <= 101; };
+function editionFor(seed) {
+  if (seed >= 10000000) return isXmasDate(seed) ? 'xmas' : 'normal';
+  const md = todaySeed() % 10000; return md >= 1218 || md <= 101 ? 'xmas' : 'normal';    // practice turns festive a day early
+}
+function setEdition(name) {
+  if (ED === name && DAYS) return;
+  ED = name;
+  if (name === 'xmas') {
+    SEASONS = ['December', 'January']; SEASON_WORDS = ['December', 'January']; STORY = STORY_X; EVENTS = EVENTS_X;
+    DARK_DAYS = [11, 18, 26, 33, 39, 55, 69]; CAT_DAY = 27; TOMATO_DAY = 999; FRUIT_DAY = 999; NEW_ART_DAY = 42; STRANGER_DAYS = [8, 30, 60];
+    TREE_UP = 9; TREE_DOWN = 41; LIGHTS_UP = 5;
+  } else {
+    SEASONS = ['Winter', 'Spring']; SEASON_WORDS = ['winter', 'spring']; STORY = STORY_N; EVENTS = EVENTS_N;
+    DARK_DAYS = [12, 18, 21, 27, 39, 52, 69]; CAT_DAY = 23; TOMATO_DAY = 35; FRUIT_DAY = 58; NEW_ART_DAY = 37; STRANGER_DAYS = [9, 33, 61];
+    TREE_UP = 999; TREE_DOWN = 999; LIGHTS_UP = 999;
+  }
+  DAYS = makeDays();
+}
+
 const SKY = { morning: ['#cfe8f5', '#f7e3c4'], afternoon: ['#8fc8ee', '#d4ecf8'], evening: ['#e8794a', '#f6c07a'], night: ['#121c44', '#26356a'] };
 const SLOTS = [24, 58, 100, 142, 196];
 const NO_TARGET = ['piano', 'telescope', 'cake', 'cat'];      // Gus owns these, so they can't be the thing to find
@@ -326,10 +384,11 @@ function gus(c, x, fy, pose, o) {
     c.beginPath(); c.moveTo(hx + 1, hy - 1.6); c.lineTo(hx - 3.5, hy - 2.4); c.stroke(); c.restore();
     if (o.phones) { c.save(); c.strokeStyle = PAL.tomato; c.lineWidth = 2.2; c.beginPath(); c.arc(hx, hy, 10.6, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); c.restore(); B(c, hx - 2.5, hy - 3, 5, 7, PAL.tomato); }
     if (o.hat) T3(c, hx - 6, hy - 9, hx + 5, hy - 9, hx, hy - 25, PAL.ochre);
+    else if (o.santa || CUR_SANTA) { F('#C8412F', () => { c.moveTo(hx - 9, hy - 9); c.lineTo(hx + 8, hy - 10); c.quadraticCurveTo(hx + 1, hy - 27, hx - 13, hy - 21); c.quadraticCurveTo(hx - 6, hy - 17, hx - 9, hy - 9); }); F('#FBF8F1', () => c.rect(hx - 10.5, hy - 11.5, 20, 4)); D(c, hx - 13.5, hy - 21, 3, '#FBF8F1'); }
     if (o.ear) { B(c, hx - 3, hy - 4, 4, 12, PAL.phone); }
   };
   const torso = (cy, h) => {
-    const t = cy - h / 2, long = fit.kind === 'coat' ? 10 : fit.kind === 'peacoat' ? 5 : 0;
+    const t = cy - h / 2, long = fit.kind === 'coat' || fit.kind === 'wcoat' ? 10 : fit.kind === 'peacoat' ? 5 : 0;
     const base = fit.kind === 'overalls' ? TEE : fit.top;
     const path = () => { c.moveTo(-14, t + 3); c.quadraticCurveTo(-15, t - 1, -10, t - 1); c.lineTo(10, t - 1); c.quadraticCurveTo(15, t - 1, 14, t + 3); c.lineTo(15, cy + h / 2 + long); c.lineTo(-15, cy + h / 2 + long); };
     F(base, path);
@@ -351,6 +410,26 @@ function gus(c, x, fy, pose, o) {
     if (fit.kind === 'cardigan') { vee(TEE, 12); for (let v = 0; v < 3; v++) D(c, 1.6, t + 14 + v * 5, 1.1, '#6B4226', true); B(c, -15, cy + h / 2 - 3, 30, 3, '#C2902F'); }
     if (fit.kind === 'coat') { F('#2F523C', () => { c.moveTo(-10, t - 1); c.lineTo(10, t - 1); c.lineTo(6, t + 6); c.lineTo(0, t + 2); c.lineTo(-6, t + 6); }); B(c, -15, cy + 4, 30, 3, '#2F523C'); B(c, -2, cy + 3, 4, 5, '#C9B48A'); L(c, 0, t + 6, 0, cy + h / 2 + long, PAL.ink, 0.8); }
     if (fit.kind === 'shorts') { c.save(); c.beginPath(); path(); c.closePath(); c.clip(); for (const [u, v] of [[-9, 6], [3, 4], [-3, 13], [8, 14], [-10, 20], [4, 22]]) { D(c, u, t + v, 2.2, '#F3E9D5', true); D(c, u, t + v, 0.8, PAL.ochre, true); } c.restore(); c.beginPath(); path(); c.closePath(); c.stroke(); vee(PAL.skin, 6); }
+    if (fit.kind === 'jumper') {
+      c.save(); c.beginPath(); path(); c.closePath(); c.clip();
+      c.fillStyle = '#F3E9D5'; c.fillRect(-16, t + 7, 32, 7);
+      c.strokeStyle = '#2F6B47'; c.lineWidth = 1.4; c.beginPath(); for (let u = -16; u <= 16; u += 4) c.lineTo(u, t + (((u + 16) / 4) % 2 ? 8.5 : 12.5)); c.stroke();
+      c.fillStyle = '#F3E9D5'; for (const [u, v] of [[-9, 3], [0, 2], [9, 3], [-6, 19], [5, 18], [11, 21], [-11, 22]]) c.fillRect(u - 1, t + v - 1, 2, 2);
+      c.fillStyle = '#2F6B47'; c.fillRect(-16, cy + h / 2 - 3, 32, 3); c.restore();
+      c.beginPath(); path(); c.closePath(); c.stroke(); F('#2F6B47', () => c.ellipse(0, t, 6, 2.2, 0, 0, TAU));
+    }
+    if (fit.kind === 'velvet') {
+      F('rgba(255,255,255,.12)', () => { c.moveTo(-12, t + 2); c.lineTo(-6, t + 2); c.lineTo(-12, cy + h / 2 - 2); });
+      vee(TEE, 13);
+      F('#141A17', () => { c.moveTo(-5, t - 1); c.quadraticCurveTo(-10, t + 6, -1, t + 14); c.lineTo(-3, t + 4); }); F('#141A17', () => { c.moveTo(5, t - 1); c.quadraticCurveTo(10, t + 6, 1, t + 14); c.lineTo(3, t + 4); });
+      F(PAL.ink, () => { c.moveTo(0, t + 2); c.lineTo(-3.5, t); c.lineTo(-3.5, t + 4); }); F(PAL.ink, () => { c.moveTo(0, t + 2); c.lineTo(3.5, t); c.lineTo(3.5, t + 4); });   // bow tie
+      F('#C8412F', () => { c.moveTo(6, t + 9); c.lineTo(11, t + 9); c.lineTo(8.5, t + 6); });
+    }
+    if (fit.kind === 'wcoat') {
+      L(c, 0, t + 6, 0, cy + h / 2 + long, PAL.ink, 0.8); for (let v = 0; v < 3; v++) D(c, 3, t + 10 + v * 6, 1, PAL.ink, true);
+      const scarf = (x0, y0, w, h2) => { B(c, x0, y0, w, h2, '#C8412F'); c.fillStyle = '#F3E9D5'; for (let v = y0 + 2; v < y0 + h2 - 1; v += 4) c.fillRect(x0 + 0.5, v, w - 1, 1.6); };
+      scarf(-8, t - 4, 16, 6); scarf(3, t + 2, 5, 16);
+    }
     if (fit.kind === 'pj') { c.save(); c.strokeStyle = TEE; c.lineWidth = 1.2; c.beginPath(); c.moveTo(-5, t); c.lineTo(0, t + 8); c.lineTo(5, t); c.moveTo(0, t + 8); c.lineTo(0, cy + h / 2); c.stroke(); c.restore(); for (let v = 0; v < 3; v++) D(c, 1.8, t + 11 + v * 5, 0.9, TEE, true); }
   };
   const short = fit.kind === 'shorts' || fit.kind === 'overalls', sleeve = fit.kind === 'overalls' ? TEE : fit.top;
@@ -435,6 +514,14 @@ const ACTS = {
   package(c, R, x, y, fy) { gus(c, x + 70, fy, 'reach', { flip: true }); c.save(); c.translate(x + 40, fy); c.scale(2.2, 2.2); pen(c); person(c, R, 0, 0, 'reach', { shirt: '#2f6fde' }); c.restore(); B(c, x + 46, fy - 40, 16, 12, '#c8975a'); L(c, x + 54, fy - 40, x + 54, fy - 28, '#8a6a3a', 1); },
   tomato(c, R, x, y, fy) { B(c, x + 40, fy - 4, 28, 4, '#6b4a2f'); gus(c, x + 80, fy, 'reach', { flip: true }); },
   spring(c, R, x, y, fy) { for (const [u, col] of [[18, PAL.tomato], [30, '#e86aa6'], [44, PAL.ochre]]) { L(c, x + u, fy, x + u, fy - 14, '#2f9e5a', 1.2); D(c, x + u, fy - 16, 3.2, col); } gus(c, x + 98, fy, 'up'); },
+  tree(c, R, x, y, fy) { gus(c, x + 84, fy, 'reach', { flip: true }); },
+  lights(c, R, x, y, fy) { ACTS.ladder(c, R, x, y, fy); },
+  wrap(c, R, x, y, fy) { gus(c, x + 96, fy, 'sit'); for (const [u, col, sz] of [[122, '#C8412F', 11], [136, '#4A6FA5', 9], [150, '#D5A445', 12]]) { B(c, x + u, fy - sz, sz, sz, col); L(c, x + u + sz / 2, fy - sz, x + u + sz / 2, fy, '#F3E9D5', 1.2); } c.save(); c.strokeStyle = '#C8412F'; c.lineWidth = 1; c.beginPath(); c.arc(x + 116, fy - 3, 3, 0, TAU); c.stroke(); c.restore(); },
+  carols(c, R, x, y, fy) { gus(c, x + 92, fy, 'stand', { flip: true }); for (const [u, k] of [[150, 2.1], [172, 2.0], [194, 2.15]]) { guest(c, R, x + u, fy, 'stand', k); B(c, x + u - 1, fy - 44, 9, 7, '#2F6B47'); } c.fillStyle = OUT; c.font = 'italic 700 12px Georgia, serif'; c.fillText('\u266A \u266B', x + 150, fy - 82); },
+  gingerbread(c, R, x, y, fy) { gus(c, x + 96, fy, 'sit'); const hx = x + 148, hy = fy - 29; F2(c, '#B0723E', () => { c.moveTo(hx - 9, hy); c.lineTo(hx + 9, hy); c.lineTo(hx + 9, hy - 10); c.lineTo(hx, hy - 18); c.lineTo(hx - 9, hy - 10); }); L(c, hx - 10, hy - 10, hx, hy - 19, '#FBF8F1', 2); L(c, hx, hy - 19, hx + 10, hy - 10, '#FBF8F1', 2); B(c, hx - 2, hy - 7, 4, 7, '#D94B38'); },
+  nye(c, R, x, y, fy) { ACTS.party(c, R, x, y, fy); const C = ['#F2C94C', '#D94B38', '#4A6FA5', '#F3E9D5']; for (let i = 0; i < 26; i++) { c.fillStyle = C[i % 4]; c.fillRect(x + 70 + ((i * 53) % 140), y + 14 + ((i * 37) % 90), 2.4, 2.4); } c.fillStyle = OUT; c.font = '800 13px Georgia, serif'; c.fillText('12:00', x + 160, y + 52); },
+  cocoa(c, R, x, y, fy) { gus(c, x + 96, fy, 'sit'); B(c, x + 108, fy - 52, 7, 8, '#C8412F'); c.save(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.2; c.beginPath(); c.arc(x + 111, fy - 58 - (ANIM * 4 % 3), 2, 0.4, 3.4); c.stroke(); c.restore(); },
+  treedown(c, R, x, y, fy) { ACTS.boxes(c, R, x, y, fy); for (const [u, col] of [[24, '#D94B38'], [30, '#D5A445'], [36, '#4A6FA5']]) D(c, x + u, fy - 41, 2.4, col, true); },
   sick(c, R, x, y, fy) { gus(c, x + 134, fy - 31, 'lie'); B(c, x + 84, fy - 40, 52, 14, PAL.tomato); B(c, x + 46, fy - 12, 14, 12, '#fbfbff'); B(c, x + 49, fy - 15, 8, 3, '#fbfbff'); B(c, x + 64, fy - 8, 7, 8, PAL.ochre); }
 };
 
@@ -476,7 +563,9 @@ function whereClue(t) { return t.clue; }
 
 /* ================= building ten weeks ================= */
 let W = null;                           // the current world
-const DAYS = STORY.map((s, d) => ({ d, season: d < 35 ? 0 : 1, act: s[0], time: s[1], weather: s[2], fit: outfitFor(d), dark: DARK_DAYS.includes(d), stranger: STRANGER_DAYS.includes(d) }));
+let DAYS = null;
+const makeDays = () => STORY.map((s, d) => ({ d, season: d < 35 ? 0 : 1, act: s[0], time: s[1], weather: s[2], fit: outfitFor(d), santa: santaFor(d), dark: DARK_DAYS.includes(d), stranger: STRANGER_DAYS.includes(d) }));
+DAYS = makeDays();
 const weekOf = d => Math.floor(d / 7) + 1;
 /* the week gets harder: Monday is gentle, Sunday is the big one */
 const WEEK = [
@@ -492,6 +581,7 @@ const dowOf = seed => seed > 19000000 ? new Date(Math.floor(seed / 10000), Math.
 const levelOf = seed => WEEK[dowOf(seed)];
 const tiersFor = seed => levelOf(seed).tiers;
 function buildWorld(seed) {
+  setEdition(editionFor(seed));
   const practice = seed < 10000000;                  // practice puzzles reshuffle the days, so they never rehearse the real ones
   const order = DAYS.map((_, i) => i);
   if (practice) { const RP = mulberry32(seed * 13 + 5); for (const [a, b] of [[0, 35], [35, 70]]) for (let i = b - 1; i > a; i--) { const j = a + ((RP() * (i - a + 1)) | 0); [order[i], order[j]] = [order[j], order[i]]; } }
@@ -513,7 +603,7 @@ function buildWorld(seed) {
   const fresh = ok => shuffle(rooms.filter(r => ok(r) && !used.includes(r) && free(r).length));
   const count = t => rooms.filter(r => lit(r) && t(r.day)).length;
   const scatter = (id, rs) => { for (const tint of SPECIALS[id].vars || []) { const r = rs.shift(); if (r) put(r, id, tint); } };
-  const seasonWord = s => SEASONS[s].toLowerCase();
+  const seasonWord = s => SEASON_WORDS[s];
   const tiers = tiersFor(seed);
   let pi = 0, vi = 0;
   const nextId = tier => tier === 'easy' ? plain[pi++] : withVars[vi++];
@@ -523,6 +613,7 @@ function buildWorld(seed) {
       const room = fresh(lit)[0], D = room.day, opts = [];
       if (ACT_WORD[D.act] && count(q => q.act === D.act) >= 2) opts.push('While Gus is ' + ACT_WORD[D.act] + '.');
       const nf = count(q => q.fit === D.fit); if (nf >= 2 && nf <= 9) opts.push('While Gus is ' + FIT[D.fit].clue + '.');
+      const ns = count(q => q.santa); if (D.santa && ns >= 2 && ns <= 9) opts.push('While Gus is wearing a Santa hat.');
       if (!opts.length) continue;
       place(id, 'easy', room, pickOne(opts)); return true;
     }
@@ -571,7 +662,7 @@ function buildWorld(seed) {
   // plenty of other oddities, so every day has something to look at
   const rest = ids.filter(id => !targets.some(t => t.id === id));
   for (let i = 0; i < 40; i++) { const id = rest[i % rest.length], v = SPECIALS[id].vars, r = pickOne(rooms.filter(q => free(q).length > 1)); if (r) put(r, id, v && R2() < 0.5 ? pickOne(v) : null); }
-  return { seed, rooms, targets, practice };
+  return { seed, rooms, targets, practice, ed: ED };
 }
 function sky(c, x0, y0, w, h, time, weather) {
   const [a, b] = SKY[time], g = c.createLinearGradient(0, y0, 0, y0 + h);
@@ -583,6 +674,22 @@ function sky(c, x0, y0, w, h, time, weather) {
   if (weather === 'snow') { c.fillStyle = '#ffffff'; for (let i = 0; i < 16; i++) { const u = (i * 29 % w), v = ((i * 17 + ANIM * 14) % h); c.fillRect(x0 + u, y0 + v, 2, 2); } c.fillRect(x0, y0 + h - 5, w, 5); }
 }
 function stranger(c, x, fy) { const s = '#6b5a45'; c.save(); c.translate(x, fy); pen(c); B(c, -7, -50, 14, 46, s); L(c, -7, -30, 7, -30, PAL.ink, 1.2); B(c, -5, -4, 4, 4, PAL.ink); B(c, 1, -4, 4, 4, PAL.ink); D(c, 0, -56, 6, PAL.skin); B(c, -10, -62, 20, 3, PAL.ink); B(c, -6, -70, 12, 8, PAL.ink); c.restore(); }
+function xmasTree(c, d, x, fy) {
+  B(c, x - 3, fy - 8, 6, 8, '#6B4226');
+  for (const [w, v] of [[22, 0], [17, 16], [12, 30]]) T3(c, x - w, fy - 8 - v, x + w, fy - 8 - v, x, fy - 30 - v, '#2F6B47');
+  const ORN = ['#D94B38', '#D5A445', '#4A6FA5', '#F3E9D5'];
+  [[-10, 14], [8, 16], [-4, 26], [10, 30], [-8, 40], [4, 44], [0, 56]].forEach(([u, v], i) => D(c, x + u, fy - v, 2, ORN[i % 4], true));
+  if (d > TREE_UP) { c.fillStyle = '#F2C94C'; c.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 2.4 : 6; c.lineTo(x + Math.cos(a) * r, fy - 70 + Math.sin(a) * r); } c.closePath(); c.fill(); c.stroke(); }
+  if (d >= 10 && d < CAT_DAY) {                     // presents pile up until Christmas morning
+    const n = Math.min(4, 1 + Math.floor((d - 10) / 4));
+    [['#C8412F', -14, 9], ['#4A6FA5', 2, 8], ['#D5A445', 13, 7], ['#2F6B47', -4, 6]].slice(0, n).forEach(([col, u, sz]) => { B(c, x + u - sz / 2, fy - sz, sz, sz, col); L(c, x + u, fy - sz, x + u, fy, '#F3E9D5', 1.2); });
+  }
+}
+function fairyLights(c, x0, x1, y) {
+  c.save(); c.strokeStyle = PAL.ink; c.lineWidth = 0.7; c.beginPath(); c.moveTo(x0, y);
+  for (let u = x0; u <= x1; u += 12) c.quadraticCurveTo(u + 6, y + 5, u + 12, y); c.stroke(); c.restore();
+  let i = 0; for (let u = x0 + 6; u < x1; u += 12) D(c, u, y + 3.5, 1.8, ['#F2C94C', '#D94B38', '#4FBF74', '#4A6FA5'][i++ % 4], true);
+}
 function tomatoPlant(c, d, x, fy) {
   const g = Math.min(1, (d - TOMATO_DAY) / 26);
   B(c, x - 9, fy - 12, 18, 12, '#c8643c');
@@ -592,7 +699,9 @@ function tomatoPlant(c, d, x, fy) {
   if (d >= FRUIT_DAY) { D(c, x + 5, top + 12, 3.4, PAL.tomato); if (d > FRUIT_DAY + 4) D(c, x - 5, top + 20, 3.2, PAL.tomato); }
   L(c, x + 12, fy - 12, x + 12, top, PAL.wood, 1);
 }
+const F2 = (c, col, path) => { c.fillStyle = col; c.beginPath(); path(); c.closePath(); c.fill(); c.stroke(); };
 function drawRoom(c, r) {
+  if (W && W.ed && W.ed !== ED) setEdition(W.ed);
   const R = mulberry32(r.seed), x = r.x, y = r.y, fy = y + RH - 12, [act, time, weather] = r.story, d = r.d;
   pen(c);
   c.save(); c.beginPath(); c.rect(x, y, RW, RH); c.clip();
@@ -602,7 +711,7 @@ function drawRoom(c, r) {
     sky(c, x + 12, y + 20, 48, 60, 'night', 'clear'); c.fillStyle = 'rgba(16,22,46,.55)'; c.fillRect(x + 12, y + 20, 48, 60);
     c.fillStyle = '#f08a24'; c.fillRect(x + RW - 14, y + RH / 2 - 4, 3, 7);
   } else {
-    CUR_FIT = r.day.fit;
+    CUR_FIT = r.day.fit; CUR_SANTA = !!r.day.santa;
     c.fillStyle = PAL.cream; c.fillRect(x, y, RW, RH);
     c.fillStyle = '#e6d8bb'; c.fillRect(x, fy - 5, RW, 5);
     c.fillStyle = PAL.wood; c.fillRect(x, fy, RW, 12); c.fillStyle = '#a5714a'; for (let u = x + 14; u < x + RW; u += 28) c.fillRect(u, fy, 1, 12);
@@ -624,13 +733,16 @@ function drawRoom(c, r) {
     bigLamp(c, x + 164, fy, lampOn);
     if (d >= TOMATO_DAY && !['tomato', 'plants', 'piano', 'kite', 'paint', 'boxes', 'stars'].includes(act)) tomatoPlant(c, d, x + 36, y + 80 + 10);
     if (act === 'tomato' && d > TOMATO_DAY) tomatoPlant(c, d, x + 36, y + 80 + 10);
+    if (d >= LIGHTS_UP && d < TREE_DOWN) fairyLights(c, x + 70, x + 214, y + 8);
+    if (d >= TREE_UP && d < TREE_DOWN) xmasTree(c, d, x + 36, fy);
+    if (ED === 'xmas' && d >= 20 && d <= 27) for (const u of [176, 200]) { c.save(); c.translate(x + u, y + 42); F2(c, '#C8412F', () => { c.moveTo(-3, 0); c.lineTo(3, 0); c.lineTo(3, 9); c.lineTo(7, 11); c.lineTo(6, 14); c.lineTo(-3, 13); }); B(c, -3.5, -1, 7, 3, '#F3E9D5'); c.restore(); }
     ACTS[act](c, R, x, y, fy);
     if (r.day.stranger) stranger(c, x + 210, fy);
     if (d > CAT_DAY && !['cat', 'catread'].includes(act)) { const k = Math.min(1, 0.6 + (d - CAT_DAY) / 60); const spot = [[x + 92, fy - 34], [x + 150, fy - 32], [x + 60, fy - 1], [x + 186, fy - 39]][d % 4]; c.save(); c.translate(spot[0], spot[1]); c.scale(k, k); pen(c); gingerCat(c, 0, 0, d % 2 === 0); c.restore(); }
     for (const it of r.items) { c.save(); c.translate(x + SLOTS[it.slot], fy + 1); c.scale(1.7, 1.7); pen(c); SPECIALS[it.id].draw(c, 0, 0, looks(it.id), it.tint); c.restore(); }
     if (time === 'night') { c.fillStyle = 'rgba(18,24,58,.34)'; c.fillRect(x, y, RW, RH); if (lampOn) { const g = c.createRadialGradient(x + 130, fy - 84, 4, x + 130, fy - 84, 90); g.addColorStop(0, 'rgba(255,220,140,.3)'); g.addColorStop(1, 'rgba(255,220,140,0)'); c.fillStyle = g; c.fillRect(x, y, RW, RH); } }
     else if (time === 'evening') { c.fillStyle = 'rgba(240,140,70,.1)'; c.fillRect(x, y, RW, RH); }
-    CUR_FIT = 'everyday';
+    CUR_FIT = 'everyday'; CUR_SANTA = false;
   }
   c.restore();
   c.strokeStyle = PAL.ink; c.lineWidth = 1.5; c.strokeRect(x + 0.75, y + 0.75, RW - 1.5, RH - 1.5);
@@ -646,11 +758,12 @@ function drawSlabs(c, f0, f1) {
   }
 }
 function drawRoof(c) {
+  if (W && W.ed && W.ed !== ED) setEdition(W.ed);
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   c.fillStyle = PAL.ink; c.font = '800 58px "Bricolage Grotesque", Georgia, serif'; c.fillText("What's Gus Up To?", TX, 80);
-  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : 'Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
-  const fits = ['everyday', 'breton', 'artist', 'gentleman', 'gardener', 'weekend', 'raincoat', 'summer', 'pyjamas'];
-  fits.forEach((k, i) => { c.save(); c.translate(TX + TWD - 30 - (fits.length - 1 - i) * 40, 134); c.scale(0.95, 0.95); gus(c, 0, 0, 'stand', { fit: k }); c.restore(); });
+  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText(W && W.practice ? 'Practice: the days are shuffled, so the real puzzle stays fresh.' : ED === 'xmas' ? 'Christmas with Gus: ten weeks of winter. Read left to right, a day at a time.' : 'Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
+  const fits = ED === 'xmas' ? ['jumper', 'velvet', 'wintercoat', 'everyday', 'artist', 'weekend', 'breton', 'gentleman', 'pyjamas'] : ['everyday', 'breton', 'artist', 'gentleman', 'gardener', 'weekend', 'raincoat', 'summer', 'pyjamas'];
+  fits.forEach((k, i) => { c.save(); c.translate(TX + TWD - 30 - (fits.length - 1 - i) * 40, 134); c.scale(0.95, 0.95); gus(c, 0, 0, 'stand', { fit: k, santa: ED === 'xmas' && k === 'jumper' }); c.restore(); });
 }
 function drawLobby(c) {}
 function drawStreet(c) { c.fillStyle = '#7a6248'; c.font = '600 15px "Instrument Sans", Arial, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('Seven dark days: tap one to switch the lights on.', TX, GY + 30); }
