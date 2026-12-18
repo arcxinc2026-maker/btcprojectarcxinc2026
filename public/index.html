@@ -1946,7 +1946,9 @@ const PZ = (() => {
   function open(id, lvl, seed, cx, cy, cb) { onFound = cb; closing = false; T = 0; t0 = performance.now(); S = MAKE[id](seed, lvl); S.id = id; $('exTitle').textContent = S.title;
     cv.width = 720; cv.height = 1120; panel.style.transformOrigin = (cx || innerWidth / 2) + 'px ' + (cy || innerHeight / 2) + 'px';
     el.hidden = false; requestAnimationFrame(() => el.classList.add('in')); last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); }
-  function close() { if (closing) return; closing = true; el.classList.remove('in'); setTimeout(() => { el.hidden = true; cancelAnimationFrame(raf); S = null; }, 260); }
+  function close() { if (closing) return; closing = true;
+    if (S && S.done && onFound) { const f = onFound; onFound = null; f(S.id, S.snap, S.jtitle); }   // a solved puzzle counts however you leave it
+    el.classList.remove('in'); setTimeout(() => { el.hidden = true; cancelAnimationFrame(raf); S = null; }, 260); }
   const toLocal = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * VW / r.width, (e.clientY - r.top) * VH / r.height]; };
   cv.addEventListener('pointerdown', e => { if (!S) return; audioWake(); const p = toLocal(e);
     if (S.done && T - S.done > 2) { if (onFound) { const f = onFound; onFound = null; f(S.id, S.snap, S.jtitle); } close(); return; }
@@ -1974,7 +1976,7 @@ const EXPL = (() => {
     for (const v of Object.values(sec())) { const e = j[v.id] || (j[v.id] = { n: 0, best: 0 }); e.n++; if (!e.best || v.ms < e.best) e.best = v.ms; }
     for (const [id, o] of Object.entries(old)) { if (!o || !o.n) continue; const e = j[id] || (j[id] = { n: 0, best: 0 }); e.n = Math.max(e.n, o.n); if (o.best && (!e.best || o.best < e.best)) e.best = o.best; }
     for (const id of Object.keys(j)) if (old[id] && old[id].snap) j[id].snap = old[id].snap; return j; };
-  function chip() { $('exSecrets').textContent = 'Secret puzzles ' + done().length + '/2'; $('exTip').textContent = done().length >= 2 ? 'Both solved. Two new puzzles tomorrow.' : 'Two hidden in Gus\u2019s flat. Find the glow, or tap here.'; }
+  function chip() { $('exSecrets').textContent = 'Secret puzzles ' + done().length + '/2'; $('exTip').textContent = done().length >= 2 ? 'Both solved. Two new puzzles tomorrow.' : 'Two hidden in Gus\u2019s flat. Find the glow. Tap here for a hint.'; }
   function enter() {
     audioWake(); const seed = todaySeed(); W = null; loadWorld(exSeed());
     W.targets.forEach(t => { t.found = false; }); setOpened([]); G.run = null; G.phase = 'explore';
@@ -1991,7 +1993,9 @@ const EXPL = (() => {
   }
   function nudge() {
     if (G.phase !== 'explore') return; const d = done(), q = secrets.find(x => !d.includes(x.id)); if (!q) { toast('Both solved. Two new puzzles tomorrow.'); return; }
-    zoomTo(q.room.x + RW / 2, q.room.y + RH / 2, Math.max(view.s, cw / (RW * 1.25)), 700); toast('One\u2019s hiding in this flat\u2026');
+    const row = W.rooms.indexOf(q.room), fl = Math.floor(row / 7) + 1, col = row % 7, side = col <= 1 ? 'on the left' : col >= 5 ? 'on the right' : 'in the middle';   // a nudge in words; you still find it yourself
+    const nth = n => n + (n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th');
+    toast('Try the ' + nth(fl) + ' floor from the top, ' + side + '.');
   }
   $('exChip').addEventListener('click', nudge);
   function leave() { $('exChip').hidden = true; $('exJournal').hidden = true; $('exLeave').hidden = true; secrets = []; fx = []; spot = null; party = []; G.phase = 'intro'; showToday(); }
