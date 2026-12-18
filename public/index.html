@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>What's Gus Up To?</title>
+<link rel="canonical" href="https://whatsgusupto.com/">
+<meta property="og:title" content="What's Gus Up To?">
+<meta property="og:description" content="A daily seek-and-find puzzle in the life of Gus. Same puzzle for everyone, new one every midnight.">
+<meta property="og:url" content="https://whatsgusupto.com/">
+<meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with a red neckerchief and a wardrobe of nine outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the cat arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout idea: the tower fills the screen like a night view from across the street; controls float on it as lit cream windows. Single theme by choice. */
+  --night:#0c1226; --dusk:#1b2444; --window:#f7ecc6; --ink:#151a2e; --lamp:#f6c945; --alarm:#e5484d; --muted:#5d6480;
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif; --body:"Instrument Sans","Helvetica Neue",Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.45}
+button{font:600 15px var(--body);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#cv:active{cursor:grabbing}
+.hud{position:fixed;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:12px;pointer-events:none;z-index:2}
+.hud.top{top:0}
+.hud.bottom{bottom:0;align-items:flex-end}
+.hud > *{pointer-events:auto}
+.chip{background:var(--window);border-radius:4px;box-shadow:0 0 0 1.5px var(--ink),0 6px 18px rgba(0,0,0,.45);padding:8px 12px 8px 8px;display:flex;gap:10px;align-items:center;min-width:0}
+.chip canvas{width:52px;height:52px;border-radius:2px;box-shadow:0 0 0 1.5px var(--ink);flex:none}
+.chip small{display:block;font-size:12px;color:var(--muted);font-weight:500}
+.chip b{display:block;font-family:var(--display);font-weight:800;font-size:19px;line-height:1.1}
+#findChip{max-width:min(320px,calc(100vw - 112px))}
+.chip b.riddle{font-family:var(--body);font-weight:600;font-size:14px;line-height:1.3}
+.side{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.side .pill{padding:7px 11px;min-height:40px;font-size:13px;white-space:nowrap}
+.pips{display:flex;gap:4px;margin-top:5px}
+.pips i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1.5px var(--ink) inset}
+.pips i.on{background:var(--lamp)}
+#hintTxt{display:block;font-size:12.5px;font-weight:600;margin-top:3px}
+#whereTxt{display:block;font-size:13px;font-weight:600;color:#7a1f5c;margin-top:3px}
+#whereTxt:empty,#hintTxt:empty{display:none}
+.time{padding:8px 12px;flex-direction:column;align-items:flex-end;gap:0}
+.time b{font-variant-numeric:tabular-nums;font-size:22px}
+.time small{color:var(--alarm);font-weight:600;min-height:1.2em}
+.pill{background:var(--window);border:0;border-radius:4px;box-shadow:0 0 0 1.5px var(--ink),0 6px 18px rgba(0,0,0,.45);padding:11px 14px;min-height:44px}
+.pill:disabled{opacity:.55;cursor:default}
+.pill[hidden]{display:none}
+.zoom{display:flex;gap:8px}
+.zoom .pill{min-width:44px;font-family:var(--display);font-weight:800;font-size:18px;padding:8px 12px}
+.left{display:flex;gap:8px;flex-wrap:wrap}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:86px;z-index:3;pointer-events:none;background:var(--ink);color:var(--window);font-weight:600;padding:9px 14px;border-radius:4px;box-shadow:0 0 0 1.5px var(--window),0 8px 20px rgba(0,0,0,.5);max-width:calc(100vw - 32px);text-align:center}
+#toast[hidden]{display:none}
+</style>
+<canvas id="cv" aria-label="Ten weeks of Gus's days. Drag to move around and pinch or use the zoom buttons to look closer."></canvas>
+<div class="hud top">
+  <div class="chip" id="findChip" hidden>
+    <canvas id="icon" width="104" height="104"></canvas>
+    <div><small id="findN">Find 1 of 5</small><b id="findName">&nbsp;</b><span id="whereTxt"></span><div class="pips" id="pips"></div><span id="hintTxt"></span></div>
+  </div>
+  <span></span>
+  <div class="side">
+    <div class="chip time" id="timeChip" hidden><b id="time">0:00</b><small id="pen" aria-live="polite"></small></div>
+    <button class="pill" id="snd" type="button" aria-pressed="true">Sound on</button>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<div class="hud bottom">
+  <div class="left">
+    <button class="pill" id="hint" type="button" hidden>Hint 1 +10s</button>
+    <button class="pill" id="stop" type="button" hidden>Stop here</button>
+    <button class="pill" id="menu" type="button" hidden>Menu</button>
+  </div>
+  <div class="zoom">
+    <button class="pill" id="zout" type="button" aria-label="Zoom out">−</button>
+    <button class="pill" id="zfit" type="button" aria-label="Show all ten weeks">Fit</button>
+    <button class="pill" id="zin" type="button" aria-label="Zoom in">+</button>
+  </div>
+</div>
+
+<style>
+#veil{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,12,28,.55)}
+#veil[hidden]{display:none}
+.card{background:var(--window);border-radius:5px;box-shadow:0 0 0 2px var(--ink),0 24px 60px rgba(0,0,0,.6);padding:22px 20px 18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto}
+.card h1{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;margin:0;letter-spacing:-.02em;text-wrap:balance}
+.card .date{font-weight:600;margin:0}
+.card p{margin:0}
+.card .big{font-family:var(--display);font-weight:800;font-size:56px;line-height:1;font-variant-numeric:tabular-nums}
+.card .fine{font-size:12.5px;color:var(--muted)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{flex:1 1 130px;padding:13px 14px;border-radius:4px;border:2px solid var(--ink);background:transparent;min-height:46px}
+.btn.primary{background:var(--ink);color:var(--window)}
+.btn:focus-visible{outline-color:var(--alarm)}
+#copyOut{font:500 13px var(--body);width:100%;border:1.5px solid var(--ink);border-radius:3px;padding:8px;background:#fff8dc;color:var(--ink);resize:none}
+#copyOut[hidden]{display:none}
+#nick,#codeIn{font:500 16px var(--body);width:100%;border:1.5px solid var(--ink);border-radius:3px;padding:10px;background:#fff8dc;color:var(--ink)}
+#nick[hidden],#codeRow[hidden]{display:none}
+</style>
+<style>
+#result{display:flex;flex-direction:column;gap:8px}
+#result[hidden],#board[hidden],#panel[hidden],#more[hidden]{display:none}
+.btn.small{min-height:38px;padding:8px 10px;font-size:14px;border-width:1.5px}
+#panel{display:flex;flex-direction:column;gap:10px}
+.arch{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:46vh;overflow:auto}
+.archBtn{width:100%;display:grid;grid-template-columns:1fr auto 5.2em;gap:8px;align-items:center;padding:9px 10px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;text-align:left;font-variant-numeric:tabular-nums;min-height:44px}
+.archBtn .lvl{font-size:12.5px;color:var(--muted)}
+.archBtn .res{text-align:center;border-radius:3px;padding:2px 4px;font-weight:600}
+.res.mg,.days .mg{background:#f2c94c}.res.ms,.days .ms{background:#cfd4dc}.res.mb,.days .mb{background:#d9a273}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.stat{border:1.5px solid var(--ink);border-radius:4px;padding:6px 8px;display:flex;flex-direction:column}
+.stat b{font-family:var(--display);font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--muted)}
+.cal{display:flex;flex-direction:column;gap:8px}
+.month h3{font-family:var(--display);font-size:15px;margin:0 0 4px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.days i{font-style:normal;text-align:center;font-size:12px;padding:5px 0;border-radius:3px;font-variant-numeric:tabular-nums}
+.days .dh{color:var(--muted);font-weight:600}
+.days .off{color:#bbb}.days .miss{box-shadow:0 0 0 1px var(--muted) inset;border:1px dashed transparent;color:var(--muted)}
+.days .done{background:#9fc5e8}.days .part{background:#e6dcc4}.days .now{box-shadow:0 0 0 2px var(--ink) inset;font-weight:700}
+.squares{display:flex;gap:5px}
+.sq{width:28px;height:28px;border-radius:3px;box-shadow:0 0 0 1.5px var(--ink) inset;display:flex;align-items:center;justify-content:center;font:700 12px var(--body);color:var(--ink)}
+.sq.x{background:#cfc8b0;color:var(--muted)}
+.sq.g{background:#4fbf74}.sq.y{background:var(--lamp)}.sq.o{background:#f08a24}.sq.r{background:var(--alarm);color:#fff}
+#streak{font-weight:600}
+#challenge{font-weight:600;background:#fff3b0;border-radius:3px;padding:8px 10px;margin:0}
+#challenge:empty,#streak:empty,#cardNote:empty,#boardNote:empty,#resMeta:empty,#foundList:empty{display:none}
+#board{border-top:1.5px solid var(--ink);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+#board h2{font-family:var(--display);font-weight:800;font-size:17px;margin:0}
+#boardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+#boardList li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;padding:4px 6px;border-radius:3px;font-variant-numeric:tabular-nums}
+#boardList li.me{background:#fff3b0;font-weight:600}
+#boardList li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<div id="veil">
+  <div class="card" id="card" role="dialog" aria-labelledby="cardTitle">
+    <h1 id="cardTitle">What's Gus Up To?</h1>
+    <p class="date" id="cardDate">Today's puzzle</p>
+    <p id="cardBody"></p>
+    <div id="result" hidden>
+      <div class="big" id="cardBig">0:00</div>
+      <div class="squares" id="squares"></div>
+      <p id="resMeta"></p>
+      <p class="fine" id="foundList"></p>
+    </div>
+    <p id="challenge"></p>
+    <p id="streak"></p>
+    <div id="board" hidden>
+      <h2>Today's board</h2>
+      <ol id="boardList"></ol>
+      <p class="fine" id="boardNote"></p>
+      <input id="nick" type="text" maxlength="24" placeholder="Your nickname" autocomplete="nickname" aria-label="Nickname for the board" hidden>
+      <button class="btn" id="post" type="button" hidden>Post my time</button>
+    </div>
+    <div id="panel" hidden></div>
+    <p class="fine" id="cardNote"></p>
+    <textarea id="copyOut" rows="3" readonly hidden aria-label="Your result"></textarea>
+    <div class="row">
+      <button class="btn primary" id="b1" type="button">Start ranked run</button>
+      <button class="btn" id="b2" type="button">Practice puzzle</button>
+      <button class="btn" id="b3" type="button" hidden>Look around</button>
+    </div>
+    <div class="row" id="more">
+      <button class="btn small" id="bArch" type="button" data-act="archive">Past puzzles</button>
+      <button class="btn small" id="bStats" type="button" data-act="stats">My results</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= world geometry ================= */
+const F = 10, C = 7, RW = 220, RH = 150, SLAB = 30, FH = RH + SLAB;
+const MX = 40, COL = 8, TX = MX + COL, TWD = C * RW, WW = TX + TWD + COL + MX;
+const TOP = 150, TOWER_H = F * FH, LOBBY = 0, STREET = 50;
+const GY = TOP + TOWER_H + LOBBY, WH = GY + STREET;
+const CS = 1.25;                        // cache resolution
+const OUT = '#1a1d2b';
+const SKIN = ['#f2c9a5', '#e0a878', '#c68650', '#8d5a3b', '#5c3b28', '#f6d7bd'];
+const SHIRT = ['#e5484d', '#2f6fde', '#2aa876', '#f08a24', '#7a4fd0', '#f5f1e6', '#1f2a44', '#e86aa6', '#3fb8c9', '#d8b02a'];
+const PANTS = ['#1f2a44', '#3a3f55', '#5b4636', '#28527a', '#6b7280', '#2e2e38'];
+const HAIR = ['#1b1b22', '#4a2f1d', '#8a5a2b', '#d8a84a', '#b0b0b8', '#a23b2a'];
+const WALLS = ['#f6cf5a', '#f3e2b3', '#bcd7e6', '#f0a58f', '#bfe0c2', '#f4efe6', '#f2a444', '#d5c2e8', '#f7d98b', '#9fd0c8'];
+const TAU = Math.PI * 2;
+let ANIM = 0;                                   // seconds; rooms read it for small movements and never draw random numbers from it
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+const hexToRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const shade = (h, t) => 'rgb(' + hexToRgb(h).map(v => Math.round(t < 0 ? v * (1 + t) : v + (255 - v) * t)).join(',') + ')';
+const $ = id => document.getElementById(id);
+
+/* ================= drawing kit ================= */
+const B = (c, x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); c.strokeRect(x, y, w, h); };
+const D = (c, x, y, r, col, noStroke) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill(); if (!noStroke) c.stroke(); };
+const E = (c, x, y, rx, ry, col) => { c.fillStyle = col; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); c.stroke(); };
+const L = (c, x1, y1, x2, y2, col, w) => { c.save(); c.strokeStyle = col || OUT; c.lineWidth = w || 0.8; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); c.restore(); };
+const T3 = (c, x1, y1, x2, y2, x3, y3, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.closePath(); c.fill(); c.stroke(); };
+const pen = c => { c.strokeStyle = OUT; c.lineWidth = 0.7; c.lineJoin = 'round'; };
+
+function person(c, R, x, fy, pose, o) {
+  o = o || {};
+  const pk = a => a[(R() * a.length) | 0];
+  const skin = pk(SKIN), shirt = o.shirt || pk(SHIRT), pants = pk(PANTS), hair = pk(HAIR);
+  const head = (X, Y) => { D(c, X, Y, 3.2, skin); c.fillStyle = hair; c.beginPath(); c.arc(X, Y, 3.2, Math.PI * 1.05, Math.PI * 1.95); c.fill(); };
+  if (pose === 'sit') {
+    const d = o.dir || 1, s = o.seat || 7;
+    B(c, x - 3.5, fy - s - 9.5, 7, 9.5, shirt);
+    B(c, d > 0 ? x : x - 7, fy - s - 1.5, 7, 2.6, pants);
+    B(c, d > 0 ? x + 5 : x - 7.6, fy - s, 2.6, s, pants);
+    B(c, d > 0 ? x + 2 : x - 8.5, fy - s - 7, 6.5, 2, shirt);
+    head(x, fy - s - 12.8);
+  } else if (pose === 'lie') {
+    B(c, x + 4, fy - 3.4, 11, 3.4, shirt); B(c, x + 15, fy - 3, 9, 2.6, pants); head(x + 1, fy - 3.2);
+  } else {
+    B(c, x - 3, fy - 7, 2.6, 7, pants); B(c, x + 0.4, fy - 7, 2.6, 7, pants);
+    B(c, x - 3.5, fy - 16, 7, 9.5, shirt);
+    if (pose === 'dance') { B(c, x - 5.6, fy - 22, 2, 7, shirt); B(c, x + 3.6, fy - 22, 2, 7, shirt); }
+    else if (pose === 'reach') { B(c, x - 5.4, fy - 15.5, 2, 7, shirt); B(c, x + 3.5, fy - 17, 6.5, 2, shirt); }
+    else { B(c, x - 5.4, fy - 15.5, 2, 7, shirt); B(c, x + 3.4, fy - 15.5, 2, 7, shirt); }
+    head(x, fy - 19.4);
+  }
+}
+function plant(c, R, x, fy) {
+  B(c, x - 4, fy - 7, 8, 7, '#c8643c');
+  const g = ['#2f9e5a', '#3fb56c', '#257a47'];
+  for (let i = 0; i < 5; i++) E(c, x + (R() - 0.5) * 9, fy - 10 - R() * 9, 3.6, 2.6, g[i % 3]);
+}
+function floorLamp(c, x, fy) { L(c, x, fy, x, fy - 24, OUT, 1.1); B(c, x - 4, fy - 1.5, 8, 1.5, '#3a3f55'); T3(c, x - 5, fy - 22, x + 5, fy - 22, x, fy - 30, '#fff3b0'); }
+function pendant(c, x, y, len, col) { L(c, x, y, x, y + len, OUT, 0.7); T3(c, x - 4, y + len + 4, x + 4, y + len + 4, x, y + len, col || '#e5484d'); }
+function door(c, x, fy, R) { B(c, x - 5, fy - 24, 10, 24, ['#8a5a2b', '#2f6fde', '#e5484d', '#2aa876'][(R() * 4) | 0]); D(c, x + 3, fy - 12, 0.8, '#f6c945', true); }
+function shelfSmall(c, R, x, fy) {
+  B(c, x - 8, fy - 26, 16, 26, '#8a5a2b');
+  for (let r = 0; r < 3; r++) { let u = x - 7; while (u < x + 6) { const w = 1.4 + R() * 1.8; c.fillStyle = SHIRT[(R() * SHIRT.length) | 0]; c.fillRect(u, fy - 24.5 + r * 8, w, 6); u += w + 0.4; } L(c, x - 8, fy - 18.2 + r * 8, x + 8, fy - 18.2 + r * 8); }
+}
+function cooler(c, x, fy) { B(c, x - 4, fy - 14, 8, 14, '#e8ecef'); B(c, x - 3, fy - 23, 6, 9, '#8fd0ff'); }
+function picture(c, R, x, y, w, h) { B(c, x, y, w, h, '#fffaf0'); c.fillStyle = SHIRT[(R() * SHIRT.length) | 0]; c.fillRect(x + 1.5, y + h * 0.45, w - 3, h * 0.4); D(c, x + w * 0.7, y + h * 0.3, 1.4, '#f08a24', true); }
+function deskWorker(c, R, x, fy, dir, asleepShirt) {
+  const px = dir > 0 ? x + 6 : x + 18;
+  B(c, dir > 0 ? px - 5 : px + 3.5, fy - 16, 1.6, 10, '#3a3f55'); B(c, px - 4, fy - 7, 8, 1.6, '#3a3f55');
+  person(c, R, px, fy, 'sit', { dir });
+  B(c, x + 2, fy - 11, 20, 2, '#b9824e'); L(c, x + 4, fy - 9, x + 4, fy, OUT, 1); L(c, x + 20, fy - 9, x + 20, fy, OUT, 1);
+  const mx = dir > 0 ? x + 15 : x + 3;
+  B(c, mx, fy - 18.5, 6.5, 5.5, '#263b63'); c.fillStyle = '#9fd3ff'; c.fillRect(mx + 1, fy - 17.5, 4.5, 3.5); L(c, mx + 3.2, fy - 13, mx + 3.2, fy - 11);
+}
+
+/* ================= Gus: who he is and what he gets up to ================= */
+const PAL = { tomato: '#D94B38', ink: '#252A29', pine: '#345A49', cream: '#F3E9D5', ochre: '#D5A445', skin: '#F1C7A2', wood: '#B98457', phone: '#E8743B' };
+const SEASONS = ['Winter', 'Spring'];
+const STORY = [
+  // winter
+  ['boxes', 'morning', 'cloud'], ['shelf', 'evening', 'clear'], ['cook', 'evening', 'snow'], ['read', 'night', 'clear'], ['phone', 'evening', 'cloud'], ['visit', 'afternoon', 'sun'], ['nap', 'morning', 'snow'],
+  ['yoga', 'morning', 'sun'], ['ladder', 'evening', 'cloud'], ['paint', 'afternoon', 'sun'], ['knit', 'night', 'snow'], ['burnt', 'evening', 'snow'], ['powercut', 'night', 'clear'], ['valentine', 'evening', 'clear'],
+  ['tv', 'night', 'snow'], ['piano', 'afternoon', 'cloud'], ['package', 'morning', 'cloud'], ['sub', 'afternoon', 'cloud'], ['subnight', 'night', 'clear'], ['party', 'night', 'clear'], ['cleanup', 'morning', 'snow'],
+  ['stars', 'night', 'clear'], ['dance', 'evening', 'clear'], ['cat', 'afternoon', 'snow'], ['catread', 'night', 'snow'], ['bake', 'evening', 'cloud'], ['birthday', 'evening', 'clear'], ['sleep', 'night', 'clear'],
+  ['coffee', 'morning', 'snow'], ['phone', 'evening', 'cloud'], ['jigsaw', 'night', 'clear'], ['cook', 'evening', 'snow'], ['visit', 'afternoon', 'cloud'], ['mop', 'morning', 'sun'], ['nap', 'morning', 'snow'],
+  // spring
+  ['tomato', 'morning', 'sun'], ['coffee', 'morning', 'rain'], ['paint', 'afternoon', 'sun'], ['sick', 'morning', 'rain'], ['sick', 'night', 'rain'], ['read', 'evening', 'clear'], ['kite', 'afternoon', 'sun'],
+  ['plants', 'morning', 'sun'], ['dance', 'evening', 'clear'], ['package', 'morning', 'rain'], ['party', 'night', 'clear'], ['cleanup', 'morning', 'rain'], ['jigsaw', 'night', 'clear'], ['sub', 'afternoon', 'cloud'],
+  ['nap', 'morning', 'sun'], ['yoga', 'morning', 'sun'], ['cook', 'evening', 'rain'], ['stars', 'night', 'clear'], ['knit', 'night', 'cloud'], ['burnt', 'evening', 'rain'], ['piano', 'afternoon', 'sun'],
+  ['coffee', 'morning', 'sun'], ['visit', 'afternoon', 'sun'], ['tomato', 'morning', 'sun'], ['phone', 'evening', 'cloud'], ['read', 'night', 'clear'], ['bake', 'evening', 'rain'], ['kite', 'afternoon', 'sun'],
+  ['plants', 'morning', 'sun'], ['mop', 'morning', 'cloud'], ['tv', 'night', 'rain'], ['catread', 'night', 'cloud'], ['dance', 'evening', 'clear'], ['spring', 'afternoon', 'sun'], ['sleep', 'night', 'clear']
+];
+const DARK_DAYS = [12, 18, 21, 27, 39, 52, 69];
+const CAT_DAY = 23, TOMATO_DAY = 35, FRUIT_DAY = 58, NEW_ART_DAY = 37, STRANGER_DAYS = [9, 33, 61];
+const WEATHER_WORD = { rain: 'rainy', snow: 'snowy', sun: 'sunny' };
+const ACT_WORD = { cook: 'cooking', read: 'reading', paint: 'painting', knit: 'knitting', yoga: 'doing yoga', phone: 'on the phone', coffee: 'making coffee', jigsaw: 'doing a jigsaw', party: 'throwing a party', sub: 'building his submarine', plants: 'watering the plants', piano: 'at the piano', dance: 'dancing', burnt: 'burning dinner', visit: 'having company', nap: 'napping', cleanup: 'tidying up after a party', package: 'getting a parcel', tomato: 'tending his tomatoes', bake: 'baking', kite: 'flying a kite', mop: 'mopping' };
+const EVENTS = [[0, 'Gus moved in'], [12, 'the power cut'], [13, 'the Valentine\'s dinner'], [16, 'the first parcel came'], [CAT_DAY, 'the cat arrived'], [26, 'Gus\'s birthday'], [TOMATO_DAY, 'Gus planted his tomatoes'], [41, 'the first kite day'], [FRUIT_DAY, 'the first tomato appeared']];
+const FIT = {
+  everyday: { top: '#345A49', bot: '#252A29', kind: 'jacket', clue: 'in his chore jacket' },
+  breton: { top: '#F3E9D5', bot: '#345A49', kind: 'stripe', clue: 'in his striped top' },
+  artist: { top: '#D5A445', bot: '#252A29', kind: 'sweater', clue: 'in his ochre sweater' },
+  gentleman: { top: '#252A29', bot: '#252A29', kind: 'suit', clue: 'in his suit' },
+  gardener: { top: '#D5A445', bot: '#345A49', kind: 'overalls', clue: 'in his gardening overalls' },
+  weekend: { top: '#F3E9D5', bot: '#345A49', kind: 'cardigan', clue: 'in his cream cardigan' },
+  raincoat: { top: '#D5A445', bot: '#252A29', kind: 'coat', clue: 'in his raincoat' },
+  summer: { top: '#FBF5E8', bot: '#345A49', kind: 'shorts', clue: 'in shorts' },
+  pyjamas: { top: '#F3E9D5', bot: '#F3E9D5', kind: 'pj', clue: 'in his pyjamas' }
+};
+function outfitFor(d) {
+  const [act, time, weather] = STORY[d], R = mulberry32(d * 131 + 7), spring = d >= 35;
+  if (['sleep', 'nap', 'sick'].includes(act)) return 'pyjamas';
+  if (['party', 'birthday', 'valentine'].includes(act)) return 'gentleman';
+  if (['plants', 'tomato'].includes(act)) return 'gardener';
+  if (act === 'paint') return 'artist';
+  if (weather === 'rain' && time !== 'night' && R() < 0.75) return 'raincoat';
+  if (spring && weather === 'sun' && time === 'afternoon' && R() < 0.7) return 'summer';
+  if (d % 7 >= 5 && R() < 0.6) return 'weekend';
+  if (time === 'night' && R() < 0.3) return 'pyjamas';
+  const r = R(); return r < 0.4 ? 'everyday' : r < 0.7 ? 'breton' : 'artist';
+}
+let CUR_FIT = 'everyday';
+const SKY = { morning: ['#cfe8f5', '#f7e3c4'], afternoon: ['#8fc8ee', '#d4ecf8'], evening: ['#e8794a', '#f6c07a'], night: ['#121c44', '#26356a'] };
+const SLOTS = [24, 58, 100, 142, 196];
+const NO_TARGET = ['piano', 'telescope', 'cake', 'cat'];      // Gus owns these, so they can't be the thing to find
+
+function gus(c, x, fy, pose, o) {
+  o = o || {};
+  const fit = FIT[o.fit || CUR_FIT] || FIT.everyday;
+  c.save(); c.translate(x, fy); if (o.flip) c.scale(-1, 1);
+  if (pose === 'lie') { c.rotate(-Math.PI / 2); pose = 'stand'; }
+  c.strokeStyle = PAL.ink; c.lineWidth = 0.9; c.lineJoin = 'round';
+  const F = (col, path) => { c.fillStyle = col; c.beginPath(); path(); c.closePath(); c.fill(); c.stroke(); };
+  const stripes = (path, x0, y0, w, h, dir) => { c.save(); c.beginPath(); path(); c.closePath(); c.clip(); c.fillStyle = PAL.ink; if (dir === 'v') for (let u = x0; u < x0 + w; u += 4) c.fillRect(u, y0, 1.3, h); else for (let v = y0 + 2; v < y0 + h; v += 4) c.fillRect(x0, v, w, 1.4); c.restore(); };
+  const head = (hx, hy) => {
+    D(c, hx, hy, 9.2, PAL.skin);
+    F('#E89C80', () => c.ellipse(hx + 9, hy + 2, 5.8, 4.4, 0.15, 0, TAU));                       // the nose
+    c.save(); c.strokeStyle = PAL.ink; c.lineWidth = 1.2; c.beginPath(); c.moveTo(hx + 2, hy - 2.2); c.lineTo(hx + 6, hy - 2.2); c.stroke(); c.restore();  // half-lidded, deadpan
+    D(c, hx + 4.4, hy - 1, 1, PAL.ink, true);
+    F(PAL.ink, () => { c.moveTo(hx - 8, hy - 3); c.bezierCurveTo(hx - 12, hy - 14, hx + 2, hy - 18, hx + 8, hy - 10); c.bezierCurveTo(hx + 2, hy - 12, hx - 4, hy - 11, hx - 5, hy - 2); });  // the swept-back curl
+    if (o.phones) { c.save(); c.strokeStyle = PAL.tomato; c.lineWidth = 2.2; c.beginPath(); c.arc(hx, hy, 10.6, Math.PI * 1.08, Math.PI * 1.92); c.stroke(); c.restore(); B(c, hx - 2.5, hy - 3, 5, 7, PAL.tomato); }
+    if (o.hat) T3(c, hx - 6, hy - 9, hx + 5, hy - 9, hx, hy - 25, PAL.ochre);
+    if (o.ear) { B(c, hx - 3, hy - 4, 4, 12, PAL.phone); }
+  };
+  const torso = (cy, h) => {
+    const top = fit.kind === 'overalls' ? PAL.ochre : fit.top;
+    const path = () => { c.moveTo(-14, cy - h / 2 + 3); c.quadraticCurveTo(-15, cy - h / 2 - 1, -10, cy - h / 2 - 1); c.lineTo(10, cy - h / 2 - 1); c.quadraticCurveTo(15, cy - h / 2 - 1, 14, cy - h / 2 + 3); c.lineTo(15, cy + h / 2 + (fit.kind === 'coat' ? 9 : 0)); c.lineTo(-15, cy + h / 2 + (fit.kind === 'coat' ? 9 : 0)); };
+    F(top, path);
+    if (fit.kind === 'stripe' || fit.kind === 'pj') { stripes(path, -16, cy - h / 2, 32, h + 2, 'h'); c.beginPath(); path(); c.closePath(); c.stroke(); }
+    if (fit.kind === 'jacket') { F(PAL.cream, () => { c.moveTo(-4, cy - h / 2 - 1); c.lineTo(4, cy - h / 2 - 1); c.lineTo(0, cy - h / 2 + 7); }); c.save(); c.strokeStyle = PAL.ochre; c.strokeRect(-11, cy + 1, 7, 6); c.strokeRect(4, cy + 1, 7, 6); c.restore(); }
+    if (fit.kind === 'suit') { F(PAL.cream, () => { c.moveTo(-5, cy - h / 2 - 1); c.lineTo(5, cy - h / 2 - 1); c.lineTo(0, cy - h / 2 + 11); }); D(c, 0, cy + 4, 1, PAL.cream, true); D(c, 0, cy + 8, 1, PAL.cream, true); }
+    if (fit.kind === 'sweater') { c.save(); c.strokeStyle = 'rgba(37,42,41,.45)'; for (let u = -13; u < 14; u += 3) { c.beginPath(); c.moveTo(u, cy + h / 2 - 4); c.lineTo(u, cy + h / 2); c.stroke(); } c.restore(); }
+    if (fit.kind === 'cardigan') { F('#FBF5E8', () => { c.moveTo(-4, cy - h / 2 - 1); c.lineTo(4, cy - h / 2 - 1); c.lineTo(0, cy - h / 2 + 9); }); for (let v = 2; v < h - 2; v += 6) D(c, 0, cy - h / 2 + 10 + v * 0.6, 1.1, PAL.ink, true); }
+    if (fit.kind === 'overalls') { B(c, -10, cy - h / 2 + 7, 20, h - 6, PAL.pine); L(c, -8, cy - h / 2 + 7, -11, cy - h / 2, PAL.pine, 2); L(c, 8, cy - h / 2 + 7, 11, cy - h / 2, PAL.pine, 2); B(c, -4, cy - 2, 8, 6, PAL.pine); }
+    if (fit.kind === 'coat') { B(c, -15, cy + 4, 30, 3, '#b8892f'); L(c, 0, cy - h / 2 + 6, 0, cy + h / 2 + 9, PAL.ink, 0.8); }
+    F(PAL.tomato, () => { c.moveTo(-6, cy - h / 2 - 2); c.lineTo(6, cy - h / 2 - 2); c.lineTo(2, cy - h / 2 + 3); c.lineTo(5, cy - h / 2 + 10); c.lineTo(0, cy - h / 2 + 4); c.lineTo(-3, cy - h / 2 + 9); });   // the neckerchief, every day
+  };
+  const sleeve = fit.kind === 'overalls' ? PAL.ochre : fit.kind === 'summer' ? '#FBF5E8' : fit.top;
+  const arm = (x0, y0, len, ang) => { c.save(); c.translate(x0, y0); c.rotate(ang); B(c, -2.3, 0, 4.6, fit.kind === 'shorts' ? len * 0.45 : len, sleeve); if (fit.kind === 'shorts') B(c, -1.8, len * 0.45, 3.6, len * 0.55, PAL.skin); D(c, 0, len + 2, 2.4, PAL.skin); c.restore(); };
+  if (pose === 'sit') {
+    const st = o.seat === undefined ? 16 : o.seat;
+    const legs = () => { c.moveTo(-4, -st - 7); c.lineTo(15, -st - 7); c.lineTo(17, 0); c.lineTo(9, 0); c.lineTo(9, -st + 1); c.lineTo(-4, -st + 1); };
+    F(fit.bot, legs); if (fit.kind === 'pj') { stripes(legs, -5, -st - 8, 24, st + 8, 'v'); c.beginPath(); legs(); c.closePath(); c.stroke(); }
+    if (fit.kind === 'shorts') B(c, 9.5, -st + 2, 7, st - 3, PAL.skin);
+    E(c, 14, -1.5, 5, 2.4, PAL.ink);
+    torso(-st - 19, 26);
+    arm(8, -st - 28, 13, -1.25);
+    head(3, -st - 43);
+  } else {
+    const legs = () => { c.moveTo(-9, -25); c.lineTo(9, -25); c.lineTo(12, -2); c.lineTo(1.5, -2); c.lineTo(0, -16); c.lineTo(-1.5, -2); c.lineTo(-12, -2); };
+    F(fit.bot, legs); if (fit.kind === 'pj') { stripes(legs, -13, -26, 26, 25, 'v'); c.beginPath(); legs(); c.closePath(); c.stroke(); }
+    if (fit.kind === 'shorts') { B(c, -10, -12, 7, 10, PAL.skin); B(c, 3, -12, 7, 10, PAL.skin); }
+    E(c, -7, -1.6, 5, 2.2, PAL.ink); E(c, 8, -1.6, 5, 2.2, PAL.ink);
+    torso(-37, 26);
+    if (pose === 'reach') { arm(-13, -48, 15, 0.12); arm(12, -48, 16, -1.45); }
+    else if (pose === 'up') { arm(-13, -48, 17, Math.PI - 0.25); arm(12, -48, 17, Math.PI + 0.25); }
+    else if (pose === 'dance') { arm(-13, -48, 17, Math.PI - 0.35); arm(12, -48, 15, -1.3); }
+    else { arm(-13, -48, 15, 0.12); arm(12, -48, 15, -0.12); }
+    head(3, -59);
+  }
+  c.restore();
+}
+function guest(c, R, x, fy, pose, k) { c.save(); c.translate(x, fy); c.scale(k || 2.3, k || 2.3); pen(c); person(c, R, 0, 0, pose); c.restore(); }
+function sofa(c, x, fy) {
+  pen(c);
+  B(c, x, fy - 34, 66, 16, PAL.ochre); B(c, x - 2, fy - 18, 70, 9, PAL.ochre); L(c, x + 33, fy - 34, x + 33, fy - 9, PAL.ink, 0.8);
+  L(c, x + 4, fy - 9, x + 1, fy, PAL.ink, 1.8); L(c, x + 62, fy - 9, x + 65, fy, PAL.ink, 1.8);
+}
+function bigLamp(c, x, fy, on) {
+  const hx = x - 34, hy = fy - 92;
+  if (on) { const g = c.createRadialGradient(hx, hy + 8, 3, hx, hy + 8, 64); g.addColorStop(0, 'rgba(255,226,150,.55)'); g.addColorStop(1, 'rgba(255,226,150,0)'); c.fillStyle = g; c.fillRect(hx - 64, hy - 56, 128, 128); }
+  c.save(); c.strokeStyle = '#9aa3ad'; c.lineWidth = 2; c.beginPath(); c.moveTo(x, fy - 2); c.lineTo(x, fy - 70); c.quadraticCurveTo(x, fy - 100, hx, hy); c.stroke(); c.restore();
+  E(c, x, fy - 2, 8, 2.4, PAL.ink);
+  c.fillStyle = on ? '#fff1b8' : '#c9cfd6'; c.beginPath(); c.arc(hx, hy + 2, 9, Math.PI, 0); c.closePath(); c.fill(); c.stroke();
+}
+function phoneTable(c, x, fy) { B(c, x, fy - 22, 20, 3, PAL.wood); L(c, x + 3, fy - 19, x + 2, fy, PAL.ink, 1.4); L(c, x + 17, fy - 19, x + 18, fy, PAL.ink, 1.4); B(c, x + 3, fy - 29, 14, 7, PAL.phone); D(c, x + 10, fy - 26, 2.4, PAL.cream); B(c, x + 2, fy - 32, 16, 3, PAL.phone); }
+function table(c, x, fy, w) { B(c, x, fy - 28, w, 4, PAL.wood); L(c, x + 4, fy - 24, x + 2, fy, PAL.ink, 1.6); L(c, x + w - 4, fy - 24, x + w - 2, fy, PAL.ink, 1.6); }
+function candle(c, x, y) { B(c, x - 1.5, y - 8, 3, 8, '#fbfbff'); c.fillStyle = 'rgba(255,200,90,.35)'; c.beginPath(); c.arc(x, y - 11, 9, 0, TAU); c.fill(); D(c, x, y - 11, 1.8, '#f6c945', true); }
+function heart(c, x, y, s, col) { c.fillStyle = col; c.beginPath(); c.moveTo(x, y + s); c.bezierCurveTo(x - s * 1.6, y - s * 0.2, x - s * 0.6, y - s * 1.3, x, y - s * 0.3); c.bezierCurveTo(x + s * 0.6, y - s * 1.3, x + s * 1.6, y - s * 0.2, x, y + s); c.fill(); }
+function bunting(c, x0, x1, y, cols) { L(c, x0, y, x1, y, OUT, 0.7); let i = 0; for (let u = x0 + 3; u < x1 - 6; u += 11) T3(c, u, y, u + 8, y, u + 4, y + 8, cols[i++ % cols.length]); }
+function gingerCat(c, x, fy, sit) { const o = '#f08a24'; if (sit) { E(c, x, fy - 6, 7, 6, o); D(c, x + 6, fy - 13, 4.6, o); } else { E(c, x, fy - 5, 9, 5, o); D(c, x + 9, fy - 9, 4.4, o); } T3(c, x + (sit ? 3 : 6), fy - (sit ? 16 : 12), x + (sit ? 6 : 9), fy - (sit ? 17 : 13), x + (sit ? 3.5 : 6.5), fy - (sit ? 21 : 17), o); T3(c, x + (sit ? 7 : 10), fy - (sit ? 17 : 13), x + (sit ? 10 : 13), fy - (sit ? 16 : 12), x + (sit ? 9.5 : 12.5), fy - (sit ? 21 : 17), o); L(c, x - 7, fy - 4, x - 13, fy - 12, o, 2); }
+function puff(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, TAU); c.arc(x + r * 0.9, y - r * 0.3, r * 0.8, 0, TAU); c.arc(x - r * 0.8, y - r * 0.2, r * 0.7, 0, TAU); c.fill(); }
+
+const ACTS = {
+  boxes(c, R, x, y, fy) { B(c, x + 18, fy - 22, 26, 22, '#c8975a'); B(c, x + 21, fy - 40, 20, 18, '#d4a46a'); L(c, x + 31, fy - 40, x + 31, fy - 22, '#8a6a3a', 1); gus(c, x + 64, fy, 'reach', { flip: true }); },
+  shelf(c, R, x, y, fy) { B(c, x + 16, fy - 5, 46, 4, '#c9a06a'); B(c, x + 22, fy - 9, 40, 4, '#d8b27a'); for (let i = 0; i < 4; i++) D(c, x + 70 + i * 4, fy - 2, 1, '#9aa3b5', true); gus(c, x + 76, fy, 'sit', { seat: 2, flip: true }); },
+  cook(c, R, x, y, fy) { B(c, x + 186, fy - 48, 18, 9, '#9aa3b5'); c.save(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.4; for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(x + 190 + i * 5, fy - 54 - i * 3 - ((ANIM * 5 + i) % 5), 2.4, 0.4, 3.4); c.stroke(); } c.restore(); gus(c, x + 160, fy, 'reach'); },
+  read(c, R, x, y, fy) { gus(c, x + 96, fy, 'sit'); B(c, x + 108, fy - 50, 11, 9, PAL.tomato); },
+  phone(c, R, x, y, fy) { gus(c, x + 100, fy, 'sit', { ear: true }); c.save(); c.strokeStyle = PAL.phone; c.lineWidth = 1; c.beginPath(); c.moveTo(x + 101, fy - 50); for (let i = 0; i < 9; i++) c.quadraticCurveTo(x + 104 + i * 4.5, fy - 40 + (i % 2 ? 4 : -4), x + 106 + i * 4.5, fy - 38); c.stroke(); c.restore(); },
+  visit(c, R, x, y, fy) { gus(c, x + 86, fy, 'sit'); guest(c, R, x + 124, fy - 9, 'sit', 2.1); },
+  nap(c, R, x, y, fy) { gus(c, x + 134, fy - 31, 'lie'); c.fillStyle = OUT; c.font = 'italic 700 12px Georgia, serif'; c.fillText('z z', x + 84, fy - 56); },
+  yoga(c, R, x, y, fy) { B(c, x + 72, fy - 2.5, 64, 3, PAL.pine); gus(c, x + 104, fy - 2, 'up'); },
+  ladder(c, R, x, y, fy) { L(c, x + 116, fy, x + 124, fy - 40, PAL.wood, 2.4); L(c, x + 134, fy, x + 126, fy - 40, PAL.wood, 2.4); for (let i = 1; i < 4; i++) L(c, x + 118 + i * 2, fy - i * 10, x + 132 - i * 2, fy - i * 10, PAL.wood, 1.6); gus(c, x + 126, fy - 30, 'up'); },
+  paint(c, R, x, y, fy) { L(c, x + 32, fy, x + 40, fy - 66, OUT, 1.4); L(c, x + 52, fy, x + 44, fy - 66, OUT, 1.4); B(c, x + 26, fy - 66, 32, 26, '#fffaf0'); for (const [u, v, col] of [[6, 8, PAL.tomato], [16, 14, PAL.pine], [24, 6, PAL.ochre], [10, 18, '#2f6fde']]) D(c, x + 26 + u, fy - 66 + v, 3, col, true); gus(c, x + 78, fy, 'reach', { flip: true }); },
+  knit(c, R, x, y, fy) { gus(c, x + 96, fy, 'sit'); D(c, x + 132, fy - 5, 5.5, PAL.tomato); L(c, x + 128, fy - 8, x + 112, fy - 44, PAL.tomato, 0.8); },
+  burnt(c, R, x, y, fy) { B(c, x + 186, fy - 48, 18, 9, '#3a3f55'); for (let i = 0; i < 4; i++) puff(c, x + 190 + i * 4, fy - 62 - i * 14 - ((ANIM * 6) % 6), 7 + i * 2, 'rgba(70,70,80,.55)'); D(c, x + 196, y + 8, 3, PAL.tomato); gus(c, x + 158, fy, 'dance'); },
+  powercut(c, R, x, y, fy) { table(c, x + 112, fy, 30); candle(c, x + 127, fy - 28); gus(c, x + 92, fy, 'sit'); },
+  valentine(c, R, x, y, fy) { for (let u = x + 72; u < x + 160; u += 12) heart(c, u, y + 14, 3.6, u % 24 ? '#e86aa6' : PAL.tomato); table(c, x + 84, fy, 44); candle(c, x + 100, fy - 28); candle(c, x + 112, fy - 28); puff(c, x + 120, fy - 40, 3, 'rgba(70,70,80,.5)'); gus(c, x + 72, fy, 'sit', { seat: 12 }); guest(c, R, x + 140, fy, 'sit', 2.1); },
+  tv(c, R, x, y, fy) { B(c, x + 118, fy - 14, 30, 14, PAL.wood); B(c, x + 116, fy - 38, 34, 22, PAL.ink); c.fillStyle = ['#8fd0ff', '#b8e2ff', '#6fb8f0', '#ffd9a8'][Math.floor(ANIM * 2.5) % 4]; c.fillRect(x + 119, fy - 35, 28, 16); gus(c, x + 92, fy, 'sit'); },
+  piano(c, R, x, y, fy) { B(c, x + 14, fy - 42, 46, 42, '#2a1c14'); B(c, x + 12, fy - 26, 50, 4, '#fbfbff'); for (let u = 14; u < 60; u += 4) L(c, x + u, fy - 26, x + u, fy - 23, OUT, 0.8); B(c, x + 66, fy - 14, 14, 14, PAL.wood); gus(c, x + 76, fy, 'sit', { seat: 14, flip: true }); },
+  plants(c, R, x, y, fy) { for (const u of [18, 44, 126]) { c.save(); c.translate(x + u, fy); c.scale(1.8, 1.8); pen(c); plant(c, R, 0, 0); c.restore(); } B(c, x + 116, fy - 8, 12, 8, PAL.pine); gus(c, x + 100, fy, 'reach'); },
+  sub(c, R, x, y, fy) { E(c, x + 100, fy - 18, 36, 15, '#a7aebc'); B(c, x + 92, fy - 44, 14, 12, '#a7aebc'); L(c, x + 102, fy - 44, x + 102, fy - 54, OUT, 1.4); L(c, x + 102, fy - 54, x + 108, fy - 54, OUT, 1.4); D(c, x + 84, fy - 20, 4, '#9fd3ff'); D(c, x + 104, fy - 20, 4, '#9fd3ff'); gus(c, x + 156, fy, 'reach', { flip: true }); },
+  subnight(c, R, x, y, fy) { gus(c, x + 99, fy - 22, 'stand'); E(c, x + 100, fy - 18, 36, 15, '#a7aebc'); B(c, x + 92, fy - 44, 14, 12, '#a7aebc'); D(c, x + 84, fy - 20, 4, '#9fd3ff'); c.fillStyle = 'rgba(255,236,160,.35)'; c.beginPath(); c.moveTo(x + 110, fy - 80); c.lineTo(x + 180, fy - 114); c.lineTo(x + 190, fy - 74); c.closePath(); c.fill(); },
+  party(c, R, x, y, fy) { bunting(c, x + 66, x + 216, y + 10, [PAL.tomato, PAL.pine, PAL.ochre, '#2f6fde']); for (const [u, col] of [[80, PAL.tomato], [96, '#2f6fde'], [204, PAL.ochre]]) { L(c, x + u, y + 34, x + u + 2, y + 56, OUT, 0.6); E(c, x + u, y + 30, 6, 7.5, col); } guest(c, R, x + 132, fy, 'dance', 2.1); guest(c, R, x + 160, fy, 'dance', 2.1); guest(c, R, x + 190, fy, 'stand', 2.1); gus(c, x + 104, fy - (Math.floor(ANIM * 3) % 2) * 2, 'dance', { hat: true }); },
+  cleanup(c, R, x, y, fy) { const R2 = mulberry32(77); for (let i = 0; i < 26; i++) { c.fillStyle = [PAL.tomato, '#2f6fde', PAL.ochre, PAL.pine][i % 4]; c.fillRect(x + 10 + R2() * 200, fy - 2 - R2() * 3, 2.4, 2.4); } B(c, x + 40, fy - 7, 5, 7, '#fbfbff'); E(c, x + 176, fy - 3, 7, 3, PAL.tomato); L(c, x + 128, fy, x + 116, fy - 46, PAL.wood, 2); B(c, x + 122, fy - 6, 14, 6, PAL.ochre); gus(c, x + 100, fy, 'reach'); },
+  stars(c, R, x, y, fy) { L(c, x + 56, fy, x + 62, fy - 36, OUT, 1.3); L(c, x + 70, fy, x + 62, fy - 36, OUT, 1.3); L(c, x + 44, fy - 58, x + 74, fy - 36, OUT, 6); L(c, x + 45, fy - 57, x + 73, fy - 37, '#d9dde6', 4); gus(c, x + 98, fy, 'stand', { flip: true }); },
+  dance(c, R, x, y, fy) { gus(c, x + 102, fy - (Math.floor(ANIM * 3) % 2) * 2, 'dance', { phones: true }); c.fillStyle = OUT; c.font = '700 16px Georgia, serif'; c.fillText('\u266A', x + 132, fy - 74); c.fillText('\u266B', x + 70, fy - 88); },
+  cat(c, R, x, y, fy) { B(c, x + 118, fy - 18, 30, 18, '#c8975a'); gingerCat(c, x + 128, fy - 16, true); gus(c, x + 94, fy, 'sit', { seat: 2 }); },
+  catread(c, R, x, y, fy) { gus(c, x + 96, fy, 'sit'); B(c, x + 108, fy - 50, 11, 9, '#2f6fde'); gingerCat(c, x + 80, fy - 34, false); },
+  bake(c, R, x, y, fy) { E(c, x + 192, fy - 44, 9, 5, '#fbfbff'); for (let i = 0; i < 3; i++) puff(c, x + 182 + i * 8, fy - 56 - i * 4, 4, 'rgba(255,255,255,.85)'); gus(c, x + 160, fy, 'reach'); },
+  birthday(c, R, x, y, fy) { bunting(c, x + 66, x + 216, y + 10, [PAL.ochre, PAL.tomato, PAL.pine]); table(c, x + 104, fy, 40); B(c, x + 112, fy - 40, 24, 12, '#f7a8cb'); for (const u of [116, 124, 132]) { L(c, x + u, fy - 40, x + u, fy - 45, '#2f6fde', 1); D(c, x + u, fy - 46.5, 1.4, '#f08a24', true); } guest(c, R, x + 168, fy, 'stand', 2.1); guest(c, R, x + 194, fy, 'reach', 2.1); gus(c, x + 86, fy, 'up', { hat: true }); },
+  sleep(c, R, x, y, fy) { gus(c, x + 134, fy - 31, 'lie'); B(c, x + 84, fy - 40, 52, 14, PAL.pine); c.fillStyle = OUT; c.font = 'italic 700 12px Georgia, serif'; c.fillText('z z', x + 84, fy - 56); },
+  coffee(c, R, x, y, fy) { c.fillStyle = '#b8c0cf'; c.beginPath(); c.moveTo(x + 184, fy - 40); c.lineTo(x + 196, fy - 40); c.lineTo(x + 194, fy - 52); c.lineTo(x + 186, fy - 52); c.closePath(); c.fill(); c.stroke(); B(c, x + 172, fy - 46, 6, 6, '#fbfbff'); c.save(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 1.2; c.beginPath(); c.arc(x + 190, fy - 58 - ((ANIM * 4) % 4), 2.2, 0.4, 3.4); c.stroke(); c.restore(); gus(c, x + 158, fy, 'reach'); },
+  jigsaw(c, R, x, y, fy) { const R2 = mulberry32(31); for (let i = 0; i < 7; i++) for (let j = 0; j < 2; j++) { if (R2() < 0.25) continue; c.fillStyle = [PAL.tomato, PAL.pine, PAL.ochre, '#2f6fde', '#e86aa6'][(i + j * 3) % 5]; c.fillRect(x + 90 + i * 7, fy - 3 - j * 3.4, 6, 3); } B(c, x + 150, fy - 6, 18, 6, PAL.ochre); gus(c, x + 74, fy, 'sit', { seat: 2 }); },
+  mop(c, R, x, y, fy) { c.fillStyle = 'rgba(180,220,240,.45)'; c.fillRect(x + 40, fy - 1, 90, 3); B(c, x + 132, fy - 14, 14, 14, '#9aa3b5'); L(c, x + 94, fy - 2, x + 106, fy - 54, PAL.wood, 2); E(c, x + 93, fy - 2, 9, 2.5, '#fbfbff'); gus(c, x + 76, fy, 'reach'); },
+  kite(c, R, x, y, fy) { c.fillStyle = PAL.tomato; c.beginPath(); c.moveTo(x + 34, y + 26); c.lineTo(x + 44, y + 36); c.lineTo(x + 34, y + 50); c.lineTo(x + 24, y + 36); c.closePath(); c.fill(); c.stroke(); L(c, x + 34, y + 50, x + 76, fy - 60, PAL.ink, 0.6); gus(c, x + 80, fy, 'reach', { flip: true }); },
+  package(c, R, x, y, fy) { gus(c, x + 70, fy, 'reach', { flip: true }); c.save(); c.translate(x + 40, fy); c.scale(2.2, 2.2); pen(c); person(c, R, 0, 0, 'reach', { shirt: '#2f6fde' }); c.restore(); B(c, x + 46, fy - 40, 16, 12, '#c8975a'); L(c, x + 54, fy - 40, x + 54, fy - 28, '#8a6a3a', 1); },
+  tomato(c, R, x, y, fy) { B(c, x + 40, fy - 4, 28, 4, '#6b4a2f'); gus(c, x + 80, fy, 'reach', { flip: true }); },
+  spring(c, R, x, y, fy) { for (const [u, col] of [[18, PAL.tomato], [30, '#e86aa6'], [44, PAL.ochre]]) { L(c, x + u, fy, x + u, fy - 14, '#2f9e5a', 1.2); D(c, x + u, fy - 16, 3.2, col); } gus(c, x + 98, fy, 'up'); },
+  sick(c, R, x, y, fy) { gus(c, x + 134, fy - 31, 'lie'); B(c, x + 84, fy - 40, 52, 14, PAL.tomato); B(c, x + 46, fy - 12, 14, 12, '#fbfbff'); B(c, x + 49, fy - 15, 8, 3, '#fbfbff'); B(c, x + 64, fy - 8, 7, 8, PAL.ochre); }
+};
+
+/* ---- the hidden things: each is drawn around (x, floor) ---- */
+const SPECIALS = {
+  dog: { name: 'the brown dog', riddle: "Fetches, sheds, barks at the lift. This one is brown.", h: 16, vars: ['#f4efe6', '#2e2e38', '#d8a84a'], draw(c, x, fy, R, v) { const b = v || '#a8672f'; L(c, x - 8, fy - 8, x - 11, fy - 13, b, 1.6); B(c, x - 7.5, fy - 4, 2, 4, b); B(c, x + 2.5, fy - 4, 2, 4, b); B(c, x - 8, fy - 9.5, 13, 5.8, b); D(c, x + 7, fy - 10.5, 3.5, b); B(c, x + 9, fy - 10.3, 3.4, 2.3, b); B(c, x + 4.6, fy - 14, 2.2, 4.4, shade(b, -0.4)); D(c, x + 12.4, fy - 9.6, 0.7, OUT, true); D(c, x + 7.8, fy - 11.4, 0.6, OUT, true); } },
+  cat: { name: 'the black cat', riddle: "Nine lives and no interest in you. Black as the night outside.", h: 17, vars: ['#f08a24', '#b0b0b8', '#f4efe6'], draw(c, x, fy, R, v) { const k = v || '#20222e'; c.save(); c.strokeStyle = k; c.lineWidth = 1.6; c.beginPath(); c.moveTo(x + 4, fy - 2); c.quadraticCurveTo(x + 11, fy - 3, x + 9, fy - 10); c.stroke(); c.restore(); E(c, x, fy - 5, 4.6, 5, k); D(c, x, fy - 12, 3.3, k); T3(c, x - 3.2, fy - 13, x - 1, fy - 14.6, x - 2.8, fy - 17, k); T3(c, x + 3.2, fy - 13, x + 1, fy - 14.6, x + 2.8, fy - 17, k); D(c, x - 1.2, fy - 12.2, 0.7, '#f6c945', true); D(c, x + 1.2, fy - 12.2, 0.7, '#f6c945', true); } },
+  umbrella: { name: 'the red umbrella', riddle: "Somebody expects rain indoors. Theirs is red.", h: 37, vars: ['#2f6fde', '#f6c945', '#2aa876'], draw(c, x, fy, R, v) { person(c, R, x - 2, fy, 'reach', { shirt: '#1f2a44' }); L(c, x + 4, fy - 16, x + 4, fy - 28, OUT, 0.9); c.fillStyle = v || '#e5484d'; c.beginPath(); c.arc(x + 4, fy - 27, 10, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); L(c, x + 4, fy - 37, x + 4, fy - 39, OUT, 0.9); } },
+  guitar: { name: 'the brown guitar', riddle: "Six strings and very patient neighbours. The brown one.", h: 23, vars: ['#e5484d', '#2f6fde', '#2aa876'], draw(c, x, fy, R, v) { person(c, R, x, fy, 'stand', { shirt: '#f5f1e6' }); L(c, x + 1, fy - 11, x + 10, fy - 19, '#5b4636', 1.6); E(c, x - 1, fy - 9.5, 4.2, 3.2, v || '#c9772e'); D(c, x - 1, fy - 9.5, 1, OUT, true); } },
+  cake: { name: 'the pink cake', riddle: "Make a wish before the candles go out. Pink, top to bottom.", h: 22, vars: ['#8fc7f5', '#a8dba8', '#8a5a2b'], draw(c, x, fy, R, v) { B(c, x - 9, fy - 9, 18, 1.8, '#b9824e'); L(c, x - 6, fy - 7, x - 6, fy, OUT, 1.1); L(c, x + 6, fy - 7, x + 6, fy, OUT, 1.1); B(c, x - 6, fy - 16, 12, 7, v || '#f7a8cb'); c.fillStyle = '#fff'; c.fillRect(x - 6, fy - 13.4, 12, 1.8); for (const u of [-3.6, 0, 3.6]) { L(c, x + u, fy - 16, x + u, fy - 19.5, '#2f6fde', 1); D(c, x + u, fy - 20.6, 1.1, '#f08a24', true); } } },
+  cactus: { name: 'the cactus', riddle: "The one houseplant you should not hug.", h: 32, draw(c, x, fy) { const g = '#2f9e5a'; B(c, x - 9.5, fy - 21, 7, 3, g); B(c, x - 9.5, fy - 27, 3, 7, g); B(c, x + 2.5, fy - 17, 7, 3, g); B(c, x + 6.5, fy - 24, 3, 8, g); B(c, x - 3, fy - 30, 6, 24, g); for (let i = 0; i < 4; i++) L(c, x, fy - 27 + i * 5, x, fy - 25 + i * 5, '#1f6b3c', 0.7); D(c, x, fy - 31, 1.8, '#e86aa6'); B(c, x - 5, fy - 7, 10, 7, '#c8643c'); } },
+  astronaut: { name: 'the white astronaut', riddle: "Dressed for orbit, stuck on a floor. The suit is white.", h: 28, vars: ['#f08a24', '#3fb8c9', '#f6c945'], draw(c, x, fy, R, v) { const w = v || '#f4f4f6'; B(c, x - 7.5, fy - 17, 3, 9, '#c9ccd6'); B(c, x - 3.6, fy - 7, 3.2, 7, w); B(c, x + 0.4, fy - 7, 3.2, 7, w); B(c, x - 4.5, fy - 17, 9, 10.5, w); B(c, x - 6.8, fy - 16.5, 2.4, 8, w); B(c, x + 4.4, fy - 16.5, 2.4, 8, w); c.fillStyle = '#e5484d'; c.fillRect(x - 2.5, fy - 14.5, 2.4, 1.6); D(c, x, fy - 22, 5.2, w); c.fillStyle = '#2a3f7a'; c.beginPath(); c.ellipse(x + 0.6, fy - 22, 3.6, 2.6, 0, 0, TAU); c.fill(); c.stroke(); } },
+  aquarium: { name: 'the tank of orange fish', riddle: "A room with a sea view, of sorts. The swimmers are orange.", h: 23, vars: ['#7a4fd0', '#f6c945', '#e5484d'], draw(c, x, fy, R, vc) { B(c, x - 10, fy - 9, 20, 9, '#5b4636'); B(c, x - 10, fy - 23, 20, 14, '#7fd0ee'); L(c, x - 6, fy - 9, x - 6, fy - 15, '#2f9e5a', 1.1); L(c, x - 3.6, fy - 9, x - 4.4, fy - 13, '#2f9e5a', 1.1); for (const [u, v] of [[-1, -18], [5, -14]]) { E(c, x + u, fy + v, 2.4, 1.5, (vc || '#f08a24')); T3(c, x + u + 2.2, fy + v, x + u + 4.4, fy + v - 1.6, x + u + 4.4, fy + v + 1.6, (vc || '#f08a24')); } D(c, x + 6, fy - 20, 0.8, '#fff', true); } },
+  ghost: { name: 'the ghost', riddle: "Pays no rent, wears a sheet, never uses the lift.", h: 24, draw(c, x, fy) { c.fillStyle = '#fbfbff'; c.beginPath(); c.moveTo(x - 6, fy - 3); c.lineTo(x - 6, fy - 17); c.arc(x, fy - 17, 6, Math.PI, 0); c.lineTo(x + 6, fy - 3); c.lineTo(x + 4, fy - 5.4); c.lineTo(x + 2, fy - 3); c.lineTo(x, fy - 5.4); c.lineTo(x - 2, fy - 3); c.lineTo(x - 4, fy - 5.4); c.closePath(); c.fill(); c.stroke(); E(c, x - 2.2, fy - 17, 1.1, 1.6, OUT); E(c, x + 2.2, fy - 17, 1.1, 1.6, OUT); } },
+  snowman: { name: 'the snowman', riddle: "He will not survive the central heating.", h: 30, draw(c, x, fy) { const w = '#fbfbff'; L(c, x - 4, fy - 16, x - 10, fy - 20, '#5b4636', 1); L(c, x + 4, fy - 16, x + 10, fy - 20, '#5b4636', 1); D(c, x, fy - 6, 6, w); D(c, x, fy - 15.6, 4.6, w); D(c, x, fy - 22.6, 3.3, w); T3(c, x, fy - 23, x, fy - 21.6, x + 5, fy - 22, '#f08a24'); D(c, x - 1.2, fy - 23.6, 0.5, OUT, true); D(c, x, fy - 15, 0.6, OUT, true); D(c, x, fy - 12.6, 0.6, OUT, true); B(c, x - 3.8, fy - 26, 7.6, 1.2, '#20222e'); B(c, x - 2.4, fy - 30, 4.8, 4, '#20222e'); } },
+  handstand: { name: 'the handstand in green', riddle: "Sees the whole flat upside down. Green top.", h: 24, vars: ['#e5484d', '#2f6fde', '#f6c945'], draw(c, x, fy, R, v) { c.save(); c.translate(x, fy - 23); c.scale(1, -1); person(c, R, 0, 0, 'dance', { shirt: v || '#2aa876' }); c.restore(); } },
+  telescope: { name: 'the telescope', riddle: "For watching the stars. Or the neighbours.", h: 22, draw(c, x, fy) { L(c, x, fy - 12, x - 6, fy, OUT, 1); L(c, x, fy - 12, x + 6, fy, OUT, 1); L(c, x, fy - 12, x, fy, OUT, 1); L(c, x - 9, fy - 8, x + 10, fy - 20, OUT, 5.4); L(c, x - 8.4, fy - 8.4, x + 9.4, fy - 19.6, '#d9dde6', 3.8); L(c, x + 5, fy - 16.8, x + 9.4, fy - 19.6, '#f6c945', 3.8); L(c, x - 11, fy - 6.8, x - 8.4, fy - 8.4, '#3a3f55', 2.4); } },
+  robot: { name: 'the grey robot', riddle: "Runs on batteries and does the hoovering. The grey model.", h: 27, vars: ['#d8b02a', '#e5484d', '#2aa876'], draw(c, x, fy, R, v) { B(c, x - 6, fy - 3, 12, 3, '#2e2e38'); B(c, x - 8, fy - 13, 2.4, 7, (v || '#9aa3b5')); B(c, x + 5.6, fy - 13, 2.4, 7, (v || '#9aa3b5')); B(c, x - 5.5, fy - 14, 11, 11, (v || '#9aa3b5')); B(c, x - 3.4, fy - 12, 6.8, 4, '#3fb8c9'); B(c, x - 4, fy - 21, 8, 6.6, shade(v || '#9aa3b5', 0.3)); D(c, x - 1.8, fy - 18, 1, '#e5484d', true); D(c, x + 1.8, fy - 18, 1, '#e5484d', true); L(c, x, fy - 21, x, fy - 25, OUT, 0.9); D(c, x, fy - 26, 1.3, '#f6c945'); } },
+  bicycle: { name: 'the red bicycle', riddle: "Two wheels, parked indoors. Red frame.", h: 17, vars: ['#2f6fde', '#2aa876', '#f6c945'], draw(c, x, fy, R, v) { c.save(); c.lineWidth = 1.3; for (const u of [-7, 7]) { c.beginPath(); c.arc(x + u, fy - 5.5, 5.4, 0, TAU); c.stroke(); } c.restore(); const r = v || '#e5484d'; L(c, x - 7, fy - 5.5, x - 2, fy - 13, r, 1.4); L(c, x - 2, fy - 13, x + 5, fy - 13, r, 1.4); L(c, x + 5, fy - 13, x + 7, fy - 5.5, r, 1.4); L(c, x - 2, fy - 13, x + 0.5, fy - 5.5, r, 1.4); L(c, x - 7, fy - 5.5, x + 0.5, fy - 5.5, r, 1.4); L(c, x + 0.5, fy - 5.5, x + 5, fy - 13, r, 1.4); L(c, x - 4, fy - 14.6, x - 0.4, fy - 14.6, OUT, 1.6); L(c, x + 5, fy - 13, x + 5.6, fy - 16.4, OUT, 1); L(c, x + 4, fy - 16.6, x + 8, fy - 16.6, OUT, 1.2); } },
+  piano: { name: 'the piano', riddle: "Eighty-eight keys and nowhere to hide.", h: 21, draw(c, x, fy) { B(c, x - 9, fy - 21, 18, 21, '#2a1c14'); B(c, x - 10.5, fy - 12, 21, 3, '#fff'); for (let u = -9; u < 10; u += 2.4) L(c, x + u, fy - 12, x + u, fy - 10.4, OUT, 0.8); B(c, x - 6, fy - 18.5, 12, 4, '#3b2a1f'); B(c, x - 16, fy - 7, 5, 1.6, '#7a4a2a'); L(c, x - 13.5, fy - 5.4, x - 13.5, fy, OUT, 1); } },
+  giraffe: { name: 'the giraffe', riddle: "Should have asked for higher ceilings.", h: 42, draw(c, x, fy) { const g = '#f2c14a', s = '#8a5a2b'; for (const u of [-6, -3, 2.6, 5]) B(c, x + u, fy - 11, 1.8, 11, g); L(c, x - 7, fy - 16, x - 10, fy - 10, g, 1.2); B(c, x - 7, fy - 18, 13, 7.4, g); B(c, x + 2.6, fy - 36, 3.6, 19, g); B(c, x + 1.6, fy - 40, 8, 4.4, g); L(c, x + 3, fy - 40, x + 3, fy - 42.6, s, 1); L(c, x + 5.4, fy - 40, x + 5.4, fy - 42.6, s, 1); D(c, x + 7, fy - 38.4, 0.6, OUT, true); for (const [u, v] of [[-4, -15], [0, -13.4], [3, -16], [4.4, -22], [4.2, -28], [4.6, -33]]) D(c, x + u, fy + v, 1.1, s, true); } },
+  penguin: { name: 'the penguin', riddle: "Wears a dinner jacket to every occasion.", h: 18, draw(c, x, fy) { T3(c, x - 4, fy, x - 0.6, fy, x - 2.4, fy - 2, '#f08a24'); T3(c, x + 4, fy, x + 0.6, fy, x + 2.4, fy - 2, '#f08a24'); E(c, x, fy - 8.6, 5.6, 8.2, '#20222e'); E(c, x, fy - 7.4, 3.5, 6, '#fbfbff'); T3(c, x - 1.2, fy - 13, x + 1.2, fy - 13, x, fy - 11, '#f08a24'); D(c, x - 1.8, fy - 14.4, 0.6, '#fff', true); D(c, x + 1.8, fy - 14.4, 0.6, '#fff', true); } },
+  duck: { name: 'the yellow rubber duck', riddle: "Squeaks at bath time. Yellow, as it should be.", h: 20, vars: ['#e86aa6', '#3fb8c9', '#f4efe6'], draw(c, x, fy, R, v) { L(c, x - 8, fy - 2.4, x - 8, fy, OUT, 1.4); L(c, x + 8, fy - 2.4, x + 8, fy, OUT, 1.4); D(c, x - 2, fy - 12.6, 3.6, (v || '#f6c945')); D(c, x + 1.6, fy - 16.2, 2.4, (v || '#f6c945')); T3(c, x + 3.6, fy - 16.8, x + 3.6, fy - 15.2, x + 6.4, fy - 16, '#f08a24'); D(c, x + 2, fy - 16.8, 0.5, OUT, true); B(c, x - 11, fy - 10.4, 22, 8, '#fbfbff'); B(c, x - 12, fy - 11.4, 24, 1.8, '#dfe7ea'); D(c, x + 7, fy - 13, 1.4, '#fff'); D(c, x + 9.2, fy - 15, 1, '#fff'); } },
+  flamingo: { name: 'the pink flamingo', riddle: "Stands on one leg and looks good in pink.", h: 28, vars: ['#f4efe6', '#f08a24', '#3fb8c9'], draw(c, x, fy, R, v) { const p = v || '#f06fa0'; L(c, x, fy - 12, x, fy, p, 1); L(c, x - 1.6, fy - 12, x - 4, fy - 8, p, 1); L(c, x - 4, fy - 8, x - 1, fy - 6, p, 1); c.save(); c.strokeStyle = p; c.lineWidth = 2; c.beginPath(); c.moveTo(x + 3, fy - 16); c.bezierCurveTo(x + 9, fy - 18, x + 1, fy - 23, x + 5, fy - 26); c.stroke(); c.restore(); E(c, x, fy - 15, 5.4, 3.6, p); D(c, x + 5.4, fy - 26.4, 1.9, p); T3(c, x + 6.6, fy - 27, x + 6.6, fy - 25.2, x + 9.6, fy - 24.4, '#20222e'); } },
+  rocket: { name: 'the red rocket', riddle: "Ready for lift-off, pending planning permission. Red fins.", h: 31, vars: ['#2f6fde', '#2aa876', '#f08a24'], draw(c, x, fy, R, v) { const r = v || '#e5484d'; T3(c, x - 3.5, fy - 8, x - 8, fy, x - 3.5, fy - 1, r); T3(c, x + 3.5, fy - 8, x + 8, fy, x + 3.5, fy - 1, r); B(c, x - 3.6, fy - 24, 7.2, 23, '#fbfbff'); c.fillStyle = r; c.beginPath(); c.moveTo(x - 3.6, fy - 24); c.quadraticCurveTo(x, fy - 36, x + 3.6, fy - 24); c.closePath(); c.fill(); c.stroke(); D(c, x, fy - 17.5, 2, '#3fb8c9'); c.fillStyle = r; c.fillRect(x - 3.2, fy - 8.5, 6.4, 1.6); } },
+  parrot: { name: 'the green parrot', riddle: "Repeats everything you say. Green feathers.", h: 28, vars: ['#e5484d', '#2f6fde', '#f6c945'], draw(c, x, fy, R, v) { const g = v || '#2f9e5a'; L(c, x, fy, x, fy - 16, OUT, 1.2); B(c, x - 5, fy - 1.5, 10, 1.5, '#3a3f55'); L(c, x - 6, fy - 16, x + 6, fy - 16, '#8a5a2b', 1.8); T3(c, x - 1.4, fy - 17, x + 1.6, fy - 17, x - 3.4, fy - 9, g); E(c, x + 0.5, fy - 20.6, 3.3, 4.6, g); D(c, x + 1.2, fy - 25.2, 2.7, g); T3(c, x + 3.2, fy - 26, x + 3.2, fy - 24, x + 6, fy - 24.4, '#f08a24'); D(c, x + 1.8, fy - 25.8, 0.55, OUT, true); } },
+  knight: { name: 'the suit of armour', riddle: "Dressed for a siege, several centuries late.", h: 30, draw(c, x, fy) { const m = '#b8c0cf'; L(c, x + 8, fy - 3, x + 8, fy - 23, '#dfe7ea', 1.6); L(c, x + 5.8, fy - 9, x + 10.2, fy - 9, OUT, 1.3); B(c, x - 3.4, fy - 8, 3, 8, m); B(c, x + 0.4, fy - 8, 3, 8, m); B(c, x - 4.5, fy - 18, 9, 10.5, m); B(c, x - 7, fy - 17.5, 2.6, 8, m); B(c, x + 4.4, fy - 17.5, 2.6, 8, m); B(c, x - 3.4, fy - 24.6, 6.8, 6.6, m); c.fillStyle = OUT; c.fillRect(x - 2.2, fy - 22.2, 4.4, 1); T3(c, x - 1, fy - 24.6, x + 1, fy - 24.6, x + 3.6, fy - 29.4, '#e5484d'); } },
+  drums: { name: 'the red drum kit', riddle: "Keeps the beat and loses the deposit. Red shells.", h: 20, vars: ['#2f6fde', '#2aa876', '#f6c945'], draw(c, x, fy, R, v) { const d = v || '#e5484d'; L(c, x - 10, fy, x - 10, fy - 17, OUT, 1); E(c, x - 10, fy - 17, 5, 1.3, '#f3d98a'); L(c, x + 11, fy, x + 11, fy - 15, OUT, 1); E(c, x + 11, fy - 15, 4.4, 1.2, '#f3d98a'); B(c, x - 7.5, fy - 15, 5.6, 4, d); B(c, x + 2, fy - 15, 5.6, 4, d); D(c, x, fy - 6.2, 6.2, d); D(c, x, fy - 6.2, 3.8, '#fbfbff'); } },
+  unicorn: { name: 'the unicorn', riddle: "A horse with a point to make.", h: 30, draw(c, x, fy) { const w = '#fbfbff'; for (const u of [-6, -3, 3, 6]) B(c, x + u - 0.9, fy - 8, 1.8, 8, w); c.save(); c.strokeStyle = '#e86aa6'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(x - 8, fy - 13); c.quadraticCurveTo(x - 13, fy - 10, x - 11, fy - 4); c.stroke(); c.restore(); B(c, x - 8, fy - 15, 15, 7.4, w); B(c, x + 4, fy - 21, 4, 8, w); B(c, x + 4, fy - 23.4, 8.4, 4.6, w); T3(c, x + 7, fy - 23.4, x + 9.2, fy - 23.4, x + 9.8, fy - 30, '#f6c945'); L(c, x + 4.4, fy - 22.6, x + 4.4, fy - 14.4, '#7a4fd0', 1.8); D(c, x + 9.6, fy - 21.6, 0.6, OUT, true); } },
+  pizza: { name: 'the pizza', riddle: "Eight slices, delivered to the wrong floor.", h: 22, draw(c, x, fy) { B(c, x - 9, fy - 5, 18, 1.6, '#b9824e'); L(c, x - 6.4, fy - 3.4, x - 6.4, fy, OUT, 1.1); L(c, x + 6.4, fy - 3.4, x + 6.4, fy, OUT, 1.1); D(c, x, fy - 13, 7.8, '#e9b96a'); D(c, x, fy - 13, 6.2, '#f6c945'); for (const [u, w] of [[-2.6, -2], [2.4, -2.6], [-1, 2.6], [3, 1.6], [-3.6, 1]]) D(c, x + u, fy - 13 + w, 1.2, '#e5484d', true); L(c, x, fy - 13, x, fy - 19.2, 'rgba(26,29,43,.35)', 0.6); L(c, x, fy - 13, x + 5.4, fy - 10, 'rgba(26,29,43,.35)', 0.6); L(c, x, fy - 13, x - 5.4, fy - 10, 'rgba(26,29,43,.35)', 0.6); } },
+  globe: { name: 'the globe', riddle: "The whole world, on a stand.", h: 24, draw(c, x, fy) { B(c, x - 5, fy - 1.6, 10, 1.6, '#5b4636'); L(c, x, fy - 1.6, x, fy - 6, OUT, 1.4); c.save(); c.lineWidth = 1.3; c.strokeStyle = '#8a5a2b'; c.beginPath(); c.arc(x, fy - 13.6, 8.8, -1.2, 1.9); c.stroke(); c.restore(); D(c, x, fy - 13.6, 7.2, '#3fa9e0'); c.fillStyle = '#3fb56c'; c.beginPath(); c.ellipse(x - 2.4, fy - 15.6, 2.6, 3.3, 0.4, 0, TAU); c.fill(); c.beginPath(); c.ellipse(x + 3, fy - 11, 2.3, 1.8, 0, 0, TAU); c.fill(); } },
+  dino: { name: 'the green dinosaur', riddle: "Sixty-five million years late for the meeting. The green one.", h: 24, vars: ['#7a4fd0', '#f08a24', '#2f6fde'], draw(c, x, fy, R, v) { const g = v || '#3fb56c'; T3(c, x - 4, fy - 13, x - 4, fy - 6, x - 14, fy - 2.6, g); B(c, x - 3.6, fy - 6, 2.8, 6, g); B(c, x + 1.2, fy - 6, 2.8, 6, g); E(c, x, fy - 11, 5.4, 6.4, g); B(c, x + 1.4, fy - 18, 4, 6, g); B(c, x + 1, fy - 23, 9, 6, g); c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) c.fillRect(x + 4.8 + i * 1.8, fy - 18, 1, 1.5); D(c, x + 6.6, fy - 21, 0.7, OUT, true); B(c, x + 4.6, fy - 13, 3.6, 1.4, g); } },
+  ufo: { name: 'the flying saucer', riddle: "Not from this floor. Or this planet.", h: 30, draw(c, x, fy) { c.fillStyle = 'rgba(159,211,255,.5)'; c.beginPath(); c.moveTo(x - 3, fy - 22); c.lineTo(x + 3, fy - 22); c.lineTo(x + 8, fy); c.lineTo(x - 8, fy); c.closePath(); c.fill(); c.fillStyle = '#9fd3ff'; c.beginPath(); c.arc(x, fy - 24.4, 4.8, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); E(c, x, fy - 23.4, 10.4, 3.1, '#b8c0cf'); for (const u of [-6, 0, 6]) D(c, x + u, fy - 23, 0.9, '#f6c945', true); } },
+  tent: { name: 'the orange tent', riddle: "Camping, with room service. Orange canvas.", h: 20, vars: ['#2f6fde', '#2aa876', '#e86aa6'], draw(c, x, fy, R, v) { const o = v || '#f08a24'; L(c, x - 12, fy, x - 15, fy - 1.5, OUT, 0.8); L(c, x + 12, fy, x + 15, fy - 1.5, OUT, 0.8); T3(c, x - 12, fy, x + 12, fy, x, fy - 17, o); T3(c, x - 3.6, fy, x + 3.6, fy, x, fy - 11, '#20222e'); L(c, x, fy - 17, x, fy - 19.6, OUT, 1); } },
+  chef: { name: 'the chef', riddle: "Tallest hat in the building.", h: 33, draw(c, x, fy, R) { person(c, R, x, fy, 'reach', { shirt: '#fbfbff' }); const w = '#fbfbff'; D(c, x - 2.6, fy - 29.8, 2.3, w); D(c, x + 2.6, fy - 29.8, 2.3, w); D(c, x, fy - 31, 2.6, w); B(c, x - 3.2, fy - 29, 6.4, 6.4, w); B(c, x + 8.6, fy - 18.6, 6.2, 1.7, '#2e2e38'); } }
+};
+const SPECIAL_IDS = Object.keys(SPECIALS);
+function whereClue(t) { return t.clue; }
+
+/* ================= building ten weeks ================= */
+let W = null;                           // the current world
+const DAYS = STORY.map((s, d) => ({ d, season: d < 35 ? 0 : 1, act: s[0], time: s[1], weather: s[2], fit: outfitFor(d), dark: DARK_DAYS.includes(d), stranger: STRANGER_DAYS.includes(d) }));
+const weekOf = d => Math.floor(d / 7) + 1;
+/* the week gets harder: Monday is gentle, Sunday is the big one */
+const WEEK = [
+  { day: 'Sunday', word: 'hardest', tiers: ['medium', 'hard', 'hard', 'hard', 'hard'], k: 1.6 },
+  { day: 'Monday', word: 'easy', tiers: ['easy', 'easy', 'easy', 'medium', 'medium'], k: 0.75 },
+  { day: 'Tuesday', word: 'easy', tiers: ['easy', 'easy', 'medium', 'medium', 'hard'], k: 1 },
+  { day: 'Wednesday', word: 'medium', tiers: ['easy', 'medium', 'medium', 'medium', 'hard'], k: 1 },
+  { day: 'Thursday', word: 'medium', tiers: ['easy', 'medium', 'medium', 'hard', 'hard'], k: 1.15 },
+  { day: 'Friday', word: 'hard', tiers: ['medium', 'medium', 'medium', 'hard', 'hard'], k: 1.25 },
+  { day: 'Saturday', word: 'hard', tiers: ['medium', 'medium', 'hard', 'hard', 'hard'], k: 1.4 }
+];
+const dowOf = seed => seed > 19000000 ? new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100).getDay() : seed % 7;
+const levelOf = seed => WEEK[dowOf(seed)];
+const tiersFor = seed => levelOf(seed).tiers;
+function buildWorld(seed) {
+  const rooms = DAYS.map(D => ({ d: D.d, f: Math.floor(D.d / 7), col: D.d % 7, x: TX + (D.d % 7) * RW, y: TOP + SLAB + Math.floor(D.d / 7) * FH, story: STORY[D.d], day: D, dark: D.dark, closed: false, opened: false, items: [], seed: 1000 + D.d }));
+  const R2 = mulberry32(seed * 7 + 99);
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (R2() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const pickOne = a => a[(R2() * a.length) | 0];
+  const order = shuffle(SPECIAL_IDS.filter(id => !NO_TARGET.includes(id)));
+  const withVars = order.filter(id => SPECIALS[id].vars), plain = order.filter(id => !SPECIALS[id].vars);
+  const free = r => SLOTS.map((_, i) => i).filter(i => !r.items.some(it => it.slot === i));
+  const put = (r, id, tint) => { const fs = free(r); if (!fs.length) return -1; const slot = pickOne(fs); r.items.push({ id, tint: tint || null, slot }); return slot; };
+  const lit = r => !r.dark;
+  const used = [], targets = [];
+  const place = (id, tier, room, clue) => {
+    used.push(room); const slot = put(room, id), h = SPECIALS[id].h * 1.7;
+    targets.push({ id, room, tier, found: false, band: null, sx: SLOTS[slot], sy: RH - 12 - h / 2, rr: Math.max(26, h * 0.62), hw: 26, hh: h + 8, clue });
+  };
+  const fresh = ok => shuffle(rooms.filter(r => ok(r) && !used.includes(r) && free(r).length));
+  const count = t => rooms.filter(r => lit(r) && t(r.day)).length;
+  const scatter = (id, rs) => { for (const tint of SPECIALS[id].vars || []) { const r = rs.shift(); if (r) put(r, id, tint); } };
+  const seasonWord = s => SEASONS[s].toLowerCase();
+  const tiers = tiersFor(seed);
+  let pi = 0, vi = 0;
+  const nextId = tier => tier === 'easy' ? plain[pi++] : withVars[vi++];
+  const usedEv = [];
+  const easy = id => {
+    for (let tries = 0; tries < 80; tries++) {
+      const room = fresh(lit)[0], D = room.day, opts = [];
+      if (ACT_WORD[D.act] && count(q => q.act === D.act) >= 2) opts.push('While Gus is ' + ACT_WORD[D.act] + '.');
+      const nf = count(q => q.fit === D.fit); if (nf >= 2 && nf <= 9) opts.push('While Gus is ' + FIT[D.fit].clue + '.');
+      if (!opts.length) continue;
+      place(id, 'easy', room, pickOne(opts)); return true;
+    }
+    return false;
+  };
+  const medium = id => {
+    for (let tries = 0; tries < 80; tries++) {
+      const room = fresh(lit)[0], D = room.day, opts = [];
+      opts.push([({ morning: 'An early morning', afternoon: 'An afternoon', evening: 'An evening', night: 'A late night' })[D.time] + ' when Gus is ' + FIT[D.fit].clue + '.', q => q.fit === D.fit && q.time === D.time]);
+      if (WEATHER_WORD[D.weather]) opts.push(['A ' + WEATHER_WORD[D.weather] + ' ' + D.time + ' in ' + seasonWord(D.season) + '.', q => q.weather === D.weather && q.time === D.time && q.season === D.season]);
+      if (ACT_WORD[D.act]) opts.push(['While Gus is ' + ACT_WORD[D.act] + ', in ' + seasonWord(D.season) + '.', q => q.act === D.act && q.season === D.season]);
+      if (D.stranger) opts.push(['A day the stranger in the trench coat looks in.', q => q.stranger]);
+      opts.push([(/^[ae]/.test(D.time) ? 'An ' : 'A ') + D.time + ' in ' + seasonWord(D.season) + ', ' + FIT[D.fit].clue + '.', q => q.time === D.time && q.season === D.season && q.fit === D.fit]);
+      const ok = shuffle(opts).find(([, t]) => { const n = count(t); return n >= 2 && n <= 10; });
+      if (!ok) continue;
+      place(id, 'medium', room, ok[0]);
+      scatter(id, shuffle(rooms.filter(r => r !== room && lit(r) && ok[1](r.day) && free(r).length)));
+      if ((SPECIALS[id].vars || []).length) scatter(id, shuffle(rooms.filter(r => r !== room && lit(r) && free(r).length && !r.items.some(i => i.id === id))).slice(0, 1));
+      return true;
+    }
+    return false;
+  };
+  const hard = id => {
+    if (R2() < 0.65) {
+      for (let tries = 0; tries < 80; tries++) {
+        const [ev, name] = pickOne(EVENTS), off = pickOne([-2, -1, 1, 2]), d = ev + off;
+        if (usedEv.includes(ev) || d < 0 || d >= rooms.length || !lit(rooms[d]) || used.includes(rooms[d]) || !free(rooms[d]).length) continue;
+        usedEv.push(ev);
+        const words = { '-2': 'Two days before ', '-1': 'The day before ', '1': 'The day after ', '2': 'Two days after ' }[off];
+        place(id, 'hard', rooms[d], words + name + '.');
+        scatter(id, shuffle([-2, -1, 0, 1, 2].filter(k => k !== off).map(k => rooms[ev + k]).filter(r => r && free(r).length)));
+        return true;
+      }
+    }
+    for (const s of shuffle([0, 1])) {
+      if (usedEv.includes('dark' + s)) continue; usedEv.push('dark' + s);
+      const room = fresh(r => r.dark && r.day.season === s)[0];
+      if (!room) continue;
+      place(id, 'hard', room, 'After lights out, in ' + seasonWord(s) + '.');
+      scatter(id, shuffle(rooms.filter(r => r !== room && r.dark && free(r).length)));
+      return true;
+    }
+    return medium(id);
+  };
+  for (const tier of tiers) { const id = nextId(tier); (tier === 'easy' ? easy(id) || medium(withVars[vi++]) : tier === 'medium' ? medium(id) : hard(id)); }
+  // plenty of other oddities, so every day has something to look at
+  const rest = order.filter(id => !targets.some(t => t.id === id));
+  for (let i = 0; i < 40; i++) { const id = rest[i % rest.length], v = SPECIALS[id].vars, r = pickOne(rooms.filter(q => free(q).length > 1)); if (r) put(r, id, v && R2() < 0.5 ? pickOne(v) : null); }
+  return { seed, rooms, targets };
+}
+function sky(c, x0, y0, w, h, time, weather) {
+  const [a, b] = SKY[time], g = c.createLinearGradient(0, y0, 0, y0 + h);
+  g.addColorStop(0, a); g.addColorStop(1, b); c.fillStyle = g; c.fillRect(x0, y0, w, h);
+  if (time === 'night') { c.fillStyle = '#f7ecc6'; c.beginPath(); c.arc(x0 + w * 0.7, y0 + h * 0.28, 6, 0, TAU); c.fill(); c.fillStyle = 'rgba(255,255,255,.8)'; for (const [u, v] of [[0.2, 0.2], [0.4, 0.5], [0.15, 0.7], [0.85, 0.65]]) c.fillRect(x0 + u * w, y0 + v * h, 1.4, 1.4); }
+  if (weather === 'sun' && time !== 'night') { c.fillStyle = '#ffd34d'; c.beginPath(); c.arc(x0 + w * 0.72, y0 + h * 0.3, 7, 0, TAU); c.fill(); }
+  if (weather === 'cloud' || weather === 'rain' || weather === 'snow') { puff(c, x0 + w * 0.35, y0 + h * 0.25, 6, weather === 'rain' ? '#9aa3b5' : '#f4f4f6'); puff(c, x0 + w * 0.78, y0 + h * 0.42, 5, weather === 'rain' ? '#b8c0cf' : '#ffffff'); }
+  if (weather === 'rain') { c.save(); c.strokeStyle = 'rgba(70,110,170,.75)'; c.lineWidth = 1; for (let i = 0; i < 12; i++) { const u = (i * 37 % w), v = ((i * 23 + ANIM * 60) % h); c.beginPath(); c.moveTo(x0 + u, y0 + v); c.lineTo(x0 + u - 2, y0 + v + 6); c.stroke(); } c.restore(); }
+  if (weather === 'snow') { c.fillStyle = '#ffffff'; for (let i = 0; i < 16; i++) { const u = (i * 29 % w), v = ((i * 17 + ANIM * 14) % h); c.fillRect(x0 + u, y0 + v, 2, 2); } c.fillRect(x0, y0 + h - 5, w, 5); }
+}
+function stranger(c, x, fy) { const s = '#6b5a45'; c.save(); c.translate(x, fy); pen(c); B(c, -7, -50, 14, 46, s); L(c, -7, -30, 7, -30, PAL.ink, 1.2); B(c, -5, -4, 4, 4, PAL.ink); B(c, 1, -4, 4, 4, PAL.ink); D(c, 0, -56, 6, PAL.skin); B(c, -10, -62, 20, 3, PAL.ink); B(c, -6, -70, 12, 8, PAL.ink); c.restore(); }
+function tomatoPlant(c, d, x, fy) {
+  const g = Math.min(1, (d - TOMATO_DAY) / 26);
+  B(c, x - 9, fy - 12, 18, 12, '#c8643c');
+  const top = fy - 12 - 10 - g * 40;
+  L(c, x, fy - 12, x, top, '#2f9e5a', 1.6);
+  for (let k = 0; k < 2 + Math.floor(g * 5); k++) E(c, x + (k % 2 ? 6 : -6), fy - 18 - k * 7, 4.5, 2.6, '#3fb56c');
+  if (d >= FRUIT_DAY) { D(c, x + 5, top + 12, 3.4, PAL.tomato); if (d > FRUIT_DAY + 4) D(c, x - 5, top + 20, 3.2, PAL.tomato); }
+  L(c, x + 12, fy - 12, x + 12, top, PAL.wood, 1);
+}
+function drawRoom(c, r) {
+  const R = mulberry32(r.seed), x = r.x, y = r.y, fy = y + RH - 12, [act, time, weather] = r.story, d = r.d;
+  pen(c);
+  c.save(); c.beginPath(); c.rect(x, y, RW, RH); c.clip();
+  const shut = r.dark && !r.opened;
+  if (shut) {
+    c.fillStyle = '#10162e'; c.fillRect(x, y, RW, RH);
+    sky(c, x + 12, y + 20, 48, 60, 'night', 'clear'); c.fillStyle = 'rgba(16,22,46,.55)'; c.fillRect(x + 12, y + 20, 48, 60);
+    c.fillStyle = '#f08a24'; c.fillRect(x + RW - 14, y + RH / 2 - 4, 3, 7);
+  } else {
+    CUR_FIT = r.day.fit;
+    c.fillStyle = PAL.cream; c.fillRect(x, y, RW, RH);
+    c.fillStyle = '#e6d8bb'; c.fillRect(x, fy - 5, RW, 5);
+    c.fillStyle = PAL.wood; c.fillRect(x, fy, RW, 12); c.fillStyle = '#a5714a'; for (let u = x + 14; u < x + RW; u += 28) c.fillRect(u, fy, 1, 12);
+    sky(c, x + 12, y + 20, 48, 60, time, weather);
+    c.save(); c.strokeStyle = PAL.ink; c.lineWidth = 1.6; c.strokeRect(x + 12, y + 20, 48, 60); c.beginPath(); c.moveTo(x + 36, y + 20); c.lineTo(x + 36, y + 80); c.stroke(); c.restore();
+    c.fillStyle = PAL.pine; c.fillRect(x + 6, y + 16, 7, 70); c.fillRect(x + 59, y + 16, 7, 70);
+    pen(c); B(c, x + 76, y + 24, 30, 24, '#fbf5e8');
+    if (d < NEW_ART_DAY) { D(c, x + 86, y + 34, 6, PAL.tomato, true); c.fillStyle = PAL.ochre; c.fillRect(x + 90, y + 30, 11, 14); c.fillStyle = PAL.pine; c.fillRect(x + 80, y + 41, 22, 3); }
+    else { c.fillStyle = PAL.pine; c.fillRect(x + 78, y + 26, 26, 20); E(c, x + 91, y + 40, 8, 5, '#f08a24'); D(c, x + 97, y + 34, 4, '#f08a24'); }      // his cat portrait, once it's finished
+    c.strokeStyle = PAL.wood; c.lineWidth = 2; c.strokeRect(x + 118, y + 22, 44, 34); c.beginPath(); c.moveTo(x + 140, y + 22); c.lineTo(x + 140, y + 56); c.moveTo(x + 118, y + 39); c.lineTo(x + 162, y + 39); c.stroke(); pen(c);
+    { let u = x + 121; let i = 0; while (u < x + 137) { const w = 3 + (i % 2); c.fillStyle = [PAL.tomato, PAL.ochre, PAL.pine, '#2f6fde'][i % 4]; c.fillRect(u, y + 28 + (i % 2), w, 10 - (i % 2)); u += w + 1; i++; } }
+    E(c, x + 151, y + 33, 4, 5, PAL.pine); D(c, x + 128, y + 48, 5, PAL.ink); D(c, x + 128, y + 48, 1.4, PAL.ochre, true); B(c, x + 145, y + 46, 12, 9, PAL.tomato);
+    B(c, x + 168, y + 24, 46, 18, PAL.pine); L(c, x + 191, y + 24, x + 191, y + 42, PAL.ink);
+    B(c, x + 168, fy - 36, 48, 36, PAL.pine); B(c, x + 166, fy - 39, 52, 3, PAL.cream); L(c, x + 192, fy - 36, x + 192, fy); D(c, x + 184, fy - 22, 1.4, PAL.ochre, true); D(c, x + 200, fy - 22, 1.4, PAL.ochre, true);
+    for (let i = 0; i < 7; i++) { c.fillStyle = [PAL.cream, PAL.tomato, PAL.cream, PAL.pine][i % 4]; c.fillRect(x + 62 + i * 12, fy + 2, 12, 4); }
+    const lampOn = (time === 'evening' || time === 'night') && !['ladder', 'powercut', 'subnight', 'stars', 'sleep', 'tv', 'sick'].includes(act);
+    if (!['sub', 'subnight', 'yoga', 'valentine', 'paint', 'jigsaw', 'mop', 'spring'].includes(act)) sofa(c, x + 70, fy);
+    if (!['tv', 'ladder', 'birthday', 'powercut'].includes(act)) phoneTable(c, x + 140, fy);
+    bigLamp(c, x + 164, fy, lampOn);
+    if (d >= TOMATO_DAY && !['tomato', 'plants', 'piano', 'kite', 'paint', 'boxes', 'stars'].includes(act)) tomatoPlant(c, d, x + 36, y + 80 + 10);
+    if (act === 'tomato' && d > TOMATO_DAY) tomatoPlant(c, d, x + 36, y + 80 + 10);
+    ACTS[act](c, R, x, y, fy);
+    if (r.day.stranger) stranger(c, x + 210, fy);
+    if (d > CAT_DAY && !['cat', 'catread'].includes(act)) { const k = Math.min(1, 0.6 + (d - CAT_DAY) / 60); const spot = [[x + 92, fy - 34], [x + 150, fy - 32], [x + 60, fy - 1], [x + 186, fy - 39]][d % 4]; c.save(); c.translate(spot[0], spot[1]); c.scale(k, k); pen(c); gingerCat(c, 0, 0, d % 2 === 0); c.restore(); }
+    for (const it of r.items) { c.save(); c.translate(x + SLOTS[it.slot], fy + 1); c.scale(1.7, 1.7); pen(c); SPECIALS[it.id].draw(c, 0, 0, mulberry32(r.seed + it.slot), it.tint); c.restore(); }
+    if (time === 'night') { c.fillStyle = 'rgba(18,24,58,.34)'; c.fillRect(x, y, RW, RH); if (lampOn) { const g = c.createRadialGradient(x + 130, fy - 84, 4, x + 130, fy - 84, 90); g.addColorStop(0, 'rgba(255,220,140,.3)'); g.addColorStop(1, 'rgba(255,220,140,0)'); c.fillStyle = g; c.fillRect(x, y, RW, RH); } }
+    else if (time === 'evening') { c.fillStyle = 'rgba(240,140,70,.1)'; c.fillRect(x, y, RW, RH); }
+    CUR_FIT = 'everyday';
+  }
+  c.restore();
+  c.strokeStyle = PAL.ink; c.lineWidth = 1.5; c.strokeRect(x + 0.75, y + 0.75, RW - 1.5, RH - 1.5);
+}
+function drawSlabs(c, f0, f1) {
+  for (const f of [0, 5]) {
+    if (f < f0 - 1 || f > f1 + 1) continue;
+    const y = TOP + f * FH;
+    c.fillStyle = '#efe4cc'; c.fillRect(TX - 4, y + 2, TWD + 8, SLAB - 4);
+    c.fillStyle = PAL.tomato; c.font = '800 20px "Bricolage Grotesque", Georgia, serif'; c.textAlign = 'left'; c.textBaseline = 'middle';
+    c.fillText(SEASONS[f / 5].toUpperCase(), TX, y + SLAB / 2 + 1);
+    c.fillStyle = PAL.ink; c.fillRect(TX + 120, y + SLAB / 2, TWD - 120, 1.5);
+  }
+}
+function drawRoof(c) {
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = PAL.ink; c.font = '800 58px "Bricolage Grotesque", Georgia, serif'; c.fillText("What's Gus Up To?", TX, 80);
+  c.fillStyle = '#7a6248'; c.font = '600 20px "Instrument Sans", Arial, sans-serif'; c.fillText('Ten weeks in the life of Gus. Read left to right, a day at a time.', TX + 4, 112);
+  const fits = ['everyday', 'breton', 'artist', 'gentleman', 'gardener', 'weekend', 'raincoat', 'summer', 'pyjamas'];
+  fits.forEach((k, i) => { c.save(); c.translate(TX + TWD - 30 - (fits.length - 1 - i) * 40, 134); c.scale(0.95, 0.95); gus(c, 0, 0, 'stand', { fit: k }); c.restore(); });
+}
+function drawLobby(c) {}
+function drawStreet(c) { c.fillStyle = '#7a6248'; c.font = '600 15px "Instrument Sans", Arial, sans-serif'; c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillText('Seven dark days: tap one to switch the lights on.', TX, GY + 30); }
+function drawBackdrop(c) {
+  c.fillStyle = '#efe4cc'; c.fillRect(0, 0, WW, WH);
+  const R = mulberry32(5); c.fillStyle = 'rgba(120,90,50,.07)'; for (let i = 0; i < 2400; i++) c.fillRect(R() * WW, R() * WH, 1.6, 1.6);
+}
+let cache = null;
+function renderCache() {
+  if (!cache) { cache = document.createElement('canvas'); cache.width = Math.round(WW * CS); cache.height = Math.round(WH * CS); }
+  const c = cache.getContext('2d');
+  c.setTransform(CS, 0, 0, CS, 0, 0);
+  drawBackdrop(c); drawRoof(c);
+  for (const r of W.rooms) drawRoom(c, r);
+  drawSlabs(c, 0, F - 1); drawStreet(c);
+}
+
+/* ================= view: pan and zoom ================= */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let cw = 0, ch = 0, DPR = 1;
+const view = { x: 0, y: 0, s: 1 };
+let dirty = true, settleT = 0, moving = false;
+const marks = [];                          // wrong-tap crosses
+const pops = [];                           // rings where a room just opened
+const PAD_T = 132, PAD_B = 92;                 // screen space the floating controls cover, top and bottom
+const minScale = () => ch > cw ? cw / WW : Math.min(cw / WW, Math.max(0.05, (ch - PAD_T - PAD_B) / WH));
+function clampView() {
+  view.s = Math.max(minScale(), Math.min(7, view.s));
+  const vw = cw / view.s, vh = ch / view.s;
+  view.x = vw >= WW ? (WW - vw) / 2 : Math.max(0, Math.min(WW - vw, view.x));
+  const lo = -PAD_T / view.s, hi = WH - vh + PAD_B / view.s;      // the tower can always be dragged clear of the controls
+  view.y = hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, view.y));
+}
+function fitView() { view.s = minScale(); view.x = 0; view.y = TOP - 60 - PAD_T / view.s; clampView(); touch(false); }
+function zoomAt(sx, sy, k) {
+  const wx = view.x + sx / view.s, wy = view.y + sy / view.s;
+  view.s = Math.max(minScale(), Math.min(7, view.s * k));
+  view.x = wx - sx / view.s; view.y = wy - sy / view.s; clampView(); touch(true);
+}
+function touch(inMotion) {
+  dirty = true;
+  if (inMotion) { moving = true; clearTimeout(settleT); settleT = setTimeout(() => { moving = false; dirty = true; }, 140); }
+}
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  cw = window.innerWidth; ch = window.innerHeight;
+  cv.width = Math.round(cw * DPR); cv.height = Math.round(ch * DPR);
+  clampView(); dirty = true;
+}
+function draw() {
+  const c = ctx, s = view.s;
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.fillStyle = '#0c1226'; c.fillRect(0, 0, cw, ch);
+  c.save();
+  c.translate(-view.x * s, -view.y * s); c.scale(s, s);
+  c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.drawImage(cache, 0, 0, WW, WH);
+  const inView = Math.ceil(cw / s / RW + 1) * Math.ceil(ch / s / FH + 1);
+  if (s * DPR > CS && (!moving || inView <= 90)) {   // redraw what is in view at full sharpness, also mid-zoom when it is close enough to notice
+    const y0 = view.y, y1 = y0 + ch / s, x0 = view.x, x1 = x0 + cw / s;
+    if (x1 > TX - COL - 8 && x0 < TX + TWD + COL + 8) {
+      if (y0 < TOP) drawRoof(c, false);
+      const f0 = Math.max(0, Math.floor((y0 - TOP) / FH)), f1 = Math.min(F - 1, Math.floor((y1 - TOP) / FH));
+      const c0 = Math.max(0, Math.floor((x0 - TX) / RW)), c1 = Math.min(C - 1, Math.floor((x1 - TX) / RW));
+      for (let f = f0; f <= f1; f++) for (let k = c0; k <= c1; k++) drawRoom(c, W.rooms[f * C + k]);
+      if (f1 >= f0) drawSlabs(c, f0, f1);
+      if (y1 > TOP + TOWER_H) drawLobby(c, false);
+    }
+    if (y1 > GY - 60) drawStreet(c, false);
+  }
+  const hb = G.phase === 'play' && G.run && W.targets[G.run.cur] && W.targets[G.run.cur].band;
+  if (hb) {                                       // a paid hint dims every floor outside its band
+    const yA = TOP + (F - hb[1]) * FH, yB = TOP + (F - hb[0] + 1) * FH + SLAB, bx = TX - COL - 6, bw = TWD + COL * 2 + 12;
+    c.fillStyle = 'rgba(8,12,28,.66)'; c.fillRect(bx, TOP, bw, yA - TOP); c.fillRect(bx, yB, bw, TOP + TOWER_H + SLAB - yB);
+    c.fillStyle = '#f6c945'; c.fillRect(bx - 7, yA, 5, yB - yA); c.fillRect(bx + bw + 2, yA, 5, yB - yA);
+    c.strokeStyle = '#f6c945'; c.lineWidth = Math.max(2, 3 / s); c.strokeRect(bx, yA, bw, yB - yA);
+  }
+  c.restore();
+  /* found rings and wrong-tap crosses, in screen space */
+  const now = performance.now();
+  for (const t of W.targets) if (t.found) {
+    const sx = (t.room.x + t.sx - view.x) * s, sy = (t.room.y + t.sy - view.y) * s, r = Math.max(13, t.rr * s);
+    c.lineWidth = 5; c.strokeStyle = '#151a2e'; c.beginPath(); c.arc(sx, sy, r, 0, TAU); c.stroke();
+    c.lineWidth = 3; c.strokeStyle = '#f6c945'; c.beginPath(); c.arc(sx, sy, r, 0, TAU); c.stroke();
+  }
+  for (let i = marks.length - 1; i >= 0; i--) {
+    const m = marks[i], age = (now - m.t) / 700;
+    if (age >= 1) { marks.splice(i, 1); continue; }
+    const sx = (m.x - view.x) * s, sy = (m.y - view.y) * s;
+    c.globalAlpha = 1 - age; c.strokeStyle = '#e5484d'; c.lineWidth = 4; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(sx - 9, sy - 9); c.lineTo(sx + 9, sy + 9); c.moveTo(sx + 9, sy - 9); c.lineTo(sx - 9, sy + 9); c.stroke();
+    c.globalAlpha = 1; dirty = true;
+  }
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const m = pops[i], age = (now - m.t) / 420;
+    if (age >= 1) { pops.splice(i, 1); continue; }
+    c.globalAlpha = 1 - age; c.strokeStyle = '#ffe9a8'; c.lineWidth = 3;
+    c.beginPath(); c.arc((m.x - view.x) * s, (m.y - view.y) * s, (RW * 0.35 + age * RW * 0.45) * s, 0, TAU); c.stroke();
+    c.globalAlpha = 1; dirty = true;
+  }
+}
+let tween = null, lastAnim = 0;
+const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function zoomTo(wx, wy, s1, ms) {                 // glide the view so (wx, wy) sits mid-screen at scale s1
+  const s0 = view.s, cx0 = view.x + cw / 2 / s0, cy0 = view.y + ch / 2 / s0, t0 = performance.now();
+  s1 = Math.max(minScale(), Math.min(7, s1)); ms = calm ? 1 : ms || 260;
+  tween = () => {
+    const k = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+    view.s = s0 * Math.pow(s1 / s0, e);
+    view.x = cx0 + (wx - cx0) * e - cw / 2 / view.s; view.y = cy0 + (wy - cy0) * e - ch / 2 / view.s;
+    clampView(); touch(true); if (k >= 1) tween = null;
+  };
+}
+function loop(now) {
+  if (tween) tween();
+  if (!calm && W && !moving && view.s * DPR > CS && $('veil').hidden && now - lastAnim > 130) { lastAnim = now; ANIM = now / 1000; dirty = true; }
+  if (dirty && W) { dirty = false; draw(); }
+  requestAnimationFrame(loop);
+}
+
+const pts = new Map(); let moved = false, pinch = null;
+cv.addEventListener('pointerdown', e => {
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  if (pts.size === 0) moved = false;
+  tween = null;
+  pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() });
+  audioWake();
+  if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; moved = true; }
+});
+cv.addEventListener('pointermove', e => {
+  const p = pts.get(e.pointerId); if (!p) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+  if (pts.size === 1) {
+    if (Math.hypot(p.x - p.x0, p.y - p.y0) > 8) moved = true;
+    if (moved) { view.x -= dx / view.s; view.y -= dy / view.s; clampView(); touch(true); }
+  } else if (pts.size === 2 && pinch) {
+    const [a, b] = [...pts.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    view.x -= (mx - pinch.mx) / view.s; view.y -= (my - pinch.my) / view.s;
+    if (pinch.d > 0) zoomAt(mx, my, d / pinch.d); else { clampView(); touch(true); }
+    pinch = { d, mx, my };
+  }
+});
+function pointerEnd(e, cancelled) {
+  const p = pts.get(e.pointerId); if (!p) return;
+  pts.delete(e.pointerId);
+  if (pts.size < 2) pinch = null;
+  if (!cancelled && pts.size === 0 && !moved && performance.now() - p.t < 600) tap(e.clientX, e.clientY);
+}
+cv.addEventListener('pointerup', e => pointerEnd(e, false));
+cv.addEventListener('pointercancel', e => pointerEnd(e, true));
+cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
+$('zin').addEventListener('click', () => zoomAt(cw / 2, ch / 2, 1.6));
+$('zout').addEventListener('click', () => zoomAt(cw / 2, ch / 2, 1 / 1.6));
+$('zfit').addEventListener('click', fitView);
+window.addEventListener('keydown', e => {
+  if (!$('veil').hidden) return;
+  const step = 80 / view.s;
+  if (e.key === 'ArrowLeft') view.x -= step; else if (e.key === 'ArrowRight') view.x += step;
+  else if (e.key === 'ArrowUp') view.y -= step; else if (e.key === 'ArrowDown') view.y += step;
+  else if (e.key === '+' || e.key === '=') { zoomAt(cw / 2, ch / 2, 1.4); return; }
+  else if (e.key === '-') { zoomAt(cw / 2, ch / 2, 1 / 1.4); return; }
+  else if (e.key === '0') { fitView(); return; }
+  else return;
+  e.preventDefault(); clampView(); touch(true);
+});
+window.addEventListener('resize', resize);
+
+/* ================= the game ================= */
+const BODY = 'Find five things hidden in ten weeks of Gus\'s life. There are no dates: read the scenes, his outfits and his story. Each comes with its picture and a clue, easy, medium or hard; the hard ones often mean working out what happened when. Tap a day to look closer, then tap the thing itself; a wrong tap costs 10 seconds. Dark days light up with a tap, free. Hints narrow it to five weeks, then two, then one. Monday is the easiest puzzle of the week, Sunday the hardest. One ranked puzzle a day; the clock pauses when you leave the game, and you can stop early and keep a partial score.';
+const KEY = 'gus-v3';
+const HOME = 'https://whatsgusupto.com/';
+const CH = (() => { const m = /^#vs-(\d{8})-(\d{1,5})-([0-5])$/.exec(location.hash || ''); return m ? { seed: +m[1], ms: +m[2] * 1000, found: +m[3] } : null; })();
+const challengeTag = run => 'vs-' + run.seed + '-' + Math.round(run.ms / 1000) + '-' + foundOf(run);
+function challengeLine(run) {
+  if (!CH) return '';
+  if (CH.seed !== todaySeed()) return 'That challenge link was for an earlier puzzle, so today you are playing for yourself.';
+  const theirs = (CH.found === 5 ? '' : CH.found + ' of 5 in ') + fmt(CH.ms);
+  if (!run || !run.done || !run.ranked) return 'A friend challenged you with ' + theirs + ' on today\'s puzzle (their score is not verified). Can you beat it?';
+  const mine = foundOf(run), win = mine > CH.found || (mine === CH.found && run.ms < CH.ms), tie = mine === CH.found && Math.abs(run.ms - CH.ms) < 1000;
+  return tie ? 'Dead heat with your friend at ' + theirs + '.' : win ? 'You beat your friend (' + theirs + ').' : 'Your friend wins this one with ' + theirs + '.';
+}
+const WRONG_MS = 10000;
+const HINT_STEPS = [[5, 10000], [2, 10000], [1, 15000]];   // floors shown, time added
+const MEDALS = [[240000, 'Gold'], [420000, 'Silver'], [720000, 'Bronze']];       // total time, penalties included
+const GEN = 5;                                    // bumps whenever the way towers are generated changes
+const G = { phase: 'intro', run: null, last: 0 };
+
+/* small synthesised sounds: no files, nothing plays before a tap */
+const SFX = { ctx: null, on: true };
+function audioWake() {
+  if (!SFX.on) return;
+  try {
+    if (!SFX.ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; SFX.ctx = new AC(); }
+    if (SFX.ctx.state === 'suspended') SFX.ctx.resume().catch(() => {});
+  } catch (e) {}
+}
+function tone(f, at, dur, type, vol, f2) {
+  const a = SFX.ctx; if (!a || !SFX.on) return;
+  try {
+    const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.12, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.03);
+  } catch (e) {}
+}
+const sfx = {
+  find() { tone(660, 0, 0.14, 'triangle', 0.14); tone(990, 0.1, 0.26, 'triangle', 0.14); },
+  wrong() { tone(150, 0, 0.26, 'sawtooth', 0.07, 85); },
+  light() { tone(1500, 0, 0.03, 'square', 0.04); tone(520, 0.03, 0.18, 'sine', 0.09, 780); },
+  curtain() { tone(240, 0, 0.24, 'triangle', 0.07, 520); tone(360, 0.05, 0.2, 'sine', 0.05, 700); },
+  hint() { tone(880, 0, 0.09, 'sine', 0.09); tone(700, 0.09, 0.16, 'sine', 0.09); },
+  done() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.28, 'triangle', 0.13)); }
+};
+const seedOf = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+const todaySeed = () => seedOf(new Date());
+const labelOf = seed => { try { return new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(seed); } };
+const fmt = ms => { const t = Math.floor(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+const medalOf = (ms, found, seed) => { if (found !== undefined && found < 5) return ''; const k = seed ? levelOf(seed).k : 1; for (const [t, n] of MEDALS) if (ms <= t * k) return n; return ''; };
+const medalLine = seed => { const k = levelOf(seed).k; return MEDALS.map(([t, n]) => n.toLowerCase() + ' under ' + fmt(t * k)).join(', '); };
+const sqClass = ms => ms < 45000 ? 'g' : ms < 120000 ? 'y' : ms < 240000 ? 'o' : 'r';
+
+let mem = null;                                   // also the fallback when the browser refuses storage
+function store() {
+  if (!mem) { try { mem = JSON.parse(localStorage.getItem(KEY)); } catch (e) { mem = null; } if (!mem || typeof mem !== 'object') mem = {}; }
+  if (!mem.days || typeof mem.days !== 'object') mem.days = {};
+  if (!mem.hist || typeof mem.hist !== 'object') mem.hist = {};
+  if (!mem.arch || typeof mem.arch !== 'object') mem.arch = {};
+  return mem;
+}
+function persist() { try { localStorage.setItem(KEY, JSON.stringify(store())); } catch (e) {} }
+const validRun = r => !!r && typeof r === 'object' && Number.isFinite(r.seed) && Number.isFinite(r.startedAt) && Number.isFinite(r.cur) && r.cur >= 0 && r.cur <= 5 &&
+  Number.isFinite(r.penalty) && Number.isFinite(r.elapsed) && Array.isArray(r.splits) && Array.isArray(r.hints) && Array.isArray(r.bands) && (!r.done || Number.isFinite(r.ms));
+const newRun = (seed, ranked) => ({ seed, ranked, gen: GEN, startedAt: Date.now(), elapsed: 0, cur: 0, penalty: 0, wrong: 0, hints: [], splits: [], bands: [], opened: [], done: false, ms: 0 });
+const clock = r => r.ranked ? Math.max(0, Date.now() - r.startedAt - (r.pausedMs || 0) - (r.hiddenAt ? Date.now() - r.hiddenAt : 0)) : r.elapsed;   // stops while the game is out of sight
+const genOk = r => r.gen === GEN || (r.gen === 3 && r.seed === 20261218);
+const foundOf = r => Number.isFinite(r.found) ? r.found : 5;
+const hintCount = r => r.hints.reduce((a, v) => a + (v === true ? 1 : (v | 0)), 0);
+const total = () => !G.run ? 0 : G.run.done ? G.run.ms : clock(G.run) + G.run.penalty;
+const todayRun = () => { const r = store().days[todaySeed()]; return validRun(r) && r.ranked && (genOk(r) || (r.done && r.gen !== 2)) ? r : null; };   // an unfinished run on an older tower is dropped
+function saveRun() {
+  const r = G.run; if (!r || !r.ranked) return;
+  const st = store(); for (const k of Object.keys(st.days)) if (+k !== r.seed) delete st.days[k];
+  st.days[r.seed] = r; persist();
+}
+function streak() {
+  const h = store().hist, d = new Date();
+  if (!h[seedOf(d)]) d.setDate(d.getDate() - 1);
+  let n = 0; while (h[seedOf(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+function loadWorld(seed) { if (!W || W.seed !== seed) { W = buildWorld(seed); renderCache(); } }
+function setOpened(list) {                         // which covered rooms stand open; repaints the tower only if that changed
+  const want = new Set(list); let changed = false;
+  W.rooms.forEach((r, i) => { const o = want.has(i); if (r.opened !== o) { r.opened = o; changed = true; } });
+  if (changed) renderCache();
+}
+function applyRun(run) {
+  loadWorld(run.seed);
+  if (!Array.isArray(run.opened)) run.opened = [];
+  const same = genOk(run);                    // a result from an older tower keeps its time but not its markers
+  W.targets.forEach((t, i) => { t.found = same && i < run.cur; t.band = (same && run.bands[i]) || null; t.lvl = same ? (run.hints[i] === true ? 2 : run.hints[i] | 0) : 0; });
+  setOpened(same ? run.opened : []);
+  G.run = run;
+}
+const covered = r => !r.opened && (r.dark || r.closed);
+function openRoom(r) {
+  r.opened = true;
+  if (G.run && !G.run.done) { G.run.opened.push(W.rooms.indexOf(r)); saveRun(); }
+  const cc = cache.getContext('2d'); cc.setTransform(CS, 0, 0, CS, 0, 0); drawRoom(cc, r); drawSlabs(cc, r.f, r.f);
+  pops.push({ x: r.x + RW / 2, y: r.y + RH / 2, t: performance.now() });
+  if (r.dark) sfx.light(); else sfx.curtain();
+  dirty = true;
+}
+let iconTmp = null;
+function drawIcon(id, shadow) {
+  const ic = $('icon'), c = ic.getContext('2d'), S = SPECIALS[id];
+  c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#f6cf5a'; c.fillRect(0, 0, 104, 104); c.fillStyle = '#a88a3a'; c.fillRect(0, 92, 104, 12);
+  if (!iconTmp) { iconTmp = document.createElement('canvas'); iconTmp.width = iconTmp.height = 104; }
+  const t = iconTmp.getContext('2d'), k = Math.min(4.6, 80 / S.h);
+  t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, 104, 104);
+  t.setTransform(k, 0, 0, k, 52, 92); pen(t); S.draw(t, 0, 0, mulberry32(4));
+  if (shadow) { t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = '#2a2f48'; t.fillRect(0, 0, 104, 104); }
+  c.drawImage(iconTmp, 0, 0);
+}
+function showTarget() {
+  const run = G.run, pips = $('pips'); pips.textContent = '';
+  W.targets.forEach((t, i) => { const el = document.createElement('i'); if (i < run.cur) el.className = 'on'; pips.appendChild(el); });
+  $('findChip').hidden = false; $('timeChip').hidden = false;
+  if (run.done || run.cur >= W.targets.length) {
+    const n = run.done ? foundOf(run) : run.cur;
+    $('findN').textContent = run.ranked ? 'Puzzle of ' + labelOf(run.seed) : run.archive ? 'Past puzzle of ' + labelOf(run.seed) : 'Practice puzzle'; $('findName').className = ''; $('findName').textContent = n === 5 ? 'All five found' : n + ' of 5 found'; $('hintTxt').textContent = ''; $('whereTxt').textContent = '';
+    drawIcon(W.targets[Math.max(0, n - 1)].id, false); $('time').textContent = fmt(total()); return;
+  }
+  const t = W.targets[run.cur];
+  $('findN').textContent = (run.ranked ? 'Ranked' : run.archive ? 'Past puzzle' : 'Practice') + ' \u00B7 find ' + (run.cur + 1) + ' of ' + W.targets.length + (t.tier ? ' \u00B7 ' + t.tier : '');
+  $('findName').className = 'riddle'; $('findName').textContent = SPECIALS[t.id].riddle;
+  $('whereTxt').textContent = whereClue(t);
+  $('hintTxt').textContent = !t.band ? '' : t.band[0] === t.band[1] ? 'Week ' + (F - t.band[0] + 1) + ' of ' + F : 'Weeks ' + (F - t.band[1] + 1) + ' to ' + (F - t.band[0] + 1) + ' of ' + F;
+  const lvl = t.lvl | 0;
+  $('hint').disabled = lvl >= HINT_STEPS.length;
+  $('hint').textContent = lvl >= HINT_STEPS.length ? 'No more hints' : 'Hint ' + (lvl + 1) + ' +' + HINT_STEPS[lvl][1] / 1000 + 's';
+  drawIcon(t.id, false);                          // the picture is exactly the thing to find, colours included
+}
+function begin(run, keepView) {
+  applyRun(run);
+  G.phase = 'play'; G.last = performance.now();
+  if (run.hiddenAt) { run.pausedMs = (run.pausedMs || 0) + Date.now() - run.hiddenAt; run.hiddenAt = null; }
+  $('veil').hidden = true; $('hint').hidden = false; $('stop').hidden = false; $('menu').hidden = run.ranked; $('pen').textContent = '';
+  showTarget(); if (!keepView) fitView(); saveRun(); dirty = true;
+}
+let toastT = 0;
+function toast(text) { const el = $('toast'); el.textContent = text; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2200); }
+function flashPen(text) { $('pen').textContent = text; setTimeout(() => { if ($('pen').textContent === text) $('pen').textContent = ''; }, 1200); }
+function roomAt(wx, wy) {
+  if (wx < TX || wx >= TX + TWD || wy < TOP || wy >= TOP + TOWER_H) return null;
+  return W.rooms[Math.floor((wy - TOP) / FH) * C + Math.floor((wx - TX) / RW)];
+}
+function tap(cx, cy) {
+  if (G.phase !== 'play' && G.phase !== 'done') return;
+  const r = cv.getBoundingClientRect();
+  const wx = view.x + (cx - r.left) / view.s, wy = view.y + (cy - r.top) / view.s;
+  if (RW * view.s < 64) { zoomTo(wx, wy, 1.3); return; }       // from far away a tap only brings you closer; it never guesses
+  const here = roomAt(wx, wy);
+  if (here && covered(here)) { openRoom(here); return; }      // lights and curtains are free; only a guess can cost time
+  if (G.phase !== 'play') return;
+  const run = G.run, t = W.targets[run.cur], tol = 10 / view.s, rm = t.room;
+  const ix = rm.x + t.sx, iy = rm.y + RH - 11;
+  const hit = !covered(rm) && Math.abs(wx - ix) < t.hw + tol && wy < iy + 4 + tol && wy > iy - t.hh - tol;
+  if (hit) {
+    run.splits.push(Math.max(0, total() - run.splits.reduce((a, v) => a + v, 0)));
+    t.found = true; run.cur++; $('pen').textContent = '';
+    toast('Found ' + SPECIALS[t.id].name + ' in ' + fmt(run.splits[run.splits.length - 1]));
+    if (run.cur >= W.targets.length) finish(); else { sfx.find(); showTarget(); saveRun(); }
+    dirty = true; return;
+  }
+  if (!here) return;                                           // taps outside the rooms are free
+  run.penalty += WRONG_MS; run.wrong++; marks.push({ x: wx, y: wy, t: performance.now() }); flashPen('+10 s'); sfx.wrong(); saveRun(); dirty = true;
+}
+$('hint').addEventListener('click', () => {
+  if (G.phase !== 'play') return;
+  const run = G.run, t = W.targets[run.cur], lvl = t.lvl | 0;
+  if (lvl >= HINT_STEPS.length) return;
+  const [n, cost] = HINT_STEPS[lvl], fl = F - t.room.f;
+  const pLo = t.band ? t.band[0] : 1, pHi = t.band ? t.band[1] : F;      // each step stays inside the last one
+  const lo = Math.max(pLo, Math.min(pHi - n + 1, fl - ((W.seed + run.cur * 3 + n) % n)));
+  t.band = [lo, lo + n - 1]; t.lvl = lvl + 1;
+  run.bands[run.cur] = t.band; run.hints[run.cur] = t.lvl; run.penalty += cost;
+  flashPen('+' + cost / 1000 + ' s'); audioWake(); sfx.hint(); showTarget(); saveRun();
+  const mid = (t.band[0] + t.band[1]) / 2, rows = Math.max(3, n + 0.6);
+  zoomTo(TX + TWD / 2, TOP + (F - mid) * FH + FH / 2, Math.min(n <= 1 ? 7 : 99, cw / (TWD + COL * 2 + 60) * (n <= 1 ? 2.4 : 1), (ch - PAD_T - PAD_B) / (rows * FH)), 420); dirty = true;
+});
+let stopArm = 0;
+$('stop').addEventListener('click', () => {
+  if (G.phase !== 'play') return;
+  const now = Date.now();
+  if (now - stopArm < 3500) { stopArm = 0; $('stop').textContent = 'Stop here'; finish(); return; }
+  stopArm = now; $('stop').textContent = 'Tap again to stop';
+  setTimeout(() => { if (stopArm === now) { stopArm = 0; $('stop').textContent = 'Stop here'; } }, 3500);
+});
+function finish() {
+  const run = G.run;
+  run.ms = clock(run) + run.penalty; run.found = run.cur; run.done = true; run.hiddenAt = null; G.phase = 'done';
+  if (run.ranked) {
+    const st = store(); st.hist[run.seed] = resultOf(run);
+    const keys = Object.keys(st.hist).sort(); while (keys.length > 400) delete st.hist[keys.shift()];
+    st.bestStreak = Math.max(st.bestStreak | 0, streak());
+    saveRun(); syncOne('daily', run.seed, st.hist[run.seed]);
+  } else if (run.archive) {
+    const st = store(), old = st.arch[run.seed], res = resultOf(run);
+    if (!old || better(res, old)) { st.arch[run.seed] = res; persist(); syncOne('archive', run.seed, res); }
+  }
+  if (run.found === 5) sfx.done(); showTarget(); $('hint').hidden = true; $('stop').hidden = true; $('menu').hidden = false;
+  card(run.ranked ? 'today' : 'practice');
+  if (run.ranked) lbLoad();
+}
+const resultOf = run => ({ ms: run.ms, found: foundOf(run), wrong: run.wrong | 0, hints: hintCount(run), at: Date.now() });
+const better = (a, b) => (a.found | 0) > (b.found | 0) || ((a.found | 0) === (b.found | 0) && a.ms < b.ms);
+const foundIn = h => Number.isFinite(h.found) ? h.found : 5;
+/* results follow the player: each finished puzzle is also kept in their own private corner of the page's database */
+const SYNC = { db: null, uid: null, state: 'local' };
+async function syncInit(db, uid) {
+  SYNC.db = db; SYNC.uid = uid; SYNC.state = 'loading';
+  try {
+    const snap = await db.collection('data/users/' + uid).limit(800).get();
+    if (snap.metadata && snap.metadata.fromCache && !snap.docs.length) { SYNC.state = 'saved'; return; }
+    const st = store(), up = [];
+    for (const d of snap.docs) {
+      const v = d.data(); if (!v || !Number.isFinite(v.ms) || !/^\d{8}$/.test(v.seed || '')) continue;
+      const box = v.kind === 'archive' ? st.arch : st.hist, mine = box[v.seed];
+      const rec = { ms: v.ms, found: Number.isFinite(v.found) ? v.found : 5, wrong: v.wrong | 0, hints: v.hints | 0, at: v.at || 0 };
+      if (!mine) box[v.seed] = rec; else if (v.kind === 'archive' && better(mine, rec)) up.push(['archive', v.seed, mine]);
+    }
+    const have = new Set(snap.docs.map(d => d.id));
+    for (const [k, v] of Object.entries(st.hist)) if (!have.has('daily-' + k)) up.push(['daily', k, v]);
+    for (const [k, v] of Object.entries(st.arch)) if (!have.has('archive-' + k)) up.push(['archive', k, v]);
+    st.bestStreak = Math.max(st.bestStreak | 0, streak()); persist();
+    for (const [kind, seed, rec] of up.slice(0, 120)) await syncOne(kind, seed, rec, true);
+    SYNC.state = 'saved';
+  } catch (e) { SYNC.state = 'error'; }
+  if (!$('veil').hidden && $('veil').dataset.kind === 'panel') panel($('veil').dataset.st);
+}
+async function syncOne(kind, seed, rec, quiet) {
+  if (!SYNC.db || !SYNC.uid) return;
+  try { await SYNC.db.doc('data/users/' + SYNC.uid + '/' + kind + '-' + seed).set({ kind, seed: String(seed), ms: rec.ms, found: foundIn(rec), wrong: rec.wrong | 0, hints: rec.hints | 0, at: rec.at || Date.now() }); if (!quiet) SYNC.state = 'saved'; }
+  catch (e) { SYNC.state = 'error'; }
+}
+const LAUNCH = 20261214;                         // the first puzzle; the archive starts here
+function pastSeeds() {
+  const out = [], d = new Date(); d.setDate(d.getDate() - 1);
+  while (seedOf(d) >= LAUNCH && out.length < 366) { out.push(seedOf(d)); d.setDate(d.getDate() - 1); }
+  return out;
+}
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const MED_CLASS = { Gold: 'mg', Silver: 'ms', Bronze: 'mb' };
+function panel(which) {
+  const st = store(), box = $('panel');
+  $('veil').dataset.kind = 'panel'; $('veil').dataset.st = which;
+  for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+  $('challenge').textContent = ''; $('streak').textContent = ''; $('cardNote').textContent = '';
+  box.textContent = ''; box.hidden = false;
+  const set = (id, label, a) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = a || ''; };
+  if (which === 'archive') {
+    $('cardTitle').textContent = 'Past puzzles'; $('cardDate').textContent = 'Every day since the first one';
+    const list = pastSeeds();
+    if (!list.length) box.appendChild(el('p', '', 'No past puzzles yet. Come back tomorrow.'));
+    const ul = el('ul', 'arch');
+    for (const sd of list) {
+      const h = st.hist[sd], a = st.arch[sd], rec = h || a, lv = levelOf(sd);
+      const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; b.dataset.seed = sd;
+      b.appendChild(el('span', '', labelOf(sd).replace(/ \d{4}$/, '') + ' \u00B7 ' + lv.day.slice(0, 3)));
+      b.appendChild(el('span', 'lvl', lv.word));
+      const m = rec ? medalOf(rec.ms, foundIn(rec), sd) : '';
+      b.appendChild(el('span', 'res ' + (m ? MED_CLASS[m] : ''), !rec ? 'Play' : (foundIn(rec) < 5 ? foundIn(rec) + '/5 ' : '') + fmt(rec.ms) + (h ? ' \u2605' : '')));
+      li.appendChild(b); ul.appendChild(li);
+    }
+    box.appendChild(ul);
+    $('cardNote').textContent = '\u2605 marks a result from the day itself. Past puzzles are timed but never ranked, and they do not count toward your streak.';
+  } else {
+    $('cardTitle').textContent = 'My results'; $('cardDate').textContent = 'Daily puzzles';
+    const days = Object.entries(st.hist), full = days.filter(([, h]) => foundIn(h) === 5);
+    const med = { Gold: 0, Silver: 0, Bronze: 0 };
+    for (const [sd, h] of days) { const m = medalOf(h.ms, foundIn(h), +sd); if (m) med[m]++; }
+    const avg = full.length ? full.reduce((a, [, h]) => a + h.ms, 0) / full.length : 0, best = full.length ? Math.min(...full.map(([, h]) => h.ms)) : 0;
+    const grid = el('div', 'stats');
+    const stat = (n, label) => { const d = el('div', 'stat'); d.appendChild(el('b', '', String(n))); d.appendChild(el('span', '', label)); grid.appendChild(d); };
+    stat(days.length, 'played'); stat(full.length, 'all five found'); stat(streak(), 'current streak'); stat(Math.max(st.bestStreak | 0, streak()), 'longest streak');
+    stat(med.Gold, 'gold'); stat(med.Silver, 'silver'); stat(med.Bronze, 'bronze'); stat(perfectWeeks(), 'perfect weeks');
+    stat(full.length ? fmt(avg) : '\u2013', 'average time'); stat(full.length ? fmt(best) : '\u2013', 'best time');
+    box.appendChild(grid);
+    box.appendChild(calendar());
+    const a = Object.keys(st.arch).length;
+    if (a) box.appendChild(el('p', 'fine', 'Plus ' + a + (a === 1 ? ' past puzzle' : ' past puzzles') + ' played from the archive.'));
+    if (API.key) box.appendChild(saveCodeBlock());
+    $('cardNote').textContent = SYNC.state === 'saved' ? (API.key ? 'Your results are saved on whatsgusupto.com. To see them on another phone or computer, use your save code there.' : 'Your results are saved to your Claude account, so they follow you to any device where you open this game.')
+      : SYNC.state === 'loading' ? 'Loading your saved results\u2026'
+      : SYNC.state === 'error' ? 'Your results could not be reached just now; they are kept on this device and will save again next time.'
+      : 'Your results are kept on this device only. Open the game signed in to Claude to keep them on every device.';
+  }
+  set('b1', 'Back', 'today'); set('b2', which === 'archive' ? 'My results' : 'Past puzzles', which === 'archive' ? 'stats' : 'archive'); set('b3');
+  $('veil').hidden = false; $('b1').focus({ preventScroll: true });
+}
+function saveCodeBlock() {
+  const wrap = el('div', 'codeBox');
+  wrap.appendChild(el('p', 'fine', 'Playing on another device? Copy your save code here, then use it there. Keep it private: it opens your results.'));
+  const row = el('div', 'row'), copy = el('button', 'btn small', 'Copy save code'), use = el('button', 'btn small', 'Use a save code');
+  copy.type = use.type = 'button';
+  copy.addEventListener('click', () => { const t = API.key; try { navigator.clipboard.writeText(t).then(() => { copy.textContent = 'Copied'; }, () => { $('codeIn').value = t; $('codeRow').hidden = false; }); } catch (e) { $('codeIn').value = t; $('codeRow').hidden = false; } });
+  use.addEventListener('click', () => { $('codeIn').value = ''; $('codeRow').hidden = false; $('codeIn').focus(); });
+  row.appendChild(copy); row.appendChild(use); wrap.appendChild(row);
+  const cr = el('div', 'row'); cr.id = 'codeRow'; cr.hidden = true;
+  const inp = el('input'); inp.id = 'codeIn'; inp.type = 'text'; inp.placeholder = 'Paste a save code'; inp.setAttribute('aria-label', 'Save code'); inp.autocomplete = 'off';
+  const go = el('button', 'btn small primary', 'Use this code'); go.type = 'button';
+  const msg = el('p', 'fine');
+  go.addEventListener('click', async () => {
+    const k = inp.value.trim();
+    if (k === API.key) { msg.textContent = 'That is this device\'s own code.'; return; }
+    if (!/^[a-f0-9]{16}:[a-f0-9]{32}$/.test(k)) { msg.textContent = 'That doesn\'t look like a save code.'; return; }
+    const old = API.key; API.key = k;
+    try { await API.call('GET', '/me'); } catch (e) { API.key = old; msg.textContent = 'That code wasn\'t recognised.'; return; }
+    try { localStorage.setItem('gus-player', k); } catch (e) {}
+    location.reload();                              // this device's results are added to that account on the way in
+  });
+  cr.appendChild(inp); cr.appendChild(go); wrap.appendChild(cr); wrap.appendChild(msg);
+  return wrap;
+}
+function perfectWeeks() {                            // Monday to Sunday, gold every day
+  const h = store().hist; let n = 0;
+  const d = new Date(Math.floor(LAUNCH / 10000), Math.floor(LAUNCH / 100) % 100 - 1, LAUNCH % 100), now = todaySeed();
+  while (seedOf(d) <= now) {
+    if (d.getDay() === 1) { let ok = true; const e = new Date(d); for (let i = 0; i < 7; i++) { const sd = seedOf(e), r = h[sd]; if (!r || medalOf(r.ms, foundIn(r), sd) !== 'Gold') { ok = false; break; } e.setDate(e.getDate() + 1); } if (ok) n++; }
+    d.setDate(d.getDate() + 1);
+  }
+  return n;
+}
+function calendar() {
+  const h = store().hist, wrap = el('div', 'cal'), now = new Date(), today = todaySeed();
+  for (let back = 1; back >= 0; back--) {
+    const first = new Date(now.getFullYear(), now.getMonth() - back, 1);
+    if (seedOf(new Date(first.getFullYear(), first.getMonth() + 1, 0)) < LAUNCH) continue;
+    const m = el('div', 'month'); m.appendChild(el('h3', '', first.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })));
+    const g = el('div', 'days');
+    for (const w of ['M', 'T', 'W', 'T', 'F', 'S', 'S']) g.appendChild(el('i', 'dh', w));
+    for (let i = 0; i < (first.getDay() + 6) % 7; i++) g.appendChild(el('i', 'blank'));
+    const d = new Date(first);
+    while (d.getMonth() === first.getMonth()) {
+      const sd = seedOf(d), r = h[sd], md = r ? medalOf(r.ms, foundIn(r), sd) : '';
+      const c = el('i', sd < LAUNCH || sd > today ? 'off' : r ? (md ? MED_CLASS[md] : foundIn(r) === 5 ? 'done' : 'part') : sd === today ? 'now' : 'miss', String(d.getDate()));
+      c.title = labelOf(sd) + (r ? ': ' + (md || 'played') + ', ' + fmt(r.ms) : '');
+      g.appendChild(c); d.setDate(d.getDate() + 1);
+    }
+    m.appendChild(g); wrap.appendChild(m);
+  }
+  const key = el('p', 'fine', 'Gold, silver and bronze days; blue means played without a medal, a dashed outline means missed.');
+  wrap.appendChild(key);
+  return wrap;
+}
+$('panel').addEventListener('click', e => { const b = e.target.closest('.archBtn'); if (b) act('past', +b.dataset.seed); });
+function shareText(run) {
+  const sq = { g: '\u{1F7E9}', y: '\u{1F7E8}', o: '\u{1F7E7}', r: '\u{1F7E5}' };
+  const found = foundOf(run), hints = hintCount(run), m = medalOf(run.ms, found, run.seed), n = run.ranked ? streak() : 0, extra = [];
+  if (run.wrong) extra.push('\u274C\u00D7' + run.wrong);
+  if (hints) extra.push('\u{1F4A1}\u00D7' + hints);
+  if (m) extra.push(m.toLowerCase() + ' medal');
+  if (n > 1) extra.push(n + '-day streak');
+  const boxes = run.splits.map(x => sq[sqClass(x)]).join('') + '\u2B1B'.repeat(5 - found);
+  return 'What\'s Gus Up To? ' + (run.ranked ? labelOf(run.seed) : 'practice puzzle') + '\n' + boxes + '  ' + (found < 5 ? found + '/5 in ' : '') + fmt(run.ms) +
+    (extra.length ? '\n' + extra.join(' \u00B7 ') : '') + (run.ranked ? '\nBeat me: ' + HOME + '#' + challengeTag(run) : '');
+}
+
+/* ---- the card: today's start, resume or result, or a practice result ---- */
+function card(kind) {
+  const run = kind === 'practice' ? G.run : todayRun();
+  const st = !run ? 'fresh' : run.done ? 'done' : 'resume';
+  const done = st === 'done', practice = kind === 'practice';
+  $('veil').dataset.kind = kind; $('veil').dataset.st = st; $('panel').hidden = true; $('more').hidden = practice;
+  const nf = done ? foundOf(run) : 0;
+  $('cardTitle').textContent = !done ? 'What\'s Gus Up To?' : nf < 5 ? 'Stopped at ' + nf + ' of 5' : practice ? (run.archive ? 'Past puzzle cleared' : 'Practice cleared') : 'All five found';
+  const lv = levelOf(practice && run ? run.seed : todaySeed());
+  $('cardDate').textContent = (practice ? (run && run.archive ? 'Past puzzle of ' + labelOf(run.seed) : 'Practice puzzle') : 'Puzzle of ' + labelOf(todaySeed())) + ' \u00B7 ' + lv.day + ', ' + lv.word;
+  $('cardBody').hidden = done; $('result').hidden = !done; $('copyOut').hidden = true;
+  if (st === 'resume') { if (!run.hiddenAt && !practice) { run.hiddenAt = Date.now(); persist(); } $('cardBody').textContent = 'Your ranked run is paused at ' + fmt(clock(run) + run.penalty) + ', with ' + (5 - run.cur) + ' left to find. The clock starts again when you resume.'; }
+  else if (!done) $('cardBody').textContent = BODY;
+  if (done) {
+    $('cardBig').textContent = fmt(run.ms);
+    const box = $('squares'); box.textContent = '';
+    run.splits.forEach((ms, i) => { const d = document.createElement('div'); d.className = 'sq ' + sqClass(ms); d.title = fmt(ms); if (run.hints[i]) d.textContent = 'H'; box.appendChild(d); });
+    for (let i = run.splits.length; i < 5; i++) { const d = document.createElement('div'); d.className = 'sq x'; d.textContent = '\u2013'; box.appendChild(d); }
+    const hints = hintCount(run), m = medalOf(run.ms, nf, run.seed), bits = [];
+    bits.push(m ? m + ' medal' : nf < 5 ? 'No medal (that needs all five)' : 'No medal this time');
+    bits.push(run.wrong ? run.wrong + (run.wrong === 1 ? ' wrong room' : ' wrong rooms') : 'no wrong rooms');
+    if (hints) bits.push(hints + (hints === 1 ? ' hint step' : ' hint steps'));
+    $('resMeta').textContent = bits.join(', ') + '. Each square is one find: green under 45 s, yellow under 2 min, orange under 4, red beyond.';
+    const names = t => t.map(x => SPECIALS[x.id].name).join(', ');
+    $('foundList').textContent = W && W.seed === run.seed && genOk(run) ? (nf ? 'You found ' + names(W.targets.slice(0, nf)) + '.' : '') + (nf < 5 ? ' Still hiding: ' + names(W.targets.slice(nf)) + '.' : '') : '';
+  }
+  $('challenge').textContent = practice ? '' : challengeLine(run);
+  const n = streak(), best = store().bestStreak | 0;
+  $('streak').textContent = practice || !n ? '' : 'Streak: ' + n + (n === 1 ? ' day' : ' days in a row') + (done ? '' : '. Play today to keep it') + (best > n ? ' (best ' + best + ')' : '') + '.';
+  $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles are not ranked. Your best result is kept in My results.' : 'Practice runs are not ranked.') : done ? 'Today: ' + medalLine(todaySeed()) + ', all five found. Puzzles get harder from Monday to Sunday. Copy result includes a link that challenges a friend to beat you. A new puzzle appears at midnight.'
+    : st === 'resume' ? '' : 'Everyone gets the same puzzle today. Puzzles get harder through the week, from an easy Monday to the big Sunday one. A new one appears at midnight.';
+  const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
+  if (practice && run && run.archive) { set('b1', 'Back to today', 'today'); set('b2', 'More past puzzles', 'archive'); set('b3', 'Look around', 'look'); }
+  else if (practice) { set('b1', 'Back to today', 'today'); set('b2', 'Another practice', 'practice'); set('b3', 'Look around', 'look'); }
+  else if (done) { set('b1', 'Copy result', 'copy'); set('b2', 'Practice puzzle', 'practice'); set('b3', 'Look around', 'look'); }
+  else if (st === 'resume') { set('b1', 'Resume run', 'ranked'); set('b2'); set('b3'); }
+  else { set('b1', 'Start ranked run', 'ranked'); set('b2', 'Practice puzzle', 'practice'); set('b3'); }
+  $('veil').hidden = false; renderBoard();
+  $('b1').focus({ preventScroll: true });
+}
+function showToday() {
+  const run = todayRun();
+  loadWorld(todaySeed());
+  if (run && run.done) { applyRun(run); G.phase = 'done'; showTarget(); $('menu').hidden = false; }
+  else { W.targets.forEach(t => { t.found = false; t.band = null; t.lvl = 0; }); setOpened([]); G.run = null; G.phase = 'intro'; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true; }
+  $('hint').hidden = true; $('stop').hidden = true; fitView(); card('today'); lbLoad();
+}
+function act(name, arg) {
+  audioWake();
+  if (name === 'archive' || name === 'stats') { panel(name); return; }
+  if (name === 'past') { const r = newRun(arg, false); r.archive = true; begin(r); return; }
+  if (name === 'ranked') { const r = todayRun(); if (r && r.done) { showToday(); return; } begin(r || newRun(todaySeed(), true)); }
+  else if (name === 'practice') { const r = newRun(100000 + Math.floor(Math.random() * 900000), false); begin(r); }
+  else if (name === 'today') showToday();
+  else if (name === 'look') { $('veil').hidden = true; }
+  else if (name === 'copy') {
+    const text = shareText(G.run);
+    const fallback = () => { const o = $('copyOut'); o.value = text; o.hidden = false; o.focus(); o.select(); };
+    try { navigator.clipboard.writeText(text).then(() => { $('b1').textContent = 'Copied'; }, fallback); } catch (e) { fallback(); }
+  }
+}
+for (const id of ['b1', 'b2', 'b3', 'bArch', 'bStats']) $(id).addEventListener('click', e => act(e.currentTarget.dataset.act));
+SFX.on = store().sound !== false;
+const paintSnd = () => { $('snd').textContent = SFX.on ? 'Sound on' : 'Sound off'; $('snd').setAttribute('aria-pressed', String(SFX.on)); };
+paintSnd();
+$('snd').addEventListener('click', () => { SFX.on = !SFX.on; store().sound = SFX.on; persist(); paintSnd(); if (SFX.on) { audioWake(); sfx.hint(); } });
+$('menu').addEventListener('click', () => {
+  $('stop').hidden = true;
+  if (G.run && !G.run.ranked && G.phase === 'done') card('practice');
+  else if (G.run && G.run.ranked && G.phase === 'done') card('today');
+  else if (G.run && G.run.archive) panel('archive');
+  else showToday();                                           // leaving a practice run part-way abandons it
+});
+function awayStart() { const r = G.run; if (G.phase === 'play' && r && r.ranked && !r.done && !r.hiddenAt) { r.hiddenAt = Date.now(); saveRun(); } }
+function awayEnd() { const r = G.run; if (G.phase === 'play' && r && r.hiddenAt) { r.pausedMs = (r.pausedMs || 0) + Date.now() - r.hiddenAt; r.hiddenAt = null; saveRun(); } }
+document.addEventListener('visibilitychange', () => { if (document.hidden) awayStart(); else awayEnd(); });
+addEventListener('pagehide', awayStart);
+setInterval(() => {
+  if (G.phase !== 'play') return;
+  const now = performance.now();
+  if (!G.run.ranked && !document.hidden) G.run.elapsed += Math.min(1000, now - G.last);
+  G.last = now; $('time').textContent = fmt(total());
+}, 200);
+
+/* ================= today's board (only where the page can keep shared data) ================= */
+const LB = { db: null, user: null, uid: null, canWrite: null, rows: null, names: {}, loading: false, slow: false, error: false, posted: false, busy: false };
+/* on whatsgusupto.com the site's own server keeps results and the board */
+const API = {
+  key: null, name: null,
+  async init() {
+    let k = null; try { k = localStorage.getItem('gus-player'); } catch (e) {}
+    if (!k) {
+      const r = await fetch('/api/player', { method: 'POST' }); if (!r.ok) throw new Error('player');
+      const j = await r.json(); k = j.id + ':' + j.secret; try { localStorage.setItem('gus-player', k); } catch (e) {}
+    }
+    this.key = k; return k.split(':')[0];
+  },
+  async call(method, path, body) {
+    const r = await fetch('/api' + path, { method, headers: { 'x-player': this.key || '', 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+    if (!r.ok) { const e = new Error('api'); e.status = r.status; throw e; }
+    return r.json();
+  }
+};
+const snapOf = (id, v) => ({ id, exists: v !== undefined, data: () => v, metadata: { fromCache: false } });
+const apiDb = {
+  collection(p) {
+    return { limit: () => ({ get: async () => {
+      if (p === 'scores') {
+        const sd = String(todaySeed()), j = await API.call('GET', '/board?seed=' + sd);
+        for (const r of j.rows) if (r.name) LB.names[r.id] = { name: r.name };
+        return { metadata: { fromCache: false }, docs: j.rows.map(r => snapOf(r.id, { days: { [sd]: { ms: r.ms, found: r.found } } })) };
+      }
+      const j = await API.call('GET', '/results');
+      return { metadata: { fromCache: false }, docs: j.rows.map(r => snapOf(r.key, { kind: r.kind, seed: r.seed, ms: r.ms, found: r.found, wrong: r.wrong, hints: r.hints, at: +r.at })) };
+    } }) };
+  },
+  doc(p) {
+    return {
+      get: async () => snapOf(p, undefined),                 // the server keeps the first posted time anyway
+      set: async v => {
+        if (p.startsWith('scores/')) { const sd = String(todaySeed()), d = v.days && v.days[sd]; return d ? API.call('POST', '/board/' + sd, d) : null; }
+        return API.call('PUT', '/results/' + p.split('/').pop(), v);
+      }
+    };
+  }
+};
+async function siteInit() {
+  let uid = await API.init();
+  try { const me = await API.call('GET', '/me'); API.name = me.name || null; }
+  catch (e) { if (e.status !== 401) throw e; try { localStorage.removeItem('gus-player'); } catch (x) {} uid = await API.init(); }
+  LB.db = apiDb; LB.user = { profiles: async () => LB.names }; LB.uid = uid; LB.canWrite = true;
+  syncInit(apiDb, uid); lbLoad();
+}
+async function lbInit() {
+  if (!(window.claude && window.claude.use)) { try { await siteInit(); } catch (e) { SYNC.state = 'error'; } return; }
+  if (!(window.claude && window.claude.use)) return;
+  try {
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db) return;
+    LB.db = db; LB.user = user || null;
+    if (user) { LB.uid = await user.id(); LB.canWrite = await user.can('data.write'); if (LB.uid) syncInit(db, LB.uid); }
+    lbLoad();
+  } catch (e) {}
+}
+async function lbLoad() {
+  if (!LB.db || LB.loading) return;
+  const seed = String(todaySeed());
+  LB.loading = true; LB.slow = false; LB.error = false; renderBoard();
+  const timer = setTimeout(() => { if (LB.loading) { LB.slow = true; renderBoard(); } }, 10000);
+  try {
+    const snap = await LB.db.collection('scores').limit(500).get();
+    const rows = [];
+    for (const d of snap.docs) { const v = d.data(), r = v && v.days && v.days[seed]; if (r && Number.isFinite(r.ms) && r.ms > 0) rows.push({ id: d.id, ms: r.ms, found: Number.isFinite(r.found) ? r.found : 5 }); }
+    rows.sort((a, b) => b.found - a.found || a.ms - b.ms);
+    LB.rows = rows; LB.posted = !!LB.uid && rows.some(r => r.id === LB.uid);
+    if (LB.user && rows.length) { try { LB.names = (await LB.user.profiles(rows.slice(0, 60).map(r => r.id))) || {}; } catch (e) {} }
+  } catch (e) { LB.error = true; }
+  clearTimeout(timer); LB.loading = false; LB.slow = false; renderBoard();
+}
+async function lbPost() {
+  if (API.key && !API.name) {
+    const n = ($('nick').value || '').trim();
+    if (!n) { $('nick').hidden = false; $('nick').focus(); return; }
+    try { const j = await API.call('PUT', '/name', { name: n }); API.name = j.name; } catch (e) { LB.postError = true; renderBoard(); return; }
+  }
+  const run = todayRun();
+  if (!run || !run.done || !LB.db || !LB.uid || LB.busy) return;
+  LB.busy = true; renderBoard();
+  try {
+    const ref = LB.db.doc('scores/' + LB.uid), seed = String(run.seed);
+    let snap = await ref.get();
+    if (!snap.exists && snap.metadata && snap.metadata.fromCache) { await new Promise(r => setTimeout(r, 1500)); snap = await ref.get(); }
+    const days = Object.assign({}, (snap.exists && snap.data().days) || {});
+    if (!days[seed]) days[seed] = { ms: run.ms, found: foundOf(run), wrong: run.wrong | 0, hints: hintCount(run), splits: run.splits.map(x => Math.round(x / 1000)), steps: run.hints.map(v => v === true ? 2 : v | 0), at: Date.now() };   // the first posted time stands
+    const keys = Object.keys(days).sort(); while (keys.length > 14) delete days[keys.shift()];
+    await ref.set({ days });
+    LB.busy = false; await lbLoad();
+  } catch (e) {
+    LB.busy = false;
+    if (e && e.code === 'invalid_argument') LB.canWrite = false; else LB.postError = true;
+    renderBoard();
+  }
+}
+function renderBoard() {
+  const box = $('board'), show = !!LB.db && !$('veil').hidden && $('veil').dataset.kind === 'today';
+  box.hidden = !show; if (!show) return;
+  const list = $('boardList'); list.textContent = '';
+  const run = todayRun(), mine = !!run && run.done, notes = [];
+  if (LB.rows) {
+    const me = LB.rows.findIndex(r => r.id === LB.uid);
+    const idx = LB.rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
+    for (const i of idx) {
+      const r = LB.rows[i], li = document.createElement('li');
+      const p = LB.names && LB.names[r.id];
+      const cells = [String(i + 1) + '.', r.id === LB.uid ? 'You' : (p && p.name) || 'Someone', (r.found < 5 ? r.found + '/5 \u00B7 ' : '') + fmt(r.ms)];
+      for (const t of cells) { const sp = document.createElement('span'); sp.textContent = t; li.appendChild(sp); }
+      if (r.id === LB.uid) li.className = 'me';
+      list.appendChild(li);
+    }
+    if (!LB.rows.length) notes.push('No times posted yet today.');
+  } else if (LB.loading) notes.push(LB.slow ? 'The board can\'t be reached yet.' : 'Loading the board\u2026');
+  else if (LB.error) notes.push('The board is unavailable right now.');
+  const canPost = mine && !!LB.uid && !LB.posted && LB.canWrite !== false && !!LB.rows;
+  $('nick').hidden = !(canPost && API.key && !API.name);
+  $('post').hidden = !canPost; $('post').disabled = LB.busy; $('post').textContent = LB.busy ? 'Posting\u2026' : 'Post my time';
+  if (LB.postError) notes.push('Your time could not be posted. Try again.');
+  if (canPost) notes.push(API.key ? (API.name ? 'Posting shows ' + API.name + ' and your time to everyone playing today.' : 'Pick a nickname; it shows next to your time for everyone playing today.') : 'Posting shows your name and time to everyone who can open this page.');
+  else if (mine && !LB.posted && LB.rows && (LB.canWrite === false || !LB.uid)) notes.push('Only people invited to this page as contributors can post a time.');
+  $('boardNote').textContent = notes.join(' ');
+}
+$('post').addEventListener('click', () => { LB.postError = false; lbPost(); });
+
+/* ================= boot ================= */
+function start(saved) {
+  resize();
+  const s = saved && saved.run;
+  if (validRun(s) && !s.done && genOk(s) && (!s.ranked || s.seed === todaySeed())) {
+    const mineNow = s.ranked ? (todayRun() || s) : s;                 // the stored ranked run wins over a stale copy
+    if (mineNow.done) showToday(); else { begin(mineNow, true); if (saved.view) { Object.assign(view, saved.view); clampView(); } }
+  } else showToday();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) { renderCache(); dirty = true; } }).catch(() => {});
+  dirty = true; requestAnimationFrame(loop); lbInit();
+}
+const hot = window.claude && window.claude.hot;
+if (hot && hot.snapshot) hot.snapshot(() => ({ run: G.run && G.phase === 'play' ? G.run : null, view: { x: view.x, y: view.y, s: view.s } }));
+if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+</script>
+</body>
+</html>

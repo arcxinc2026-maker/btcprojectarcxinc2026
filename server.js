@@ -1,0 +1,104 @@
+// What's Gus Up To? — serves the game and keeps players' results and the daily board.
+const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto');
+const { Pool } = require('pg');
+const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_URL && !/localhost|127\.0\.0\.1/.test(process.env.DATABASE_URL) ? { rejectUnauthorized: false } : false, max: 5 });
+const PUB = path.join(__dirname, 'public');
+
+async function migrate() {
+  await pool.query(`create table if not exists players (id text primary key, secret_hash text not null, name text, created timestamptz default now());
+    create table if not exists results (player text not null, key text not null, kind text not null, seed text not null, ms integer not null, found smallint not null, wrong smallint not null default 0, hints smallint not null default 0, at bigint not null, primary key (player, key));
+    create table if not exists scores (seed text not null, player text not null, ms integer not null, found smallint not null, wrong smallint, hints smallint, splits jsonb, steps jsonb, at bigint not null, primary key (seed, player));
+    create index if not exists scores_seed on scores (seed, found desc, ms);`);
+}
+const hash = s => crypto.createHash('sha256').update(s).digest('hex');
+const send = (res, code, body, type) => { res.writeHead(code, { 'content-type': type || 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(type ? body : JSON.stringify(body)); };
+const readBody = req => new Promise((ok, bad) => { let d = ''; req.on('data', c => { d += c; if (d.length > 20000) { bad(new Error('too big')); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { bad(e); } }); });
+const int = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null;
+const seedOk = s => /^\d{8}$/.test(s);
+const nearToday = s => { const now = Date.now(); for (const k of [-1, 0, 1]) { const d = new Date(now + k * 86400000); if (s === d.toISOString().slice(0, 10).replace(/-/g, '')) return true; } return false; };   // any player's local "today"
+
+const hits = new Map();                           // light rate limit per address
+function limited(req, bucket, max) {
+  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), k = bucket + ip, now = Date.now();
+  const h = (hits.get(k) || []).filter(t => now - t < 3600000); h.push(now); hits.set(k, h);
+  if (hits.size > 50000) hits.clear();
+  return h.length > max;
+}
+async function who(req) {
+  const m = /^([a-f0-9]{16}):([a-f0-9]{32})$/.exec(req.headers['x-player'] || '');
+  if (!m) return null;
+  const r = await pool.query('select id from players where id = $1 and secret_hash = $2', [m[1], hash(m[2])]);
+  return r.rows[0] ? m[1] : null;
+}
+
+async function api(req, res, url) {
+  const p = url.pathname, method = req.method;
+  if (p === '/api/player' && method === 'POST') {
+    if (limited(req, 'new', 30)) return send(res, 429, { error: 'slow down' });
+    const id = crypto.randomBytes(8).toString('hex'), secret = crypto.randomBytes(16).toString('hex');
+    await pool.query('insert into players (id, secret_hash) values ($1, $2)', [id, hash(secret)]);
+    return send(res, 200, { id, secret });
+  }
+  if (p === '/api/board' && method === 'GET') {
+    const seed = url.searchParams.get('seed') || '';
+    if (!seedOk(seed)) return send(res, 400, { error: 'seed' });
+    const r = await pool.query('select s.player as id, s.ms, s.found, p.name from scores s join players p on p.id = s.player where s.seed = $1 order by s.found desc, s.ms asc limit 200', [seed]);
+    return send(res, 200, { rows: r.rows });
+  }
+  const me = await who(req);
+  if (p === '/api/me' && method === 'GET') {
+    if (!me) return send(res, 401, { error: 'who' });
+    const r = await pool.query('select name from players where id = $1', [me]);
+    return send(res, 200, { id: me, name: r.rows[0] && r.rows[0].name });
+  }
+  if (!me) return send(res, 401, { error: 'who' });
+  if (limited(req, 'w', 3000)) return send(res, 429, { error: 'slow down' });
+  if (p === '/api/name' && method === 'PUT') {
+    const b = await readBody(req), name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
+    if (!name) return send(res, 400, { error: 'name' });
+    await pool.query('update players set name = $2 where id = $1', [me, name]);
+    return send(res, 200, { name });
+  }
+  if (p === '/api/results' && method === 'GET') {
+    const r = await pool.query('select key, kind, seed, ms, found, wrong, hints, at from results where player = $1 order by seed desc limit 800', [me]);
+    return send(res, 200, { rows: r.rows });
+  }
+  let m;
+  if ((m = /^\/api\/results\/(daily|archive)-(\d{8})$/.exec(p)) && method === 'PUT') {
+    const b = await readBody(req), ms = int(b.ms, 0, 864e5), found = int(b.found, 0, 5);
+    if (ms === null || found === null) return send(res, 400, { error: 'values' });
+    const vals = [me, m[1] + '-' + m[2], m[1], m[2], ms, found, int(b.wrong, 0, 999) || 0, int(b.hints, 0, 99) || 0, int(b.at, 0, 1e14) || Date.now()];
+    if (m[1] === 'daily') await pool.query('insert into results values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (player, key) do nothing', vals);   // a day's own result never changes
+    else await pool.query(`insert into results values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (player, key) do update set ms = excluded.ms, found = excluded.found, wrong = excluded.wrong, hints = excluded.hints, at = excluded.at
+      where excluded.found > results.found or (excluded.found = results.found and excluded.ms < results.ms)`, vals);
+    return send(res, 200, { ok: true });
+  }
+  if ((m = /^\/api\/board\/(\d{8})$/.exec(p)) && method === 'POST') {
+    if (!nearToday(m[1])) return send(res, 400, { error: 'only today' });
+    const b = await readBody(req), ms = int(b.ms, 20000, 864e5), found = int(b.found, 0, 5);
+    if (ms === null || found === null) return send(res, 400, { error: 'values' });
+    const arr = (v, n) => Array.isArray(v) ? v.slice(0, n).map(x => int(x, 0, 1e6) || 0) : [];
+    await pool.query('insert into scores values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (seed, player) do nothing',
+      [m[1], me, ms, found, int(b.wrong, 0, 999) || 0, int(b.hints, 0, 99) || 0, JSON.stringify(arr(b.splits, 5)), JSON.stringify(arr(b.steps, 5)), Date.now()]);
+    return send(res, 200, { ok: true });
+  }
+  return send(res, 404, { error: 'none' });
+}
+
+const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x');
+  try {
+    if (url.pathname === '/healthz') return send(res, 200, { ok: true });
+    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
+    const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
+    if (!/^[a-z0-9_.-]+$/i.test(file)) return send(res, 404, 'Not found', 'text/plain');
+    fs.readFile(path.join(PUB, file), (err, data) => {
+      if (err) return send(res, 404, 'Not found', 'text/plain');
+      res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': file === 'index.html' ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff' });
+      res.end(data);
+    });
+  } catch (e) { console.error(e); send(res, 500, { error: 'server' }); }
+}).listen(process.env.PORT || 3000, () => console.log('listening'));
+migrate().then(() => console.log('db ready'), e => console.error('db', e.message));
