@@ -1,0 +1,113 @@
+{
+ "timezone": "America/New_York",
+ "account": "whatsgusupto",
+ "reels": [
+  {
+   "date": "2026-12-19",
+   "file": "reels/nothide.mp4",
+   "caption": "Nothing unusual here. Inspect today's rooms. Link in bio.\n\n#seekandfind #puzzle #illustration"
+  },
+  {
+   "date": "2026-12-20",
+   "file": "reels/rounds.mp4",
+   "caption": "Three was being generous. Today's puzzle has five. Link in bio.\n\n#seekandfind #puzzle #braingame"
+  },
+  {
+   "date": "2026-12-21",
+   "file": "reels/collapse.mp4",
+   "caption": "I expected better. Try today's puzzle yourself. Link in bio.\n\n#seekandfind #puzzle #relatable"
+  },
+  {
+   "date": "2026-12-22",
+   "file": "reels/liar.mp4",
+   "caption": "I prefer to keep to myself. Apparently not. Find today's five hidden things. Link in bio.\n\n#seekandfind #puzzle #illustration"
+  },
+  {
+   "date": "2026-12-23",
+   "file": "reels/unsee.mp4",
+   "caption": "It wasn't particularly well hidden. There are five more today. Link in bio.\n\n#seekandfind #puzzle #findthepenguin"
+  },
+  {
+   "date": "2026-12-24",
+   "file": "reels/changed2.mp4",
+   "caption": "Something moved. It wasn't me. Find what else is hiding today. Link in bio.\n\n#spotthedifference #seekandfind #puzzle"
+  },
+  {
+   "date": "2026-12-25",
+   "file": "reels/nothide2.mp4",
+   "caption": "Nothing to see here. Five things to find today. Link in bio.\n\n#seekandfind #puzzle #christmas"
+  },
+  {
+   "date": "2026-12-26",
+   "file": "reels/rounds2.mp4",
+   "caption": "The parrot was rude. Today's puzzle has five more. Link in bio.\n\n#seekandfind #puzzle #braingame"
+  },
+  {
+   "date": "2026-12-27",
+   "file": "reels/liar2.mp4",
+   "caption": "Quiet weekend. Allegedly. Find today's five hidden things. Link in bio.\n\n#seekandfind #puzzle #illustration"
+  },
+  {
+   "date": "2026-12-28",
+   "file": "reels/unsee2.mp4",
+   "caption": "Some guests are very good at blending in. Five more today. Link in bio.\n\n#seekandfind #puzzle #findtheparrot"
+  }
+ ],
+ "feed": [
+  {
+   "date": "2026-12-19",
+   "file": "feed/b06_party.jpg",
+   "caption": "Gus is hosting. He was not consulted.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-20",
+   "file": "feed/b01_tree.jpg",
+   "caption": "The tree is up. Mostly vertical.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-21",
+   "file": "feed/b02_lights.jpg",
+   "caption": "Gus has untangled the lights. Spiritually, he has not.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-22",
+   "file": "feed/b11_wrapping.jpg",
+   "caption": "Every present is a different shape now.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-23",
+   "file": "feed/b05_carols.jpg",
+   "caption": "Carollers. Gus is pretending not to be home.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-24",
+   "file": "feed/b07_christmas_eve.jpg",
+   "caption": "Christmas Eve. Everything is under control.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-25",
+   "file": "feed/b08_christmas_morning.jpg",
+   "caption": "Merry Christmas from Gus. He is trying his best.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-26",
+   "file": "feed/b09_cocoa.jpg",
+   "caption": "Recovery day. Cocoa is involved.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-27",
+   "file": "feed/b03_powercut.jpg",
+   "caption": "The power went out. Gus is calling it a feature.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-28",
+   "file": "feed/b12_tv.jpg",
+   "caption": "Gus has seen this episode. He is watching it anyway.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  },
+  {
+   "date": "2026-12-31",
+   "file": "feed/b10_newyears_eve.jpg",
+   "caption": "Gus has one resolution. He is keeping it to himself.\n\nNew puzzle daily, link in bio. #seekandfind #dailypuzzle #illustration"
+  }
+ ]
+}
