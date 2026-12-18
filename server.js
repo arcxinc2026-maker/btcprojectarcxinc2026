@@ -90,7 +90,7 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
     if (url.pathname === '/healthz') return send(res, 200, { ok: true });
-    if (url.pathname.startsWith('/api/')) return await api(req, res, url);
+    if (url.pathname.startsWith('/api/')) { if (!ready) return send(res, 503, { error: 'starting' }); return await api(req, res, url); }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
     if (!/^[a-z0-9_.-]+$/i.test(file)) return send(res, 404, 'Not found', 'text/plain');
@@ -101,4 +101,10 @@ http.createServer(async (req, res) => {
     });
   } catch (e) { console.error(e); send(res, 500, { error: 'server' }); }
 }).listen(process.env.PORT || 3000, () => console.log('listening'));
-migrate().then(() => console.log('db ready'), e => console.error('db', e.message));
+let ready = false;
+(async function boot() {                          // the database can still be starting when the server comes up
+  for (let i = 0; !ready; i++) {
+    try { await migrate(); ready = true; console.log('db ready'); }
+    catch (e) { console.error('db not ready yet:', e.message); await new Promise(r => setTimeout(r, Math.min(30000, 2000 * (i + 1)))); }
+  }
+})();
