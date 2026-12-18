@@ -5,5 +5,6 @@
 3. Click the "Post" link under "Create new" (sidebar), find the hidden file input inside the "Create new post" dialog and upload the file with the file_upload tool (files must be under 3.8 MB; they are).
 4. Crop step: open the crop-size button (bottom-left of the preview) and choose "Original" so nothing is cut off. Click Next, Next.
 5. Click the "Add a caption..." box, type the caption (use shift+Return for the blank line), click "Share", wait until "Your post/reel has been shared." appears.
-6. Report what was posted, with the caption's first line.
-Do not post anything not in schedule.json, do not follow/unfollow, comment or message anyone.
+6. REELS ONLY: keep Reels off the profile grid (the grid is for Gus scenes only). Open https://www.instagram.com/whatsgusupto/reels/, open the newest Reel, click "More options" (the ... button). If the menu shows "Remove from profile grid", click it and wait for the "Removed from profile grid" toast. If it shows "Add to profile grid", it is already off the grid: click Cancel. Never remove feed pictures from the grid.
+7. Report what was posted, with the caption's first line (and, for a Reel, that it is off the grid).
+Do not post anything not in schedule.json, do not follow/unfollow, comment or message anyone, and do not delete anything.
