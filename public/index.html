@@ -89,7 +89,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 </style>
 <canvas id="cv" aria-label="Ten weeks of Gus's days. Drag to move around and pinch or use the zoom buttons to look closer."></canvas>
 <div class="hud top">
-  <div class="chip" id="exChip" hidden><div><small>Gus’s secret puzzles</small><b id="exSecrets">Solved 0/2</b><small id="exTip"></small></div></div>
+  <div class="chip" id="exChip" hidden><div><small>Explorer mode</small><b id="exSecrets">Secret puzzles 0/2</b><small id="exTip"></small></div></div>
   <div class="chip" id="findChip" hidden>
     <canvas id="icon" width="104" height="104"></canvas>
     <div><small id="findN">Find 1 of 5</small><b id="findName">&nbsp;</b><span id="whereTxt"></span><div class="pips" id="pips"></div><span id="hintTxt"></span></div>
@@ -212,7 +212,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
       <button class="btn" id="b3" type="button" hidden>Look around</button>
     </div>
     <div class="links" id="more">
-      <button class="link" id="bExp" type="button" data-act="explore">Secret puzzles</button>
+      <button class="link" id="bExp" type="button" data-act="explore">Explorer mode</button>
       <button class="link" id="bArch" type="button" data-act="archive">Past puzzles</button>
       <button class="link" id="bStats" type="button" data-act="stats">My results</button>
     </div>
@@ -1525,7 +1525,7 @@ function card(kind) {
   $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : st === 'resume' ? '' : 'Today: ' + medalLine(todaySeed()) + '.';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
   if (practice && done) { set('b1', 'Back to today\'s puzzle', 'today'); set('b2', run.archive ? 'More past puzzles' : 'Another practice', run.archive ? 'archive' : 'practice'); set('b3', 'See the scenes', 'look'); }
-  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Today\u2019s secret puzzles', 'explore'); set('b3', 'Practice', 'practice'); }
+  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Explorer mode', 'explore'); set('b3', 'Practice', 'practice'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
   else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Practice first', 'practice'); set('b3'); }
   $('veil').hidden = false; renderBoard();
@@ -1974,7 +1974,7 @@ const EXPL = (() => {
     for (const v of Object.values(sec())) { const e = j[v.id] || (j[v.id] = { n: 0, best: 0 }); e.n++; if (!e.best || v.ms < e.best) e.best = v.ms; }
     for (const [id, o] of Object.entries(old)) { if (!o || !o.n) continue; const e = j[id] || (j[id] = { n: 0, best: 0 }); e.n = Math.max(e.n, o.n); if (o.best && (!e.best || o.best < e.best)) e.best = o.best; }
     for (const id of Object.keys(j)) if (old[id] && old[id].snap) j[id].snap = old[id].snap; return j; };
-  function chip() { $('exSecrets').textContent = 'Solved ' + done().length + '/2'; $('exTip').textContent = done().length >= 2 ? 'Both solved. Two new puzzles tomorrow.' : 'Two hidden in Gus\u2019s flat. Find the glow, or tap here.'; }
+  function chip() { $('exSecrets').textContent = 'Secret puzzles ' + done().length + '/2'; $('exTip').textContent = done().length >= 2 ? 'Both solved. Two new puzzles tomorrow.' : 'Two hidden in Gus\u2019s flat. Find the glow, or tap here.'; }
   function enter() {
     audioWake(); const seed = todaySeed(); W = null; loadWorld(exSeed());
     W.targets.forEach(t => { t.found = false; }); setOpened([]); G.run = null; G.phase = 'explore';
