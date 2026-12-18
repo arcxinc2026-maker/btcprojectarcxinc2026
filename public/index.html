@@ -627,7 +627,7 @@ function drawRoom(c, r) {
     ACTS[act](c, R, x, y, fy);
     if (r.day.stranger) stranger(c, x + 210, fy);
     if (d > CAT_DAY && !['cat', 'catread'].includes(act)) { const k = Math.min(1, 0.6 + (d - CAT_DAY) / 60); const spot = [[x + 92, fy - 34], [x + 150, fy - 32], [x + 60, fy - 1], [x + 186, fy - 39]][d % 4]; c.save(); c.translate(spot[0], spot[1]); c.scale(k, k); pen(c); gingerCat(c, 0, 0, d % 2 === 0); c.restore(); }
-    for (const it of r.items) { c.save(); c.translate(x + SLOTS[it.slot], fy + 1); c.scale(1.7, 1.7); pen(c); SPECIALS[it.id].draw(c, 0, 0, mulberry32(r.seed + it.slot), it.tint); c.restore(); }
+    for (const it of r.items) { c.save(); c.translate(x + SLOTS[it.slot], fy + 1); c.scale(1.7, 1.7); pen(c); SPECIALS[it.id].draw(c, 0, 0, looks(it.id), it.tint); c.restore(); }
     if (time === 'night') { c.fillStyle = 'rgba(18,24,58,.34)'; c.fillRect(x, y, RW, RH); if (lampOn) { const g = c.createRadialGradient(x + 130, fy - 84, 4, x + 130, fy - 84, 90); g.addColorStop(0, 'rgba(255,220,140,.3)'); g.addColorStop(1, 'rgba(255,220,140,0)'); c.fillStyle = g; c.fillRect(x, y, RW, RH); } }
     else if (time === 'evening') { c.fillStyle = 'rgba(240,140,70,.1)'; c.fillRect(x, y, RW, RH); }
     CUR_FIT = 'everyday';
@@ -927,13 +927,14 @@ function openRoom(r) {
   dirty = true;
 }
 let iconTmp = null;
+const looks = id => mulberry32([...id].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7));
 function drawIcon(id, shadow) {
   const ic = $('icon'), c = ic.getContext('2d'), S = SPECIALS[id];
   c.setTransform(1, 0, 0, 1, 0, 0); c.fillStyle = '#f6cf5a'; c.fillRect(0, 0, 104, 104); c.fillStyle = '#a88a3a'; c.fillRect(0, 92, 104, 12);
   if (!iconTmp) { iconTmp = document.createElement('canvas'); iconTmp.width = iconTmp.height = 104; }
   const t = iconTmp.getContext('2d'), k = Math.min(4.6, 80 / S.h);
   t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'source-over'; t.clearRect(0, 0, 104, 104);
-  t.setTransform(k, 0, 0, k, 52, 92); pen(t); S.draw(t, 0, 0, mulberry32(4));
+  t.setTransform(k, 0, 0, k, 52, 92); pen(t); S.draw(t, 0, 0, looks(id));
   if (shadow) { t.setTransform(1, 0, 0, 1, 0, 0); t.globalCompositeOperation = 'source-in'; t.fillStyle = '#2a2f48'; t.fillRect(0, 0, 104, 104); }
   c.drawImage(iconTmp, 0, 0);
 }
