@@ -13,7 +13,8 @@ async function migrate() {
     create index if not exists scores_seed on scores (seed, found desc, ms);
     create table if not exists visits (day text not null, src text not null, n integer not null default 0, primary key (day, src));
     create table if not exists visitors (day text not null, h text not null, src text not null, primary key (day, h));
-    create table if not exists events (day text not null, name text not null, n integer not null default 0, primary key (day, name));`);
+    create table if not exists events (day text not null, name text not null, n integer not null default 0, primary key (day, name));
+    create table if not exists owners (player text primary key);`);
 }
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 // everyone gets a nickname of their own, so nobody has to type a name to be on the board
@@ -40,28 +41,32 @@ function sourceOf(req, url) {
   if (ref) { try { return new URL(ref).hostname.replace(/^www\./, '').slice(0, 30); } catch (e) { return 'other'; } }
   return 'direct';
 }
+const isOwner = req => /(?:^|;\s*)gus_me=1(?:;|$)/.test(req.headers.cookie || '');
+const ownerSeen = new Set();
+function markOwner(id) { if (!id || ownerSeen.has(id)) return; ownerSeen.add(id); pool.query('insert into owners values ($1) on conflict do nothing', [id]).catch(() => {}); }
 const SALT = hash('visitors:' + (process.env.DATABASE_URL || crypto.randomBytes(16).toString('hex')));   // stable across restarts, never stored
 function countVisit(req, url) {
-  if (!ready) return; const ua = req.headers['user-agent'] || ''; if (!ua || BOT.test(ua)) return;
+  if (!ready || isOwner(req)) return; const ua = req.headers['user-agent'] || ''; if (!ua || BOT.test(ua)) return;
   const day = nyDay(), src = sourceOf(req, url), ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
   const h = hash(SALT + day + ip + ua).slice(0, 16);
   pool.query('insert into visits values ($1,$2,1) on conflict (day, src) do update set n = visits.n + 1', [day, src]).catch(() => {});
   pool.query('insert into visitors values ($1,$2,$3) on conflict do nothing', [day, h, src]).catch(() => {});
 }
-async function statsPage(res) {
+async function statsPage(res, req, key) {
   const q = async (sql, a) => (await pool.query(sql, a)).rows;
   const since = new Date(Date.now() - 20 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
-  const [views, uniq, srcs, newp, daily, past, secret, evs, back, backAll] = await Promise.all([
+  const [views, uniq, srcs, newp, daily, past, secret, evs, back, backAll, own] = await Promise.all([
     q('select day, sum(n)::int as n from visits where day >= $1 group by day', [since]),
     q('select day, count(*)::int n from visitors where day >= $1 group by day', [since]),
     q('select src, count(*)::int n from visitors where day >= $1 group by src order by n desc limit 12', [since]),
-    q("select to_char(created at time zone 'America/New_York', 'YYYYMMDD') as day, count(*)::int n from players group by 1 having to_char(created at time zone 'America/New_York', 'YYYYMMDD') >= $1", [since]),
-    q("select seed as day, count(*)::int n from scores where seed >= $1 group by seed", [since]),
-    q("select to_char(to_timestamp(r.\"at\" / 1000) at time zone 'America/New_York', 'YYYYMMDD') as day, count(*)::int n from results r where r.kind = 'archive' and r.\"at\" > 0 group by 1", []),
-    q("select seed as day, count(*)::int n from results where kind = 'secret' and seed >= $1 group by seed", [since]),
+    q("select to_char(created at time zone 'America/New_York', 'YYYYMMDD') as day, count(*)::int n from players where id not in (select player from owners) group by 1 having to_char(created at time zone 'America/New_York', 'YYYYMMDD') >= $1", [since]),
+    q("select seed as day, count(*)::int n from scores where seed >= $1 and player not in (select player from owners) group by seed", [since]),
+    q("select to_char(to_timestamp(r.\"at\" / 1000) at time zone 'America/New_York', 'YYYYMMDD') as day, count(*)::int n from results r where r.kind = 'archive' and r.\"at\" > 0 and r.player not in (select player from owners) group by 1", []),
+    q("select seed as day, count(*)::int n from results where kind = 'secret' and seed >= $1 and player not in (select player from owners) group by seed", [since]),
     q('select day, name, n from events where day >= $1', [since]),
-    q('select s.seed as day, count(*)::int n from scores s where s.seed >= $1 and exists (select 1 from scores o where o.player = s.player and o.seed < s.seed) group by s.seed', [since]),
-    q('select count(*)::int n from (select player from scores group by player having count(*) >= 2) t', [])]);
+    q('select s.seed as day, count(*)::int n from scores s where s.seed >= $1 and s.player not in (select player from owners) and exists (select 1 from scores o where o.player = s.player and o.seed < s.seed) group by s.seed', [since]),
+    q('select count(*)::int n from (select player from scores where player not in (select player from owners) group by player having count(*) >= 2) t', []),
+    q('select count(*)::int n from owners', [])]);
   const map = rows => Object.fromEntries(rows.map(r => [r.day, r.n]));
   const V = map(views), U = map(uniq), N = map(newp), D = map(daily), P = map(past), S = map(secret), B = map(back);
   const ev = name => Object.fromEntries(evs.filter(r => r.name === name).map(r => [r.day, r.n])), ST = ev('start'), SH = ev('share');
@@ -74,6 +79,7 @@ async function statsPage(res) {
 .k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px}.k div{border:1.5px solid #151a2e;border-radius:4px;padding:10px;background:#fff8dc}.k b{display:block;font-size:26px}
 table{border-collapse:collapse;width:100%;background:#fff8dc;margin-bottom:18px}td,th{border-bottom:1px solid #d9cfb4;padding:7px 6px;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:12px;text-transform:uppercase;color:#555}</style></head><body>
 <h1>What's Gus Up To? traffic</h1><p>Days are New York time. Visitors are counted once per device per day; bots are left out. Updated when you reload.</p>
+<p style="background:#fff8dc;border:1.5px solid #151a2e;border-radius:4px;padding:10px;color:#151a2e">${isOwner(req) ? '<b>This device is marked as yours.</b> Your visits and games here are left out.' : '<b>This device isn\u2019t marked as yours yet.</b> <a href="/stats?key=' + encodeURIComponent(key) + '&mine=1">Mark it as mine</a> so your own visits and games don\u2019t count.'}<br>${own[0].n} of your players left out so far. Open this link once on every phone and browser you use, including inside Instagram.</p>
 <div class="k"><div><b>${U[days[0]] || 0}</b>visitors today</div><div><b>${sum(U, wk)}</b>visitors, last 7 days</div><div><b>${D[days[0]] || 0}</b>finished today's puzzle</div><div><b>${sum(N, wk)}</b>new players, last 7 days</div><div><b>${(backAll[0] && backAll[0].n) || 0}</b>players who came back a second day</div><div><b>${sum(SH, wk)}</b>results shared, last 7 days</div></div>
 <table><tr><th>Day</th><th>Visitors</th><th>Page loads</th><th>New players</th><th>Daily started</th><th>Daily finished</th><th>Came back</th><th>Shared</th><th>Past puzzles</th><th>Secret puzzles</th></tr>
 ${days.map(d => `<tr><td>${fmtDay(d)}</td><td>${U[d] || 0}</td><td>${V[d] || 0}</td><td>${N[d] || 0}</td><td>${ST[d] || 0}</td><td>${D[d] || 0}</td><td>${B[d] || 0}</td><td>${SH[d] || 0}</td><td>${P[d] || 0}</td><td>${S[d] || 0}</td></tr>`).join('')}</table>
@@ -108,6 +114,7 @@ async function api(req, res, url) {
     if (limited(req, 'new', 300)) return send(res, 429, { error: 'slow down' });
     const id = crypto.randomBytes(8).toString('hex'), secret = crypto.randomBytes(16).toString('hex');
     await pool.query('insert into players (id, secret_hash) values ($1, $2)', [id, hash(secret)]);
+    if (isOwner(req)) markOwner(id);
     return send(res, 200, { id, secret });
   }
   if (p === '/api/board' && method === 'GET') {
@@ -122,6 +129,7 @@ async function api(req, res, url) {
     return send(res, 200, { rows: r.rows });
   }
   const me = await who(req);
+  if (me && isOwner(req)) markOwner(me);
   if (p === '/api/me' && method === 'GET') {
     if (!me) return send(res, 401, { error: 'who' });
     const r = await pool.query('select name from players where id = $1', [me]);
@@ -141,7 +149,7 @@ async function api(req, res, url) {
   }
   let m;
   if ((m = /^\/api\/event\/(start|share)$/.exec(p)) && method === 'POST') {            // growth counts only: a ranked run begun, a result shared
-    await pool.query('insert into events values ($1,$2,1) on conflict (day, name) do update set n = events.n + 1', [nyDay(), m[1]]);
+    if (!isOwner(req)) await pool.query('insert into events values ($1,$2,1) on conflict (day, name) do update set n = events.n + 1', [nyDay(), m[1]]);
     return send(res, 200, { ok: true });
   }
   if ((m = /^\/api\/results\/(daily|archive)-(\d{8})$/.exec(p)) && method === 'PUT') {
@@ -202,7 +210,10 @@ http.createServer(async (req, res) => {
     if (url.pathname === '/stats') {                                       // private traffic page: /stats?key=...
       const key = process.env.STATS_KEY || '';
       if (!key || url.searchParams.get('key') !== key || !ready) return send(res, 404, 'Not found', 'text/plain');
-      return await statsPage(res);
+      if (url.searchParams.get('mine') === '1') {                           // mark this browser as the owner's for five years
+        res.writeHead(302, { 'set-cookie': 'gus_me=1; Path=/; Max-Age=157680000; Secure; SameSite=Lax', location: '/?mine=1' }); return res.end();
+      }
+      return await statsPage(res, req, key);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
