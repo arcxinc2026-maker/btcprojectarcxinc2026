@@ -8,3 +8,6 @@
 6. REELS ONLY: keep Reels off the profile grid (the grid is for Gus scenes only). Open https://www.instagram.com/whatsgusupto/reels/, open the newest Reel, click "More options" (the ... button). If the menu shows "Remove from profile grid", click it and wait for the "Removed from profile grid" toast. If it shows "Add to profile grid", it is already off the grid: click Cancel. Never remove feed pictures from the grid.
 7. Report what was posted, with the caption's first line (and, for a Reel, that it is off the grid).
 Do not post anything not in schedule.json, do not follow/unfollow, comment or message anyone, and do not delete anything.
+
+## Character cards (the "cards" list)
+Square pictures of Gus or one object on a coloured background, drawn from the game. They are feed pictures and stay ON the grid. Post them exactly like a feed picture (steps 1-5 and 7, never step 6), using the "cards" list. The square crop Instagram offers is already right.
