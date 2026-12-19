@@ -1384,10 +1384,15 @@ function panel(which) {
   box.textContent = ''; box.hidden = false;
   const set = (id, label, a) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = a || ''; };
   if (which === 'archive') {
-    $('cardTitle').textContent = 'Past puzzles'; $('cardDate').textContent = 'Every day since the first one';
+    $('cardTitle').textContent = 'Puzzles'; $('cardDate').textContent = 'Today and every day before';
     const list = pastSeeds();
     if (!list.length) box.appendChild(el('p', '', 'No past puzzles yet. Come back tomorrow.'));
     const ul = el('ul', 'arch');
+    { const t = todaySeed(), r = todayRun(), a = st.arch[t], lv = levelOf(t);          // today first: the ranked run until it's done, then a free replay
+      const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; b.dataset.seed = t; if (!r || !r.done) b.dataset.ranked = '1';
+      b.appendChild(el('span', '', 'Today \u00B7 ' + lv.day.slice(0, 3))); b.appendChild(el('span', 'lvl', lv.word));
+      b.appendChild(el('span', 'res', !r ? 'Play' : !r.done ? 'Resume' : a ? 'Replay ' + fmt(a.ms) : 'Replay'));
+      li.appendChild(b); ul.appendChild(li); }
     for (const sd of list) {
       const h = st.hist[sd], a = st.arch[sd], rec = h || a, lv = levelOf(sd);
       const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; b.dataset.seed = sd;
@@ -1398,7 +1403,7 @@ function panel(which) {
       li.appendChild(b); ul.appendChild(li);
     }
     box.appendChild(ul);
-    $('cardNote').textContent = '\u2605 marks a result from the day itself. Past puzzles are timed but never ranked, and they do not count toward your streak.';
+    $('cardNote').textContent = '\u2605 marks a result from the day itself. Replays and past puzzles are timed but never ranked, and they do not count toward your streak.';
   } else {
     $('cardTitle').textContent = 'My results'; $('cardDate').textContent = 'Daily puzzles';
     const days = Object.entries(st.hist), full = days.filter(([, h]) => foundIn(h) === 5);
@@ -1478,7 +1483,7 @@ function calendar() {
   wrap.appendChild(key);
   return wrap;
 }
-$('panel').addEventListener('click', e => { const b = e.target.closest('.archBtn'); if (b) act('past', +b.dataset.seed); });
+$('panel').addEventListener('click', e => { const b = e.target.closest('.archBtn'); if (b) b.dataset.ranked ? act('ranked') : act('past', +b.dataset.seed); });
 function shareText(run) {
   const sq = { g: '\u{1F7E9}', y: '\u{1F7E8}', o: '\u{1F7E7}', r: '\u{1F7E5}' };
   const found = foundOf(run), hints = hintCount(run), m = medalOf(run.ms, found, run.seed), n = run.ranked ? streak() : 0, extra = [];
@@ -1525,9 +1530,12 @@ function card(kind) {
   $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : st === 'resume' ? '' : 'Today: ' + medalLine(todaySeed()) + '.';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
   if (practice && done) { set('b1', 'Back to today\'s puzzle', 'today'); set('b2', run.archive ? 'More past puzzles' : 'Another practice', run.archive ? 'archive' : 'practice'); set('b3', 'See the scenes', 'look'); }
-  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Explorer mode', 'explore'); set('b3', 'Practice', 'practice'); }
+  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Play past puzzles', 'archive'); set('b3', 'Explorer mode', 'explore'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
   else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Practice first', 'practice'); set('b3'); }
+  const big = [$('b2'), $('b3')].map(b => b.hidden ? '' : b.dataset.act);          // the small links never repeat a big button
+  set('bExp', big.includes('explore') ? (big.includes('practice') ? '' : 'Practice') : 'Explorer mode', big.includes('explore') ? 'practice' : 'explore');
+  set('bArch', big.includes('archive') ? '' : 'Past puzzles', 'archive');
   $('veil').hidden = false; renderBoard();
   $('b1').focus({ preventScroll: true });
 }
