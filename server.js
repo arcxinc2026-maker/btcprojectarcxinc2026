@@ -206,9 +206,10 @@ http.createServer(async (req, res) => {
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
-    if (!/^[a-z0-9_.-]+$/i.test(file)) return send(res, 404, 'Not found', 'text/plain');
+    const home = () => { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); res.end(); };   // a mistyped or mangled link still lands on the game
+    if (!/^[a-z0-9_.-]+$/i.test(file)) return home();
     const f = fileFor(file);
-    if (!f) return send(res, 404, 'Not found', 'text/plain');
+    if (!f) return home();
     if (file === 'index.html' && req.method === 'GET') countVisit(req, url);
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, { etag: f.etag }); return res.end(); }
     const ae = req.headers['accept-encoding'] || '', enc = /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null;
