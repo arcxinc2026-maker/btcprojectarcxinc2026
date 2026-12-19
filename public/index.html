@@ -834,7 +834,75 @@ function buildWorld(seed) {
     }
     return false;
   };
+  // hard clues: many kinds of landmark, each one resting for a few days after it's used, so the same clue doesn't come back day after day
+  const DAYNUM = seed > 19000000 ? Math.floor(Date.UTC(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100) / 864e5) : seed;
+  const hk = t => { let h = 2166136261; for (const ch of String(t)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+  const rested = key => (DAYNUM + hk(key)) % 3 === 0;                // each landmark is available one day in three
+  const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], NTH = ['first', 'second', 'third', 'fourth', 'fifth'];
+  const ACT_PAST = { tree: 'Gus put up the tree', lights: 'Gus hung the lights', wrap: 'Gus wrapped presents', carols: 'the carol singers came', gingerbread: 'Gus built a gingerbread house', cocoa: 'Gus made hot chocolate',
+    cook: 'Gus cooked a big dinner', read: 'Gus read all evening', paint: 'Gus painted', knit: 'Gus knitted', yoga: 'Gus did yoga', phone: 'Gus was stuck on the phone', coffee: 'Gus made coffee', jigsaw: 'Gus did a jigsaw',
+    dance: 'Gus danced', burnt: 'Gus burnt dinner', visit: 'Gus had company', nap: 'Gus napped', package: 'a parcel came', bake: 'Gus baked', kite: 'Gus flew a kite', mop: 'Gus mopped the floor', piano: 'Gus played the piano',
+    plants: 'Gus watered the plants', powercut: 'the power went out', stars: 'Gus watched the stars', tv: 'Gus watched TV' };
+  const anchors = [];                                                // [day index, name as written, key]
+  if (!practice && RDAY) {
+    for (const [d, name] of EVENTS) anchors.push([d, name, 'ev' + name]);
+    const monthOf = d => MONTHS[RDAY[d].m - 1];
+    for (let d = 0; d < rooms.length; d++) {                         // something Gus did only once that month
+      const a = STORY[d][0], ph = ACT_PAST[a]; if (!ph || EVENTS.some(([e]) => e === d)) continue;
+      if (STORY.filter((q, i) => q[0] === a && RDAY[i].m === RDAY[d].m).length === 1) anchors.push([d, ph + ' in ' + monthOf(d), 'act' + a + RDAY[d].m]);
+    }
+  }
   const hard = id => {
+    if (!practice && RDAY && R2() < 0.8) {
+      const kinds = shuffle(['near', 'near', 'weekday', 'calendar']);
+      for (const kind of kinds) for (let tries = 0; tries < 40; tries++) {
+        let d, clue, decoys;
+        if (kind === 'calendar') {                                   // "The second Thursday of November."
+          d = (R2() * rooms.length) | 0; const D = RDAY[d], nth = Math.ceil(D.d / 7), mlen = new Date(Date.UTC(D.y, D.m, 0)).getUTCDate();
+          const last = D.d + 7 > mlen, word = last && R2() < 0.5 ? 'last' : NTH[nth - 1], key = 'cal' + D.m + D.dow;
+          if (!rested(key) || usedEv.includes(key) || D.d - 7 * (nth - 1) < 1) continue;
+          const first = RDAY.findIndex(q => q.m === D.m && q.dow === D.dow); if (word !== 'last' && RDAY[first].d > 7) continue;   // the month's first ones must be in view
+          usedEv.push(key); clue = 'The ' + word + ' ' + WD[D.dow] + ' of ' + MONTHS[D.m - 1] + '.';
+          decoys = rooms.filter((r, i) => i !== d && RDAY[i].m === D.m && RDAY[i].dow === D.dow);
+        } else {
+          if (!anchors.length) break;
+          const [ev, name, key] = pickOne(anchors);
+          if (!rested(key) || usedEv.includes(key)) continue;
+          if (kind === 'near') {                                     // "Three days before the Christmas party."
+            const off = pickOne([-3, -2, -1, 1, 2, 3]); d = ev + off;
+            clue = { '-3': 'Three days before ', '-2': 'Two days before ', '-1': 'The day before ', '1': 'The day after ', '2': 'Two days after ', '3': 'Three days after ' }[off] + name + '.';
+            decoys = [-3, -2, -1, 0, 1, 2, 3].filter(k => k !== off).map(k => rooms[ev + k]);
+          } else {                                                   // "The first Saturday after Gus burnt dinner in November."
+            const after = R2() < 0.6, off = (after ? 1 : -1) * (1 + ((R2() * 6) | 0)); d = ev + off;
+            if (d < 0 || d >= rooms.length) continue;
+            clue = 'The ' + (after ? 'first ' : 'last ') + WD[RDAY[d].dow] + (after ? ' after ' : ' before ') + name + '.';
+            decoys = rooms.filter((r, i) => i !== d && Math.abs(i - ev) <= 9 && RDAY[i].dow === RDAY[d].dow);
+          }
+          if (d < 0 || d >= rooms.length) continue;
+          usedEv.push(key);
+        }
+        if (!lit(rooms[d]) || used.includes(rooms[d]) || !free(rooms[d]).length) { usedEv.pop(); continue; }
+        place(id, 'hard', rooms[d], clue);
+        scatter(id, shuffle(decoys.filter(r => r && free(r).length)));
+        return true;
+      }
+    }
+    const darkKinds = RDAY && !practice ? shuffle(['month', 'weekend', 'weekday']) : ['month'];
+    for (const kind of darkKinds) for (const s of shuffle(SEASONS.map((_, i) => i))) {          // after lights out
+      const key = 'dark' + kind + s; if (usedEv.includes(key) || (RDAY && !practice && !rested(key))) continue;
+      const pool = rooms.filter(r => r.dark && r.day.season === s && !used.includes(r) && free(r).length);
+      let room = null, clue = '';
+      if (kind === 'month') { room = shuffle(pool)[0]; clue = 'After lights out, in ' + seasonWord(s) + '.'; }
+      else if (kind === 'weekend') { room = shuffle(pool.filter(r => RDAY[r.d].dow === 0 || RDAY[r.d].dow === 6))[0]; clue = 'After lights out on a ' + seasonWord(s) + ' weekend.'; }
+      else { room = shuffle(pool)[0]; if (room) clue = 'After lights out on a ' + WD[RDAY[room.d].dow] + ' in ' + seasonWord(s) + '.'; }
+      if (!room) continue; usedEv.push(key);
+      place(id, 'hard', room, clue);
+      scatter(id, shuffle(rooms.filter(r => r !== room && r.dark && free(r).length)));
+      return true;
+    }
+    return medium(id);
+  };
+  const hardOld = id => {                                          // puzzles up to Dec 20 keep the clues they were played with
     if (!practice && EVENTS.length && R2() < 0.65) {
       for (let tries = 0; tries < 80; tries++) {
         const [ev, name] = pickOne(EVENTS), off = pickOne([-2, -1, 1, 2]), d = ev + off;
@@ -856,7 +924,7 @@ function buildWorld(seed) {
     }
     return medium(id);
   };
-  for (const tier of tiers) { const id = nextId(tier); (tier === 'easy' ? easy(id) || medium(withVars[vi++]) : tier === 'medium' ? medium(id) : hard(id)); }
+  for (const tier of tiers) { const id = nextId(tier); (tier === 'easy' ? easy(id) || medium(withVars[vi++]) : tier === 'medium' ? medium(id) : (seed >= 10000000 && seed < 20261221 ? hardOld(id) : hard(id))); }
   // plenty of other oddities, so every day has something to look at
   const rest = ids.filter(id => !targets.some(t => t.id === id));
   for (let i = 0; i < 40; i++) { const id = rest[i % rest.length], v = SPECIALS[id].vars, r = pickOne(rooms.filter(q => free(q).length > 1)); if (r) put(r, id, v && R2() < 0.5 ? pickOne(v) : null); }
