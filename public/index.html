@@ -137,8 +137,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .btn:focus-visible{outline-color:var(--alarm)}
 #copyOut{font:500 13px var(--body);width:100%;border:1.5px solid var(--ink);border-radius:3px;padding:8px;background:#fff8dc;color:var(--ink);resize:none}
 #copyOut[hidden]{display:none}
-#nick,#codeIn{font:500 16px var(--body);width:100%;border:1.5px solid var(--ink);border-radius:3px;padding:10px;background:#fff8dc;color:var(--ink)}
-#nick[hidden],#codeRow[hidden]{display:none}
+#codeIn{font:500 16px var(--body);width:100%;border:1.5px solid var(--ink);border-radius:3px;padding:10px;background:#fff8dc;color:var(--ink)}
+#codeRow[hidden]{display:none}
 </style>
 <style>
 #result{display:flex;flex-direction:column;gap:8px}
@@ -177,6 +177,11 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #challenge{font-weight:600;background:#fff3b0;border-radius:3px;padding:8px 10px;margin:0}
 #challenge:empty,#streak:empty,#cardNote:empty,#boardNote:empty,#resMeta:empty,#foundList:empty{display:none}
 #board{border-top:1.5px solid var(--ink);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+#boardHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#boardTabs{display:flex;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+#boardTabs button{font:600 13px var(--body);padding:5px 10px;border:0;background:transparent;color:var(--ink)}
+#boardTabs button.on{background:var(--ink);color:#f4ead0}
+#boardTabs[hidden]{display:none}
 #board h2{font-family:var(--display);font-weight:800;font-size:17px;margin:0}
 #boardList{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
 #boardList li{display:grid;grid-template-columns:2.2em 1fr auto;gap:8px;padding:4px 6px;border-radius:3px;font-variant-numeric:tabular-nums}
@@ -217,10 +222,9 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
       <button class="link" id="bStats" type="button" data-act="stats">My results</button>
     </div>
     <div id="board" hidden>
-      <h2>Today's board</h2>
+      <div id="boardHead"><h2>Leaderboard</h2><div id="boardTabs" role="tablist"><button type="button" data-tab="day" class="on">Today</button><button type="button" data-tab="week">This week</button></div></div>
       <ol id="boardList"></ol>
       <p class="fine" id="boardNote"></p>
-      <input id="nick" type="text" maxlength="24" placeholder="Your nickname" autocomplete="nickname" aria-label="Nickname for the board" hidden>
       <button class="btn" id="post" type="button" hidden>Post my time</button>
     </div>
   </div>
@@ -1593,7 +1597,7 @@ setInterval(() => {
 
 /* ================= today's board (only where the page can keep shared data) ================= */
 const BOARD_MIN = 5;
-const LB = { db: null, user: null, uid: null, canWrite: null, rows: null, names: {}, loading: false, slow: false, error: false, posted: false, busy: false };
+const LB = { db: null, user: null, uid: null, canWrite: null, rows: null, names: {}, loading: false, slow: false, error: false, posted: false, busy: false, tab: 'day', weekFn: null, week: null, weekBusy: false };
 /* on whatsgusupto.com the site's own server keeps results and the board */
 const API = {
   key: null, name: null,
@@ -1639,6 +1643,7 @@ async function siteInit() {
   try { const me = await API.call('GET', '/me'); API.name = me.name || null; }
   catch (e) { if (e.status !== 401) throw e; try { localStorage.removeItem('gus-player'); } catch (x) {} uid = await API.init(); }
   LB.db = apiDb; LB.user = { profiles: async () => LB.names }; LB.uid = uid; LB.canWrite = true;
+  LB.weekFn = () => API.call('GET', '/week?seed=' + todaySeed());
   syncInit(apiDb, uid); lbLoad();
 }
 async function lbInit() {
@@ -1668,11 +1673,6 @@ async function lbLoad() {
   clearTimeout(timer); LB.loading = false; LB.slow = false; renderBoard();
 }
 async function lbPost() {
-  if (API.key && !API.name) {
-    const n = ($('nick').value || '').trim();
-    if (!n) { $('nick').hidden = false; $('nick').focus(); return; }
-    try { const j = await API.call('PUT', '/name', { name: n }); API.name = j.name; } catch (e) { LB.postError = true; renderBoard(); return; }
-  }
   const run = todayRun();
   if (!run || !run.done || !LB.db || !LB.uid || LB.busy) return;
   LB.busy = true; renderBoard();
@@ -1696,11 +1696,27 @@ function renderBoard() {
   box.hidden = !show; if (!show) return;
   const list = $('boardList'); list.textContent = '';
   const run = todayRun(), mine = !!run && run.done, notes = [];
+  $('boardTabs').hidden = !LB.weekFn; if (!LB.weekFn) LB.tab = 'day';
+  for (const b of $('boardTabs').children) b.classList.toggle('on', b.dataset.tab === LB.tab);
+  if (LB.tab === 'week') {                                       // this week: medal points, so missing a day costs points, not everything
+    $('post').hidden = true;
+    if (!LB.week) { notes.push(LB.weekBusy ? 'Loading the week\u2026' : 'The week is unavailable right now.'); }
+    else {
+      const rows = LB.week, me = rows.findIndex(r => r.id === LB.uid);
+      if (!rows.length) notes.push('No one has finished a puzzle this week yet.');
+      const idx = rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
+      for (const i of idx) { const r = rows[i], li = document.createElement('li');
+        for (const t of [String(i + 1) + '.', r.id === LB.uid ? 'You' : r.name, r.pts + ' pts \u00B7 ' + r.days + (r.days === 1 ? ' day' : ' days')]) { const sp = document.createElement('span'); sp.textContent = t; li.appendChild(sp); }
+        if (r.id === LB.uid) li.className = 'me'; list.appendChild(li); }
+      notes.push('Gold 3 points, silver 2, bronze 1. Finish all seven days for 3 more. Resets every Monday.');
+    }
+    $('boardNote').textContent = notes.join(' '); return;
+  }
   if (LB.rows) {
     const me = LB.rows.findIndex(r => r.id === LB.uid);
     if (!LB.rows.length) notes.push('No times posted yet today. Be the first.');
     if (me >= 0 && LB.rows.length > 1) notes.push('You beat ' + Math.round(100 * (LB.rows.length - 1 - me) / (LB.rows.length - 1)) + '% of today\'s players.');
-    const idx = LB.rows.slice(0, 5).map((_, i) => i); if (me >= 5) idx.push(me);
+    const idx = LB.rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) {
       const r = LB.rows[i], li = document.createElement('li');
       const p = LB.names && LB.names[r.id];
@@ -1712,14 +1728,17 @@ function renderBoard() {
   } else if (LB.loading) notes.push(LB.slow ? 'The board can\'t be reached yet.' : 'Loading the board\u2026');
   else if (LB.error) notes.push('The board is unavailable right now.');
   const canPost = mine && !!LB.uid && !LB.posted && LB.canWrite !== false && !!LB.rows;
-  $('nick').hidden = !(canPost && API.key && !API.name);
-  $('post').hidden = !canPost; $('post').disabled = LB.busy; $('post').textContent = LB.busy ? 'Posting\u2026' : 'Post my time';
+  if (canPost && API.key && !LB.busy && !LB.postError) setTimeout(lbPost, 0);          // every finished daily run goes on the board by itself
+  $('post').hidden = !(canPost && LB.postError); $('post').disabled = LB.busy; $('post').textContent = LB.busy ? 'Posting\u2026' : 'Post my time';
   if (LB.postError) notes.push('Your time could not be posted. Try again.');
-  if (canPost) notes.push(API.key ? (API.name ? 'Posting shows ' + API.name + ' and your time to everyone playing today.' : 'Pick a nickname; it shows next to your time for everyone playing today.') : 'Posting shows your name and time to everyone who can open this page.');
+  if (API.key && API.name && (LB.posted || canPost)) notes.push('You show up as ' + API.name + '.');
+  else if (canPost) notes.push('Posting shows your name and time to everyone who can open this page.');
   else if (mine && !LB.posted && LB.rows && (LB.canWrite === false || !LB.uid)) notes.push('Only people invited to this page as contributors can post a time.');
   $('boardNote').textContent = notes.join(' ');
 }
 $('post').addEventListener('click', () => { LB.postError = false; lbPost(); });
+$('boardTabs').addEventListener('click', async e => { const b = e.target.closest('button'); if (!b || b.dataset.tab === LB.tab) return; LB.tab = b.dataset.tab; renderBoard();
+  if (LB.tab === 'week' && LB.weekFn && !LB.weekBusy) { LB.weekBusy = true; renderBoard(); try { LB.week = (await LB.weekFn()).rows; } catch (x) { LB.week = null; } LB.weekBusy = false; renderBoard(); } });
 
 /* ================= boot ================= */
 function start(saved) {

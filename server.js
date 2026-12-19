@@ -13,6 +13,16 @@ async function migrate() {
     create index if not exists scores_seed on scores (seed, found desc, ms);`);
 }
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
+// everyone gets a nickname of their own, so nobody has to type a name to be on the board
+const NICK_A = ['Nosy', 'Curious', 'Sharp-Eyed', 'Peeking', 'Watchful', 'Sneaky', 'Eagle-Eyed', 'Quiet', 'Clever', 'Keen', 'Snooping', 'Night-Owl', 'Early-Bird', 'Patient', 'Lucky', 'Speedy'];
+const NICK_B = ['Neighbour', 'Window Watcher', 'Doorman', 'Concierge', 'Tenant', 'Lodger', 'Lookout', 'Snoop', 'Detective', 'Landlady', 'Porter', 'Upstairs', 'Downstairs', 'Super', 'Postie', 'Visitor'];
+const nick = id => { const h = hash('nick:' + id); return NICK_A[parseInt(h.slice(0, 2), 16) % 16] + ' ' + NICK_B[parseInt(h.slice(2, 4), 16) % 16] + ' ' + (10 + parseInt(h.slice(4, 8), 16) % 90); };
+// the weekly board: medal points per day (time limits scale with the day's difficulty, as in the game)
+const K = [1.6, 0.75, 1, 1, 1.15, 1.25, 1.4];
+const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
+const dayOf = s => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
+const pointsFor = (s, ms, found) => { if (found < 5) return 0; const k = K[dayOf(s).getUTCDay()]; return ms <= 240000 * k ? 3 : ms <= 420000 * k ? 2 : ms <= 720000 * k ? 1 : 0; };
+const weekCache = new Map();
 const send = (res, code, body, type) => { res.writeHead(code, { 'content-type': type || 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(type ? body : JSON.stringify(body)); };
 const readBody = req => new Promise((ok, bad) => { let d = ''; req.on('data', c => { d += c; if (d.length > 20000) { bad(new Error('too big')); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { bad(e); } }); });
 const int = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null;
@@ -48,6 +58,7 @@ async function api(req, res, url) {
     const c = boardCache.get(seed);
     if (c && Date.now() - c.at < 15000) return send(res, 200, c.body);
     const r = await pool.query('select s.player as id, s.ms, s.found, p.name from scores s join players p on p.id = s.player where s.seed = $1 order by s.found desc, s.ms asc limit 200', [seed]);
+    for (const row of r.rows) row.name = row.name || nick(row.id);
     if (boardCache.size > 500) boardCache.clear();
     boardCache.set(seed, { at: Date.now(), body: { rows: r.rows } });
     return send(res, 200, { rows: r.rows });
@@ -56,7 +67,7 @@ async function api(req, res, url) {
   if (p === '/api/me' && method === 'GET') {
     if (!me) return send(res, 401, { error: 'who' });
     const r = await pool.query('select name from players where id = $1', [me]);
-    return send(res, 200, { id: me, name: r.rows[0] && r.rows[0].name });
+    return send(res, 200, { id: me, name: (r.rows[0] && r.rows[0].name) || nick(me) });
   }
   if (!me) return send(res, 401, { error: 'who' });
   if (limited(req, 'w', 3000)) return send(res, 429, { error: 'slow down' });
@@ -87,6 +98,18 @@ async function api(req, res, url) {
       [me, 'secret-' + m[1] + '-' + m[2], 'secret', m[1], ms, which, int(b.at, 0, 1e14) || Date.now()]);
     return send(res, 200, { ok: true });
   }
+  if (p === '/api/week' && method === 'GET') {
+    const seed = url.searchParams.get('seed') || ''; if (!seedOk(seed) || !nearToday(seed)) return send(res, 400, { error: 'seed' });
+    const c = weekCache.get(seed); if (c && Date.now() - c.at < 60000) return send(res, 200, c.body);
+    const end = dayOf(seed), back = (end.getUTCDay() + 6) % 7, seeds = [];             // Monday up to the given day
+    for (let i = back; i >= 0; i--) seeds.push(ymd(new Date(end.getTime() - i * 864e5)));
+    const r = await pool.query('select s.player, s.seed, s.ms, s.found, p.name from scores s join players p on p.id = s.player where s.seed = any($1)', [seeds]);
+    const by = new Map();
+    for (const x of r.rows) { const e = by.get(x.player) || { id: x.player, name: x.name || nick(x.player), pts: 0, days: 0, ms: 0 }; e.pts += pointsFor(x.seed, x.ms, x.found); e.days++; e.ms += x.ms; by.set(x.player, e); }
+    const rows = [...by.values()].map(e => ({ ...e, pts: e.pts + (e.days >= 7 ? 3 : 0) })).sort((a, b) => b.pts - a.pts || b.days - a.days || a.ms - b.ms).slice(0, 300).map(({ ms, ...e }) => e);
+    const body = { from: seeds[0], to: seed, rows }; if (weekCache.size > 50) weekCache.clear(); weekCache.set(seed, { at: Date.now(), body });
+    return send(res, 200, body);
+  }
   if ((m = /^\/api\/board\/(\d{8})$/.exec(p)) && method === 'POST') {
     if (!nearToday(m[1])) return send(res, 400, { error: 'only today' });
     const b = await readBody(req), ms = int(b.ms, 20000, 864e5), found = int(b.found, 0, 5);
@@ -94,6 +117,7 @@ async function api(req, res, url) {
     const arr = (v, n) => Array.isArray(v) ? v.slice(0, n).map(x => int(x, 0, 1e6) || 0) : [];
     await pool.query('insert into scores values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (seed, player) do nothing',
       [m[1], me, ms, found, int(b.wrong, 0, 999) || 0, int(b.hints, 0, 99) || 0, JSON.stringify(arr(b.splits, 5)), JSON.stringify(arr(b.steps, 5)), Date.now()]);
+    boardCache.delete(m[1]); weekCache.clear();
     return send(res, 200, { ok: true });
   }
   return send(res, 404, { error: 'none' });
