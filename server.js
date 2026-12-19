@@ -10,7 +10,9 @@ async function migrate() {
   await pool.query(`create table if not exists players (id text primary key, secret_hash text not null, name text, created timestamptz default now());
     create table if not exists results (player text not null, key text not null, kind text not null, seed text not null, ms integer not null, found smallint not null, wrong smallint not null default 0, hints smallint not null default 0, at bigint not null, primary key (player, key));
     create table if not exists scores (seed text not null, player text not null, ms integer not null, found smallint not null, wrong smallint, hints smallint, splits jsonb, steps jsonb, at bigint not null, primary key (seed, player));
-    create index if not exists scores_seed on scores (seed, found desc, ms);`);
+    create index if not exists scores_seed on scores (seed, found desc, ms);
+    create table if not exists visits (day text not null, src text not null, n integer not null default 0, primary key (day, src));
+    create table if not exists visitors (day text not null, h text not null, src text not null, primary key (day, h));`);
 }
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 // everyone gets a nickname of their own, so nobody has to type a name to be on the board
@@ -23,6 +25,57 @@ const ymd = d => d.toISOString().slice(0, 10).replace(/-/g, '');
 const dayOf = s => new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
 const pointsFor = (s, ms, found) => { if (found < 5) return 0; const k = K[dayOf(s).getUTCDay()]; return ms <= 240000 * k ? 3 : ms <= 420000 * k ? 2 : ms <= 720000 * k ? 1 : 0; };
 const weekCache = new Map();
+// traffic: counts of game page loads by day and source. No IPs are kept: a visitor is a salted one-way hash that changes every day.
+const nyDay = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
+const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp|curl|wget|python|headless|monitor|render/i;
+function sourceOf(req, url) {
+  const ua = req.headers['user-agent'] || '', ref = req.headers['referer'] || '', utm = (url.searchParams.get('utm_source') || '').toLowerCase();
+  if (utm) return utm.slice(0, 20);
+  if (/Instagram/.test(ua) || /instagram\.com/.test(ref)) return 'instagram';
+  if (/FBAN|FBAV/.test(ua) || /facebook\.com/.test(ref)) return 'facebook';
+  if (/musical_ly|TikTok|BytedanceWebview/i.test(ua) || /tiktok\.com/.test(ref)) return 'tiktok';
+  if (/google\./.test(ref)) return 'google';
+  if (/whatsgusupto\.com/.test(ref)) return 'internal';
+  if (ref) { try { return new URL(ref).hostname.replace(/^www\./, '').slice(0, 30); } catch (e) { return 'other'; } }
+  return 'direct';
+}
+const SALT = hash('visitors:' + (process.env.DATABASE_URL || crypto.randomBytes(16).toString('hex')));   // stable across restarts, never stored
+function countVisit(req, url) {
+  if (!ready) return; const ua = req.headers['user-agent'] || ''; if (!ua || BOT.test(ua)) return;
+  const day = nyDay(), src = sourceOf(req, url), ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+  const h = hash(SALT + day + ip + ua).slice(0, 16);
+  pool.query('insert into visits values ($1,$2,1) on conflict (day, src) do update set n = visits.n + 1', [day, src]).catch(() => {});
+  pool.query('insert into visitors values ($1,$2,$3) on conflict do nothing', [day, h, src]).catch(() => {});
+}
+async function statsPage(res) {
+  const q = async (sql, a) => (await pool.query(sql, a)).rows;
+  const since = new Date(Date.now() - 20 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
+  const [views, uniq, srcs, newp, daily, past, secret] = await Promise.all([
+    q('select day, sum(n)::int as n from visits where day >= $1 group by day', [since]),
+    q('select day, count(*)::int n from visitors where day >= $1 group by day', [since]),
+    q('select src, count(*)::int n from visitors where day >= $1 group by src order by n desc limit 12', [since]),
+    q("select to_char(created at time zone 'America/New_York', 'YYYYMMDD') as day, count(*)::int n from players group by 1 having to_char(created at time zone 'America/New_York', 'YYYYMMDD') >= $1", [since]),
+    q("select seed as day, count(*)::int n from scores where seed >= $1 group by seed", [since]),
+    q("select to_char(to_timestamp(r.\"at\" / 1000) at time zone 'America/New_York', 'YYYYMMDD') as day, count(*)::int n from results r where r.kind = 'archive' and r.\"at\" > 0 group by 1", []),
+    q("select seed as day, count(*)::int n from results where kind = 'secret' and seed >= $1 group by seed", [since])]);
+  const map = rows => Object.fromEntries(rows.map(r => [r.day, r.n]));
+  const V = map(views), U = map(uniq), N = map(newp), D = map(daily), P = map(past), S = map(secret);
+  const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, ''));
+  const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+  const fmtDay = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const sum = (o, list) => list.reduce((a, d) => a + (o[d] || 0), 0), wk = days.slice(0, 7);
+  const html = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Gus traffic</title>
+<style>body{font:15px -apple-system,system-ui,sans-serif;background:#f4ead0;color:#151a2e;margin:0;padding:18px;max-width:720px}h1{font-size:24px;margin:0 0 4px}p{margin:4px 0 14px;color:#555}
+.k{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px}.k div{border:1.5px solid #151a2e;border-radius:4px;padding:10px;background:#fff8dc}.k b{display:block;font-size:26px}
+table{border-collapse:collapse;width:100%;background:#fff8dc;margin-bottom:18px}td,th{border-bottom:1px solid #d9cfb4;padding:7px 6px;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:12px;text-transform:uppercase;color:#555}</style></head><body>
+<h1>What's Gus Up To? traffic</h1><p>Days are New York time. Visitors are counted once per device per day; bots are left out. Updated when you reload.</p>
+<div class="k"><div><b>${U[days[0]] || 0}</b>visitors today</div><div><b>${sum(U, wk)}</b>visitors, last 7 days</div><div><b>${D[days[0]] || 0}</b>finished today's puzzle</div><div><b>${sum(N, wk)}</b>new players, last 7 days</div></div>
+<table><tr><th>Day</th><th>Visitors</th><th>Page loads</th><th>New players</th><th>Daily finished</th><th>Past puzzles</th><th>Secret puzzles</th></tr>
+${days.map(d => `<tr><td>${fmtDay(d)}</td><td>${U[d] || 0}</td><td>${V[d] || 0}</td><td>${N[d] || 0}</td><td>${D[d] || 0}</td><td>${P[d] || 0}</td><td>${S[d] || 0}</td></tr>`).join('')}</table>
+<table><tr><th>Where visitors came from (last 20 days)</th><th>Visitors</th></tr>${srcs.map(r => `<tr><td>${esc(r.src)}</td><td>${r.n}</td></tr>`).join('') || '<tr><td>No visits counted yet</td><td>0</td></tr>'}</table>
+<p>Visitor counting started on Dec 19, so earlier days only show players and puzzles.</p></body></html>`;
+  res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(html);
+}
 const send = (res, code, body, type) => { res.writeHead(code, { 'content-type': type || 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(type ? body : JSON.stringify(body)); };
 const readBody = req => new Promise((ok, bad) => { let d = ''; req.on('data', c => { d += c; if (d.length > 20000) { bad(new Error('too big')); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { bad(e); } }); });
 const int = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null;
@@ -137,11 +190,17 @@ http.createServer(async (req, res) => {
   try {
     if (url.pathname === '/healthz') return send(res, 200, { ok: true });
     if (url.pathname.startsWith('/api/')) { if (!ready) return send(res, 503, { error: 'starting' }); return await api(req, res, url); }
+    if (url.pathname === '/stats') {                                       // private traffic page: /stats?key=...
+      const key = process.env.STATS_KEY || '';
+      if (!key || url.searchParams.get('key') !== key || !ready) return send(res, 404, 'Not found', 'text/plain');
+      return await statsPage(res);
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
     if (!/^[a-z0-9_.-]+$/i.test(file)) return send(res, 404, 'Not found', 'text/plain');
     const f = fileFor(file);
     if (!f) return send(res, 404, 'Not found', 'text/plain');
+    if (file === 'index.html' && req.method === 'GET') countVisit(req, url);
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, { etag: f.etag }); return res.end(); }
     const ae = req.headers['accept-encoding'] || '', enc = /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null;
     const h = { 'content-type': f.type, 'cache-control': file === 'index.html' ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff', etag: f.etag, vary: 'accept-encoding' };

@@ -163,6 +163,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .stat b{font-family:var(--display);font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:12.5px;color:var(--muted)}
 .cal{display:flex;flex-direction:column;gap:8px}
+.cal i.late{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.55) 0 3px,transparent 3px 7px)}
 .month h3{font-family:var(--display);font-size:15px;margin:0 0 4px}
 .days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
 .days i{font-style:normal;text-align:center;font-size:12px;padding:5px 0;border-radius:3px;font-variant-numeric:tabular-nums}
@@ -1410,19 +1411,19 @@ function panel(which) {
     $('cardNote').textContent = '\u2605 marks a result from the day itself. Replays and past puzzles are timed but never ranked, and they do not count toward your streak.';
   } else {
     $('cardTitle').textContent = 'My results'; $('cardDate').textContent = 'Daily puzzles';
-    const days = Object.entries(st.hist), full = days.filter(([, h]) => foundIn(h) === 5);
+    const days = Object.entries(st.hist), late = Object.entries(st.arch).filter(([sd]) => !st.hist[sd]);   // played later from Past puzzles
+    const all = days.concat(late), full = all.filter(([, h]) => foundIn(h) === 5);
     const med = { Gold: 0, Silver: 0, Bronze: 0 };
-    for (const [sd, h] of days) { const m = medalOf(h.ms, foundIn(h), +sd); if (m) med[m]++; }
+    for (const [sd, h] of all) { const m = medalOf(h.ms, foundIn(h), +sd); if (m) med[m]++; }
     const avg = full.length ? full.reduce((a, [, h]) => a + h.ms, 0) / full.length : 0, best = full.length ? Math.min(...full.map(([, h]) => h.ms)) : 0;
     const grid = el('div', 'stats');
     const stat = (n, label) => { const d = el('div', 'stat'); d.appendChild(el('b', '', String(n))); d.appendChild(el('span', '', label)); grid.appendChild(d); };
-    stat(days.length, 'played'); stat(full.length, 'all five found'); stat(streak(), 'current streak'); stat(Math.max(st.bestStreak | 0, streak()), 'longest streak');
+    stat(all.length, 'played'); stat(full.length, 'all five found'); stat(streak(), 'current streak'); stat(Math.max(st.bestStreak | 0, streak()), 'longest streak');
     stat(med.Gold, 'gold'); stat(med.Silver, 'silver'); stat(med.Bronze, 'bronze'); stat(perfectWeeks(), 'perfect weeks');
     stat(full.length ? fmt(avg) : '\u2013', 'average time'); stat(full.length ? fmt(best) : '\u2013', 'best time');
     box.appendChild(grid);
     box.appendChild(calendar());
-    const a = Object.keys(st.arch).length;
-    if (a) box.appendChild(el('p', 'fine', 'Plus ' + a + (a === 1 ? ' past puzzle' : ' past puzzles') + ' played from the archive.'));
+    if (late.length) box.appendChild(el('p', 'fine', late.length + (late.length === 1 ? ' of these was' : ' of these were') + ' played later from Past puzzles (striped days). They count for medals and times, but streaks only count puzzles played on the day.'));
     if (API.key) box.appendChild(saveCodeBlock());
     $('cardNote').textContent = SYNC.state === 'saved' ? (API.key ? 'Your results are saved on whatsgusupto.com. To see them on another phone or computer, use your save code there.' : 'Your results are saved to your Claude account, so they follow you to any device where you open this game.')
       : SYNC.state === 'loading' ? 'Loading your saved results\u2026'
@@ -1466,7 +1467,7 @@ function perfectWeeks() {                            // Monday to Sunday, gold e
   return n;
 }
 function calendar() {
-  const h = store().hist, wrap = el('div', 'cal'), now = new Date(), today = todaySeed();
+  const h = store().hist, ar = store().arch, wrap = el('div', 'cal'), now = new Date(), today = todaySeed();
   for (let back = 1; back >= 0; back--) {
     const first = new Date(now.getFullYear(), now.getMonth() - back, 1);
     if (seedOf(new Date(first.getFullYear(), first.getMonth() + 1, 0)) < LAUNCH) continue;
@@ -1476,14 +1477,14 @@ function calendar() {
     for (let i = 0; i < (first.getDay() + 6) % 7; i++) g.appendChild(el('i', 'blank'));
     const d = new Date(first);
     while (d.getMonth() === first.getMonth()) {
-      const sd = seedOf(d), r = h[sd], md = r ? medalOf(r.ms, foundIn(r), sd) : '';
-      const c = el('i', sd < LAUNCH || sd > today ? 'off' : r ? (md ? MED_CLASS[md] : foundIn(r) === 5 ? 'done' : 'part') : sd === today ? 'now' : 'miss', String(d.getDate()));
-      c.title = labelOf(sd) + (r ? ': ' + (md || 'played') + ', ' + fmt(r.ms) : '');
+      const sd = seedOf(d), onDay = h[sd], r = onDay || ar[sd], md = r ? medalOf(r.ms, foundIn(r), sd) : '';
+      const c = el('i', sd < LAUNCH || sd > today ? 'off' : r ? (md ? MED_CLASS[md] : foundIn(r) === 5 ? 'done' : 'part') + (onDay ? '' : ' late') : sd === today ? 'now' : 'miss', String(d.getDate()));
+      c.title = labelOf(sd) + (r ? ': ' + (md || 'played') + ', ' + fmt(r.ms) + (onDay ? '' : ' (played later)') : '');
       g.appendChild(c); d.setDate(d.getDate() + 1);
     }
     m.appendChild(g); wrap.appendChild(m);
   }
-  const key = el('p', 'fine', 'Gold, silver and bronze days; blue means played without a medal, a dashed outline means missed.');
+  const key = el('p', 'fine', 'Gold, silver and bronze days; blue means played without a medal; striped means played later; a dashed outline means missed.');
   wrap.appendChild(key);
   return wrap;
 }
