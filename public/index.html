@@ -109,8 +109,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div class="hud bottom">
   <div class="left">
-    <button class="pill" id="hint" type="button" hidden>Hint 1 +10s</button>
-    <button class="pill" id="stop" type="button" hidden>Stop here</button>
+    <button class="pill" id="hint" type="button" hidden>Hint (+10 sec)</button>
+    <button class="pill" id="stop" type="button" hidden>Give up</button>
     <button class="pill" id="menu" type="button" hidden>Menu</button>
     <button class="pill" id="exJournal" type="button" hidden>Gus’s journal</button>
     <button class="pill" id="exLeave" type="button" hidden>Leave</button>
@@ -158,7 +158,12 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .archBtn .lvl{font-size:12.5px;color:var(--muted)}
 .archBtn .res{text-align:center;border-radius:3px;padding:2px 4px;font-weight:600}
 .res.mg,.days .mg{background:#f2c94c}.res.ms,.days .ms{background:#cfd4dc}.res.mb,.days .mb{background:#d9a273}
-.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.stats .stat{grid-column:span 3}.stats .stat.m3{grid-column:span 2}
+.codeBox{margin-top:10px}.codeBox summary{cursor:pointer;font-weight:600;font-size:14px;text-decoration:underline;padding:4px 0}
+.histHead{font-family:var(--display);font-weight:800;font-size:17px;margin:8px 0 2px}
+.hist{list-style:none;margin:0;padding:0}.hist li{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(21,26,46,.15);font-size:14px}
+.hist .hw{color:var(--muted);font-size:12.5px}.hist .ht{font-variant-numeric:tabular-nums;font-weight:600;display:flex;gap:6px;align-items:center}.hist .medal{font-size:11px}
 .stat{border:1.5px solid var(--ink);border-radius:4px;padding:6px 8px;display:flex;flex-direction:column}
 .stat b{font-family:var(--display);font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat span{font-size:12.5px;color:var(--muted)}
@@ -1258,7 +1263,7 @@ function showTarget() {
   $('hintTxt').textContent = !t.band ? '' : t.band[0] === t.band[1] ? 'Week ' + (F - t.band[0] + 1) + ' of ' + F : 'Weeks ' + (F - t.band[1] + 1) + ' to ' + (F - t.band[0] + 1) + ' of ' + F;
   const lvl = t.lvl | 0;
   $('hint').disabled = lvl >= HINT_STEPS.length;
-  $('hint').textContent = lvl >= HINT_STEPS.length ? 'No more hints' : 'Hint ' + (lvl + 1) + ' +' + HINT_STEPS[lvl][1] / 1000 + 's';
+  $('hint').textContent = lvl >= HINT_STEPS.length ? 'No more hints' : 'Hint (+' + HINT_STEPS[lvl][1] / 1000 + ' sec)';
   drawIcon(t.id, false);                          // the picture is exactly the thing to find, colours included
 }
 function begin(run, keepView) {
@@ -1267,9 +1272,10 @@ function begin(run, keepView) {
   if (run.hiddenAt) { run.pausedMs = (run.pausedMs || 0) + Date.now() - run.hiddenAt; run.hiddenAt = null; }
   $('veil').hidden = true; $('hint').hidden = false; $('stop').hidden = false; $('menu').hidden = run.ranked; $('pen').textContent = '';
   showTarget(); if (!keepView) fitView(); saveRun(); dirty = true;
+  if (!store().tipNav) { store().tipNav = 1; persist(); setTimeout(() => toast('Drag to look around. Pinch, or tap +, to zoom in.', 4500), 300); }   // first game only
 }
 let toastT = 0;
-function toast(text) { const el = $('toast'); el.textContent = text; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2200); }
+function toast(text, ms) { const el = $('toast'); el.textContent = text; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms || 2200); }
 function flashPen(text) { $('pen').textContent = text; setTimeout(() => { if ($('pen').textContent === text) $('pen').textContent = ''; }, 1200); }
 function roomAt(wx, wy) {
   if (wx < TX || wx >= TX + TWD || wy < TOP || wy >= TOP + TOWER_H) return null;
@@ -1314,9 +1320,9 @@ let stopArm = 0;
 $('stop').addEventListener('click', () => {
   if (G.phase !== 'play') return;
   const now = Date.now();
-  if (now - stopArm < 3500) { stopArm = 0; $('stop').textContent = 'Stop here'; finish(); return; }
-  stopArm = now; $('stop').textContent = 'Tap again to stop';
-  setTimeout(() => { if (stopArm === now) { stopArm = 0; $('stop').textContent = 'Stop here'; } }, 3500);
+  if (now - stopArm < 3500) { stopArm = 0; $('stop').textContent = 'Give up'; finish(); return; }
+  stopArm = now; $('stop').textContent = 'Tap again to give up';
+  setTimeout(() => { if (stopArm === now) { stopArm = 0; $('stop').textContent = 'Give up'; } }, 3500);
 });
 function finish() {
   const run = G.run;
@@ -1393,6 +1399,8 @@ function panel(which) {
     const list = pastSeeds();
     if (!list.length) box.appendChild(el('p', '', 'No past puzzles yet. Come back tomorrow.'));
     const ul = el('ul', 'arch');
+    { const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; b.dataset.practice = '1';
+      b.appendChild(el('span', '', 'Practice')); b.appendChild(el('span', 'lvl', 'shuffled')); b.appendChild(el('span', 'res', 'Play')); li.appendChild(b); ul.appendChild(li); }
     { const t = todaySeed(), r = todayRun(), a = st.arch[t], lv = levelOf(t);          // today first: the ranked run until it's done, then a free replay
       const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; b.dataset.seed = t; if (!r || !r.done) b.dataset.ranked = '1';
       b.appendChild(el('span', '', 'Today \u00B7 ' + lv.day.slice(0, 3))); b.appendChild(el('span', 'lvl', lv.word));
@@ -1404,28 +1412,37 @@ function panel(which) {
       b.appendChild(el('span', '', labelOf(sd).replace(/ \d{4}$/, '') + ' \u00B7 ' + lv.day.slice(0, 3)));
       b.appendChild(el('span', 'lvl', lv.word));
       const m = rec ? medalOf(rec.ms, foundIn(rec), sd) : '';
-      b.appendChild(el('span', 'res ' + (m ? MED_CLASS[m] : ''), !rec ? 'Play' : (foundIn(rec) < 5 ? foundIn(rec) + '/5 ' : '') + fmt(rec.ms) + (h ? ' \u2605' : '')));
+      b.appendChild(el('span', 'res ' + (m ? MED_CLASS[m] : ''), !rec ? 'Play' : (foundIn(rec) < 5 ? foundIn(rec) + '/5 ' : '') + fmt(rec.ms)));
       li.appendChild(b); ul.appendChild(li);
     }
     box.appendChild(ul);
-    $('cardNote').textContent = '\u2605 marks a result from the day itself. Replays and past puzzles are timed but never ranked, and they do not count toward your streak.';
+    $('cardNote').textContent = 'Past puzzles and replays aren\u2019t ranked and don\u2019t change your streak.';
   } else {
-    $('cardTitle').textContent = 'My results'; $('cardDate').textContent = 'Daily puzzles';
-    const days = Object.entries(st.hist), late = Object.entries(st.arch).filter(([sd]) => !st.hist[sd]);   // played later from Past puzzles
-    const all = days.concat(late), full = all.filter(([, h]) => foundIn(h) === 5);
+    $('cardTitle').textContent = 'My results'; $('cardDate').textContent = '';
+    const days = Object.entries(st.hist), late = Object.entries(st.arch).filter(([sd]) => !st.hist[sd]);
+    const all = days.concat(late.map(([sd, h]) => [sd, h, true])), full = all.filter(([, h]) => foundIn(h) === 5);
     const med = { Gold: 0, Silver: 0, Bronze: 0 };
     for (const [sd, h] of all) { const m = medalOf(h.ms, foundIn(h), +sd); if (m) med[m]++; }
-    const avg = full.length ? full.reduce((a, [, h]) => a + h.ms, 0) / full.length : 0, best = full.length ? Math.min(...full.map(([, h]) => h.ms)) : 0;
     const grid = el('div', 'stats');
-    const stat = (n, label) => { const d = el('div', 'stat'); d.appendChild(el('b', '', String(n))); d.appendChild(el('span', '', label)); grid.appendChild(d); };
-    stat(all.length, 'played'); stat(full.length, 'all five found'); stat(streak(), 'current streak'); stat(Math.max(st.bestStreak | 0, streak()), 'longest streak');
-    stat(med.Gold, 'gold'); stat(med.Silver, 'silver'); stat(med.Bronze, 'bronze'); stat(perfectWeeks(), 'perfect weeks');
-    stat(full.length ? fmt(avg) : '\u2013', 'average time'); stat(full.length ? fmt(best) : '\u2013', 'best time');
+    const stat = (n, label, cls) => { const d = el('div', 'stat' + (cls ? ' ' + cls : '')); d.appendChild(el('b', '', String(n))); d.appendChild(el('span', '', label)); grid.appendChild(d); };
+    stat(streak(), 'day streak'); stat(full.length, 'puzzles completed');
+    stat(med.Gold, 'gold', 'm3'); stat(med.Silver, 'silver', 'm3'); stat(med.Bronze, 'bronze', 'm3');
     box.appendChild(grid);
-    box.appendChild(calendar());
-    if (late.length) box.appendChild(el('p', 'fine', late.length + (late.length === 1 ? ' of these was' : ' of these were') + ' played later from Past puzzles (striped days). They count for medals and times, but streaks only count puzzles played on the day.'));
+    box.appendChild(el('p', 'fine', 'Finish today\u2019s puzzle every day to keep your streak going.'));
+    if (all.length) {
+      box.appendChild(el('h3', 'histHead', 'History'));
+      const ul = el('ul', 'hist');
+      for (const [sd, h, isLate] of all.sort((a, b) => b[0] - a[0]).slice(0, 40)) {
+        const m = medalOf(h.ms, foundIn(h), +sd), li = el('li');
+        li.appendChild(el('span', 'hd', labelOf(+sd).replace(/ \d{4}$/, '')));
+        li.appendChild(el('span', 'hw', isLate ? 'Played later' : 'On the day'));
+        const t = el('span', 'ht', (foundIn(h) < 5 ? foundIn(h) + '/5 \u00B7 ' : '') + fmt(h.ms)); if (m) { const b = el('span', 'medal ' + m, m); t.appendChild(b); }
+        li.appendChild(t); ul.appendChild(li);
+      }
+      box.appendChild(ul);
+    }
     if (API.key) box.appendChild(saveCodeBlock());
-    $('cardNote').textContent = SYNC.state === 'saved' ? (API.key ? 'Your results are saved on whatsgusupto.com. To see them on another phone or computer, use your save code there.' : 'Your results are saved to your Claude account, so they follow you to any device where you open this game.')
+    $('cardNote').textContent = SYNC.state === 'saved' ? (API.key ? 'Your results are saved on this site.' : 'Your results are saved to your Claude account, so they follow you to any device where you open this game.')
       : SYNC.state === 'loading' ? 'Loading your saved results\u2026'
       : SYNC.state === 'error' ? 'Your results could not be reached just now; they are kept on this device and will save again next time.'
       : 'Your results are kept on this device only. Open the game signed in to Claude to keep them on every device.';
@@ -1434,8 +1451,8 @@ function panel(which) {
   $('veil').hidden = false; $('b1').focus({ preventScroll: true });
 }
 function saveCodeBlock() {
-  const wrap = el('div', 'codeBox');
-  wrap.appendChild(el('p', 'fine', 'Playing on another device? Copy your save code here, then use it there. Keep it private: it opens your results.'));
+  const wrap = el('details', 'codeBox'); wrap.appendChild(el('summary', '', 'Move my results to another device'));
+  wrap.appendChild(el('p', 'fine', 'Copy your save code here, then use it on the other device. Keep it private: it opens your results.'));
   const row = el('div', 'row'), copy = el('button', 'btn small', 'Copy save code'), use = el('button', 'btn small', 'Use a save code');
   copy.type = use.type = 'button';
   copy.addEventListener('click', () => { const t = API.key; try { navigator.clipboard.writeText(t).then(() => { copy.textContent = 'Copied'; }, () => { $('codeIn').value = t; $('codeRow').hidden = false; }); } catch (e) { $('codeIn').value = t; $('codeRow').hidden = false; } });
@@ -1488,7 +1505,7 @@ function calendar() {
   wrap.appendChild(key);
   return wrap;
 }
-$('panel').addEventListener('click', e => { const b = e.target.closest('.archBtn'); if (b) b.dataset.ranked ? act('ranked') : act('past', +b.dataset.seed); });
+$('panel').addEventListener('click', e => { const b = e.target.closest('.archBtn'); if (b) b.dataset.practice ? act('practice') : b.dataset.ranked ? act('ranked') : act('past', +b.dataset.seed); });
 function shareText(run) {
   const sq = { g: '\u{1F7E9}', y: '\u{1F7E8}', o: '\u{1F7E7}', r: '\u{1F7E5}' };
   const found = foundOf(run), hints = hintCount(run), m = medalOf(run.ms, found, run.seed), n = run.ranked ? streak() : 0, extra = [];
@@ -1514,7 +1531,7 @@ function card(kind) {
   $('cardDate').textContent = practice ? (run && run.archive ? 'Past puzzle \u00B7 ' + labelOf(run.seed) + ' \u00B7 ' + lv.word : 'Practice') : lv.day + ' ' + labelOf(todaySeed()).replace(/ \d{4}$/, '') + ' \u00B7 ' + lv.word;
   $('cardBody').hidden = done; $('result').hidden = !done; $('copyOut').hidden = true;
   if (st === 'resume') { if (!run.hiddenAt && !practice) { run.hiddenAt = Date.now(); persist(); } $('cardBody').textContent = 'Your ranked run is paused at ' + fmt(clock(run) + run.penalty) + ', with ' + (5 - run.cur) + ' left to find. The clock starts again when you resume.'; }
-  else if (!done) $('cardBody').textContent = practice ? 'A shuffled practice puzzle. It doesn\'t count toward your streak or the board.' : 'Five things are hidden somewhere in Gus\'s ten weeks. Read each clue and find them fast.';
+  else if (!done) $('cardBody').textContent = practice ? 'A shuffled practice puzzle. It doesn\'t count toward your streak or the board.' : 'Five things are hidden in Gus\'s building. How fast can you find them?';
   if (done) {
     $('cardBig').textContent = fmt(run.ms);
     const md = medalOf(run.ms, nf, run.seed); if (md) { const b = document.createElement('span'); b.className = 'medal ' + md; b.textContent = md; $('cardBig').appendChild(b); }
@@ -1532,14 +1549,14 @@ function card(kind) {
   $('challenge').textContent = practice ? '' : challengeLine(run);
   const n = streak(), best = store().bestStreak | 0;
   $('streak').textContent = practice || !n ? '' : '\u{1F525} ' + n + '-day streak' + (done ? '' : ', play today to keep it') + (best > n ? ' (best ' + best + ')' : '');
-  $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : st === 'resume' ? '' : 'Today: ' + medalLine(todaySeed()) + '.';
+  $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : '';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
   if (practice && done) { set('b1', 'Back to today\'s puzzle', 'today'); set('b2', run.archive ? 'More past puzzles' : 'Another practice', run.archive ? 'archive' : 'practice'); set('b3', 'See the scenes', 'look'); }
   else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Play past puzzles', 'archive'); set('b3', 'Explorer mode', 'explore'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
-  else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Practice first', 'practice'); set('b3'); }
-  const big = [$('b2'), $('b3')].map(b => b.hidden ? '' : b.dataset.act);          // the small links never repeat a big button
-  set('bExp', big.includes('explore') ? (big.includes('practice') ? '' : 'Practice') : 'Explorer mode', big.includes('explore') ? 'practice' : 'explore');
+  else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Explorer mode', 'explore'); set('b3', 'Past puzzles', 'archive'); }
+  const big = [$('b2'), $('b3')].map(b => b.hidden ? '' : b.dataset.act);          // the small links never repeat a big button; practice lives in Past puzzles
+  set('bExp', big.includes('explore') ? '' : 'Explorer mode', 'explore');
   set('bArch', big.includes('archive') ? '' : 'Past puzzles', 'archive');
   $('veil').hidden = false; renderBoard();
   $('b1').focus({ preventScroll: true });
@@ -1693,7 +1710,7 @@ async function lbPost() {
   }
 }
 function renderBoard() {
-  const box = $('board'), show = !!LB.db && !$('veil').hidden && $('veil').dataset.kind === 'today';
+  const box = $('board'), show = !!LB.db && !$('veil').hidden && $('veil').dataset.kind === 'today' && $('veil').dataset.st === 'done';   // the board shows once you've played
   box.hidden = !show; if (!show) return;
   const list = $('boardList'); list.textContent = '';
   const run = todayRun(), mine = !!run && run.done, notes = [];
