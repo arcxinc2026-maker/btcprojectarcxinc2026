@@ -1515,7 +1515,7 @@ function shareText(run) {
   if (n > 1) extra.push(n + '-day streak');
   const boxes = run.splits.map(x => sq[sqClass(x)]).join('') + '\u2B1B'.repeat(5 - found);
   return 'What\'s Gus Up To? ' + (run.ranked ? labelOf(run.seed) : 'practice puzzle') + '\n' + boxes + '  ' + (found < 5 ? found + '/5 in ' : '') + fmt(run.ms) +
-    (extra.length ? '\n' + extra.join(' \u00B7 ') : '') + (run.ranked ? '\nBeat me: ' + HOME + '#' + challengeTag(run) : '');
+    (extra.length ? '\n' + extra.join(' \u00B7 ') : '') + (run.ranked ? '\nBeat me: ' + HOME + '?utm_source=share#' + challengeTag(run) : '');
 }
 
 /* ---- the card: today's start, resume or result, or a practice result ---- */
@@ -1568,17 +1568,18 @@ function showToday() {
   else { W.targets.forEach(t => { t.found = false; t.band = null; t.lvl = 0; }); setOpened([]); G.run = null; G.phase = 'intro'; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true; }
   $('hint').hidden = true; $('stop').hidden = true; fitView(); card('today'); lbLoad();
 }
+const ping = n => { try { if (API.key) fetch('/api/event/' + n, { method: 'POST', headers: { 'x-player': API.key } }).catch(() => {}); } catch (e) {} };   // growth counts on the site: a ranked run begun, a result shared
 function act(name, arg) {
   audioWake();
   if (name === 'archive' || name === 'stats') { panel(name); return; }
   if (name === 'past') { const r = newRun(arg, false); r.archive = true; begin(r); return; }
-  if (name === 'ranked') { const r = todayRun(); if (r && r.done) { showToday(); return; } begin(r || newRun(todaySeed(), true)); }
+  if (name === 'ranked') { const r = todayRun(); if (r && r.done) { showToday(); return; } if (!r) ping('start'); begin(r || newRun(todaySeed(), true)); }
   else if (name === 'practice') { const r = newRun(100000 + Math.floor(Math.random() * 900000), false); begin(r); }
   else if (name === 'today') showToday();
   else if (name === 'explore') EXPL.enter();
   else if (name === 'look') { $('veil').hidden = true; }
   else if (name === 'share') {
-    const text = shareText(G.run), b = $('b1');
+    const text = shareText(G.run), b = $('b1'); ping('share');
     const fallback = () => { const o = $('copyOut'); o.value = text; o.hidden = false; o.focus(); o.select(); };
     const copy = () => { try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Link copied, send it to a friend'; }, fallback); } catch (e) { fallback(); } };
     if (navigator.share) navigator.share({ title: 'What\'s Gus Up To?', text }).catch(e => { if (!e || e.name !== 'AbortError') copy(); });
