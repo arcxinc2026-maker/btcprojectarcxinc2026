@@ -1484,12 +1484,12 @@ function panel(which) {
       b.appendChild(el('span', 'res', !r ? 'Play' : !r.done ? 'Resume' : a ? 'Replay ' + fmt(a.ms) : 'Replay'));
       li.appendChild(b); ul.appendChild(li); }
     for (const sd of list) {
-      const h = st.hist[sd], a = st.arch[sd], rec = h || a, lv = levelOf(sd);
+      const h = st.hist[sd], a = st.arch[sd], rec = h && a ? (better(a, h) ? a : h) : h || a, lv = levelOf(sd);   // the better of the day's run and any replay
       const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; b.dataset.seed = sd;
       b.appendChild(el('span', '', labelOf(sd).replace(/ \d{4}$/, '') + ' \u00B7 ' + lv.day.slice(0, 3)));
       b.appendChild(el('span', 'lvl', lv.word));
       const m = rec ? medalOf(rec.ms, foundIn(rec), sd) : '';
-      b.appendChild(el('span', 'res ' + (m ? MED_CLASS[m] : ''), !rec ? 'Play' : (foundIn(rec) < 5 ? foundIn(rec) + '/5 ' : '') + fmt(rec.ms)));
+      b.appendChild(el('span', 'res ' + (m ? MED_CLASS[m] : ''), !rec ? 'Play' : foundIn(rec) < 5 ? 'Try again' : fmt(rec.ms)));
       li.appendChild(b); ul.appendChild(li);
     }
     box.appendChild(ul);
@@ -1628,8 +1628,8 @@ function card(kind) {
   $('streak').textContent = practice || !n ? '' : '\u{1F525} ' + n + '-day streak' + (done ? '' : ', play today to keep it') + (best > n ? ' (best ' + best + ')' : '');
   $('cardNote').textContent = practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : '';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
-  if (practice && done) { set('b1', 'Back to today\'s puzzle', 'today'); set('b2', run.archive ? 'More past puzzles' : 'Another practice', run.archive ? 'archive' : 'practice'); set('b3', 'See the scenes', 'look'); }
-  else if (done) { set('b1', 'Challenge a friend', 'share'); set('b2', 'Play past puzzles', 'archive'); set('b3', 'Explorer mode', 'explore'); }
+  if (practice && done) { if (run.archive) { set('b1', 'Play another puzzle', 'next'); set('b2', 'Back to today\'s puzzle', 'today'); } else { set('b1', 'Another practice', 'practice'); set('b2', 'Back to today\'s puzzle', 'today'); } set('b3', 'See the scenes', 'look'); }
+  else if (done) { set('b1', 'Play another puzzle', 'next'); set('b2', 'Explorer mode', 'explore'); set('b3', 'Challenge a friend', 'share'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
   else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Explorer mode', 'explore'); set('b3', 'Past puzzles', 'archive'); }
   const big = [$('b2'), $('b3')].map(b => b.hidden ? '' : b.dataset.act);          // the small links never repeat a big button; practice lives in Past puzzles
@@ -1650,6 +1650,12 @@ function act(name, arg) {
   audioWake();
   if (name === 'archive' || name === 'stats') { panel(name); return; }
   if (name === 'past') { const r = newRun(arg, false); r.archive = true; begin(r); return; }
+  if (name === 'next') {                                                   // the most recent day not yet finished, or the list if every day is done
+    const st = store(), seeds = []; for (let i = 1; i < 400; i++) { const d = new Date(Date.UTC(Math.floor(todaySeed() / 10000), Math.floor(todaySeed() / 100) % 100 - 1, todaySeed() % 100) - i * 864e5), sd = +d.toISOString().slice(0, 10).replace(/-/g, ''); if (sd < LAUNCH) break; seeds.push(sd); }
+    const open = seeds.find(sd => { const rec = st.hist[sd] || st.arch[sd]; return !rec || foundIn(rec) < 5; });
+    if (open) { const r = newRun(open, false); r.archive = true; begin(r); } else panel('archive');
+    return;
+  }
   if (name === 'ranked') { const r = todayRun(); if (r && r.done) { showToday(); return; } if (!r) ping('start'); begin(r || newRun(todaySeed(), true)); }
   else if (name === 'practice') { const r = newRun(100000 + Math.floor(Math.random() * 900000), false); begin(r); }
   else if (name === 'today') showToday();
