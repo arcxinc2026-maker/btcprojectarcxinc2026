@@ -1327,14 +1327,14 @@ function drawIcon(id, shadow) {
 function showTarget() {
   const run = G.run, pips = $('pips'); pips.textContent = '';
   W.targets.forEach((t, i) => { const el = document.createElement('i'); if (i < run.cur) el.className = 'on'; pips.appendChild(el); });
-  $('findChip').hidden = false; $('timeChip').hidden = false;
+  $('findChip').hidden = false; $('timeChip').hidden = !!(run.first && run.cur === 0 && !run.done);   // a first game shows no clock until the first find
   if (run.done || run.cur >= W.targets.length) {
     const n = run.done ? foundOf(run) : run.cur;
     $('findN').textContent = run.ranked ? 'Puzzle of ' + labelOf(run.seed) : run.archive ? 'Past puzzle of ' + labelOf(run.seed) : 'Practice puzzle'; $('findName').className = ''; $('findName').textContent = n === 5 ? 'All five found' : n + ' of 5 found'; $('hintTxt').textContent = ''; $('whereTxt').textContent = '';
     drawIcon(W.targets[Math.max(0, n - 1)].id, false); $('time').textContent = fmt(total()); return;
   }
   const t = W.targets[run.cur];
-  $('findN').textContent = (run.ranked ? 'Ranked' : run.archive ? 'Past puzzle' : 'Practice') + ' \u00B7 find ' + (run.cur + 1) + ' of ' + W.targets.length + (t.tier ? ' \u00B7 ' + t.tier : '');
+  $('findN').textContent = (run.ranked ? 'Today' : run.archive ? 'Past puzzle' : 'Practice') + ' \u00B7 find ' + (run.cur + 1) + ' of ' + W.targets.length + (t.tier && !run.first ? ' \u00B7 ' + t.tier : '');
   $('findName').className = 'riddle'; $('findName').textContent = SPECIALS[t.id].riddle;
   $('whereTxt').textContent = whereClue(t);
   $('hintTxt').textContent = !t.band ? '' : t.band[0] === t.band[1] ? 'Week ' + (F - t.band[0] + 1) + ' of ' + F : 'Weeks ' + (F - t.band[1] + 1) + ' to ' + (F - t.band[0] + 1) + ' of ' + F;
@@ -1349,7 +1349,14 @@ function begin(run, keepView) {
   if (run.hiddenAt) { run.pausedMs = (run.pausedMs || 0) + Date.now() - run.hiddenAt; run.hiddenAt = null; }
   $('veil').hidden = true; $('hint').hidden = false; $('stop').hidden = false; $('menu').hidden = run.ranked; $('pen').textContent = '';
   showTarget(); if (!keepView) fitView(); saveRun(); dirty = true;
-  if (!store().tipNav) { store().tipNav = 1; persist(); setTimeout(() => toast('Drag to look around. Pinch, or tap +, to zoom in.', 4500), 300); }   // first game only
+  if (run.first && run.cur === 0 && !keepView) {                 // a first game gets a free head start: the view closes in on three weeks around the first find
+    store().tipNav = 1; persist();
+    setTimeout(() => { if (G.run !== run || run.cur) return; const t = W.targets[0], fl = F - t.room.f, lo = Math.max(1, Math.min(F - 2, fl - (W.seed % 3)));
+      t.band = [lo, lo + 2]; run.bands[0] = t.band; showTarget(); saveRun();          // shown like a hint, but free and not counted as one
+      zoomTo(t.room.x + RW / 2, TOP + (F - (lo + 1)) * FH + FH / 2, (ch - PAD_T - PAD_B) / (3.5 * FH), 700); dirty = true;
+      toast('Free head start: it\u2019s in these 3 weeks.', 3200); }, 600);
+  }
+  else if (!store().tipNav) { store().tipNav = 1; persist(); setTimeout(() => toast('Drag to look around. Pinch, or tap +, to zoom in.', 4500), 300); }   // first game only
 }
 let toastT = 0;
 function toast(text, ms) { const el = $('toast'); el.textContent = text; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, ms || 2200); }
@@ -1597,6 +1604,7 @@ function shareText(run) {
 
 /* ---- the card: today's start, resume or result, or a practice result ---- */
 function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), mins = Math.max(1, Math.round((m - n) / 60000)); return (mins >= 60 ? Math.floor(mins / 60) + ' h ' : '') + (mins % 60) + ' min'; }
+const isNew = () => { const st = store(); return !Object.keys(st.hist).length && !Object.keys(st.arch).length && !Object.keys(st.sec || {}).length; };
 function card(kind) {
   const run = kind === 'practice' ? G.run : todayRun();
   const st = !run ? 'fresh' : run.done ? 'done' : 'resume';
@@ -1605,9 +1613,11 @@ function card(kind) {
   const nf = done ? foundOf(run) : 0;
   $('cardTitle').textContent = !done ? 'What\'s Gus Up To?' : nf < 5 ? 'Stopped at ' + nf + ' of 5' : practice ? (run.archive ? 'Past puzzle cleared' : 'Practice cleared') : 'All five found';
   const lv = levelOf(practice && run ? run.seed : todaySeed());
-  $('cardDate').textContent = practice ? (run && run.archive ? 'Past puzzle \u00B7 ' + labelOf(run.seed) + ' \u00B7 ' + lv.word : 'Practice') : lv.day + ' ' + labelOf(todaySeed()).replace(/ \d{4}$/, '') + ' \u00B7 ' + lv.word;
+  const fresh = st === 'fresh' && !practice && isNew();
+  $('cardDate').textContent = fresh ? 'Can you find all 5?' : practice ? (run && run.archive ? 'Past puzzle \u00B7 ' + labelOf(run.seed) + ' \u00B7 ' + lv.word : 'Practice') : lv.day + ' ' + labelOf(todaySeed()).replace(/ \d{4}$/, '') + ' \u00B7 ' + lv.word;
   $('cardBody').hidden = done; $('result').hidden = !done; $('copyOut').hidden = true;
   if (st === 'resume') { if (!run.hiddenAt && !practice) { run.hiddenAt = Date.now(); persist(); } $('cardBody').textContent = 'Your ranked run is paused at ' + fmt(clock(run) + run.penalty) + ', with ' + (5 - run.cur) + ' left to find. The clock starts again when you resume.'; }
+  else if (fresh) $('cardBody').textContent = 'Gus has hidden five things in his building. Read the clue, spot the day, tap the thing.';
   else if (!done) $('cardBody').textContent = practice ? 'A shuffled practice puzzle. It doesn\'t count toward your streak or the board.' : 'Five things are hidden in Gus\'s building. How fast can you find them?';
   if (done) {
     $('cardBig').textContent = fmt(run.ms);
@@ -1631,10 +1641,12 @@ function card(kind) {
   if (practice && done) { if (run.archive) { set('b1', 'Play another puzzle', 'next'); set('b2', 'Back to today\'s puzzle', 'today'); } else { set('b1', 'Another practice', 'practice'); set('b2', 'Back to today\'s puzzle', 'today'); } set('b3', 'See the scenes', 'look'); }
   else if (done) { set('b1', 'Play another puzzle', 'next'); set('b2', 'Explorer mode', 'explore'); set('b3', 'Challenge a friend', 'share'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
+  else if (fresh) { set('b1', 'Play', 'ranked'); set('b2'); set('b3'); }
   else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'Explorer mode', 'explore'); set('b3', 'Past puzzles', 'archive'); }
   const big = [$('b2'), $('b3')].map(b => b.hidden ? '' : b.dataset.act);          // the small links never repeat a big button; practice lives in Past puzzles
   set('bExp', big.includes('explore') ? '' : 'Explorer mode', 'explore');
   set('bArch', big.includes('archive') ? '' : 'Past puzzles', 'archive');
+  if (fresh) { $('more').hidden = true; $('howto').hidden = true; }
   $('veil').hidden = false; renderBoard();
   $('b1').focus({ preventScroll: true });
 }
@@ -1645,7 +1657,7 @@ function showToday() {
   else { W.targets.forEach(t => { t.found = false; t.band = null; t.lvl = 0; }); setOpened([]); G.run = null; G.phase = 'intro'; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true; }
   $('hint').hidden = true; $('stop').hidden = true; fitView(); card('today'); lbLoad();
 }
-const ping = n => { try { if (API.key) fetch('/api/event/' + n, { method: 'POST', headers: { 'x-player': API.key } }).catch(() => {}); } catch (e) {} };   // growth counts on the site: a ranked run begun, a result shared
+const ping = (n, tries) => { try { if (API.key) fetch('/api/event/' + n, { method: 'POST', headers: { 'x-player': API.key } }).catch(() => {}); else if ((tries | 0) < 10) setTimeout(() => ping(n, (tries | 0) + 1), 1500); } catch (e) {} };   // the key may still be on its way on a first visit   // growth counts on the site: a ranked run begun, a result shared
 function act(name, arg) {
   audioWake();
   if (name === 'archive' || name === 'stats') { panel(name); return; }
@@ -1656,7 +1668,7 @@ function act(name, arg) {
     if (open) { const r = newRun(open, false); r.archive = true; begin(r); } else panel('archive');
     return;
   }
-  if (name === 'ranked') { const r = todayRun(); if (r && r.done) { showToday(); return; } if (!r) ping('start'); begin(r || newRun(todaySeed(), true)); }
+  if (name === 'ranked') { const r = todayRun(); if (r && r.done) { showToday(); return; } if (!r) ping('start'); const nr = r || newRun(todaySeed(), true); if (!r && isNew()) nr.first = true; begin(nr); }
   else if (name === 'practice') { const r = newRun(100000 + Math.floor(Math.random() * 900000), false); begin(r); }
   else if (name === 'today') showToday();
   else if (name === 'explore') EXPL.enter();
