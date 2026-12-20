@@ -1,6 +1,6 @@
 # How a scheduled run posts to @whatsgusupto
 
-1. Work out today's date in America/New_York. Find the entry for today in `schedule.json` under the kind you were asked to post (`reels` or `feed`). No entry: stop and report "nothing scheduled".
+1. Work out today's date in America/New_York. Find the entry for today in `schedule.json` under the kind you were asked to post (`reels`, `reels_pm`, `feed` or `cards`). No entry: stop and report "nothing scheduled".
 2. In Claude in Chrome (the user's Chrome, already signed in as whatsgusupto), check it isn't already posted: for a feed picture look at https://www.instagram.com/whatsgusupto/ , for a Reel look at https://www.instagram.com/whatsgusupto/reels/ (Reels are kept off the main grid) and open the newest one or two to compare captions. If this caption's first line is already there, stop: it was already posted.
 3. Click the "Post" link under "Create new" (sidebar), find the hidden file input inside the "Create new post" dialog and upload the file with the file_upload tool (files must be under 3.8 MB; they are).
 4. Crop step: open the crop-size button (bottom-left of the preview) and choose "Original" so nothing is cut off. Click Next, Next.
@@ -11,3 +11,6 @@ Do not post anything not in schedule.json, do not follow/unfollow, comment or me
 
 ## Character cards (the "cards" list)
 Square pictures of Gus or one object on a coloured background, drawn from the game. They are feed pictures and stay ON the grid. Post them exactly like a feed picture (steps 1-5 and 7, never step 6), using the "cards" list. The square crop Instagram offers is already right.
+
+## Evening Reels (the "reels_pm" list)
+A second Reel each day. Post it exactly like a morning Reel (steps 1-7, including step 6: keep it off the profile grid), using the "reels_pm" list.
