@@ -1810,7 +1810,7 @@ function renderBoard() {
   box.hidden = !show; if (!show) return;
   const list = $('boardList'); list.textContent = '';
   const run = todayRun(), mine = !!run && run.done, notes = [];
-  $('boardTabs').hidden = !LB.weekFn; if (!LB.weekFn) LB.tab = 'day';
+  $('boardTabs').hidden = true; LB.tab = 'day';                  // one board: today's leaders
   for (const b of $('boardTabs').children) b.classList.toggle('on', b.dataset.tab === LB.tab);
   if (LB.tab === 'week') {                                       // this week: medal points, so missing a day costs points, not everything
     $('post').hidden = true;
@@ -1827,8 +1827,9 @@ function renderBoard() {
     $('boardNote').textContent = notes.join(' '); return;
   }
   if (LB.rows) {
+    LB.rows = LB.rows.filter(r => (r.found | 0) === 5);           // leaders only: runs that found all five
     const me = LB.rows.findIndex(r => r.id === LB.uid);
-    if (!LB.rows.length) notes.push('No times posted yet today. Be the first.');
+    if (!LB.rows.length) notes.push('No one has found all five yet today.');
     if (me >= 0 && LB.rows.length > 1) notes.push('You beat ' + Math.round(100 * (LB.rows.length - 1 - me) / (LB.rows.length - 1)) + '% of today\'s players.');
     const idx = LB.rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) {
@@ -1842,11 +1843,10 @@ function renderBoard() {
   } else if (LB.loading) notes.push(LB.slow ? 'The board can\'t be reached yet.' : 'Loading the board\u2026');
   else if (LB.error) notes.push('The board is unavailable right now.');
   const canPost = mine && !!LB.uid && !LB.posted && LB.canWrite !== false && !!LB.rows;
-  if (canPost && API.key && !LB.busy && !LB.postError) setTimeout(lbPost, 0);          // every finished daily run goes on the board by itself
-  $('post').hidden = !(canPost && LB.postError); $('post').disabled = LB.busy; $('post').textContent = LB.busy ? 'Posting\u2026' : 'Post my time';
-  if (LB.postError) notes.push('Your time could not be posted. Try again.');
-  if (API.key && API.name && (LB.posted || canPost)) notes.push('You show up as ' + API.name + '.');
-  else if (canPost) notes.push('Posting shows your name and time to everyone who can open this page.');
+  if (canPost && API.key && !LB.busy && !LB.postError && foundOf(run) === 5) setTimeout(lbPost, 0);          // every run that finds all five goes on the board by itself; there is no button
+  $('post').hidden = true; $('post').disabled = LB.busy; $('post').textContent = LB.busy ? 'Posting\u2026' : 'Post my time';
+
+  if (API.key && API.name && LB.posted) notes.push('You show up as ' + API.name + '.');
   else if (mine && !LB.posted && LB.rows && (LB.canWrite === false || !LB.uid)) notes.push('Only people invited to this page as contributors can post a time.');
   $('boardNote').textContent = notes.join(' ');
 }
