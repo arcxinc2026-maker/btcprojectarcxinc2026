@@ -265,7 +265,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #boardList li.par{color:var(--muted);font-style:italic}
 #boardList li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
-<div id="veil">
+<div id="veil" hidden>
   <div class="card" id="card" role="dialog" aria-labelledby="cardTitle">
     <h1 id="cardTitle">What's Gus Up To?</h1>
     <p class="date" id="cardDate">Today's puzzle</p>
@@ -288,8 +288,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
     <p class="fine" id="cardNote"></p>
     <textarea id="copyOut" rows="3" readonly hidden aria-label="Your result"></textarea>
     <div class="row">
-      <button class="btn primary" id="b1" type="button">Start ranked run</button>
-      <button class="btn" id="b2" type="button">Practice puzzle</button>
+      <button class="btn primary" id="b1" type="button"></button>
+      <button class="btn" id="b2" type="button" hidden></button>
       <button class="btn" id="b3" type="button" hidden>Look around</button>
     </div>
     <div class="links" id="more">

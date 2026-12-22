@@ -60,6 +60,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook small{font:600 13px var(--body);opacity:.7}
 #jrClose{margin-top:8px;width:100%}
 </style>
+<style>body>*:not(#xRoot):not(#sRoot){display:none!important}</style>
 </head>
 <body>
 
@@ -265,7 +266,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #boardList li.par{color:var(--muted);font-style:italic}
 #boardList li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
-<div id="veil">
+<div id="veil" hidden>
   <div class="card" id="card" role="dialog" aria-labelledby="cardTitle">
     <h1 id="cardTitle">What's Gus Up To?</h1>
     <p class="date" id="cardDate">Today's puzzle</p>
@@ -288,8 +289,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
     <p class="fine" id="cardNote"></p>
     <textarea id="copyOut" rows="3" readonly hidden aria-label="Your result"></textarea>
     <div class="row">
-      <button class="btn primary" id="b1" type="button">Start ranked run</button>
-      <button class="btn" id="b2" type="button">Practice puzzle</button>
+      <button class="btn primary" id="b1" type="button"></button>
+      <button class="btn" id="b2" type="button" hidden></button>
       <button class="btn" id="b3" type="button" hidden>Look around</button>
     </div>
     <div class="links" id="more">
@@ -3558,11 +3559,12 @@ const EXPL = (() => {
       G.phase = 'over'; const s = G.score, news = s >= G.best && s > 0; $x('xHome').hidden = typeof API === 'undefined'; if (news) ARC.post(s);
       const share = `🚕 Gus crossed ${s} street${s === 1 ? '' : 's'}${news ? ' (new best!)' : ''}\nCan you beat it? whatsgusupto.com`;
       card(`<div class="sign">${{ car: 'SPLAT!', train: 'CHOO-CHOO!', water: 'SPLASH!', slow: 'TOO SLOW!' }[G.dead.how]}</div><div class="big">${s}</div><p><b>${news ? 'New best!' : 'Best: ' + G.best}</b>${G.runCoins ? ' · 🍕 +' + G.runCoins : ''}</p><pre id="xSh"></pre>
-        <div class="row"><button class="go" id="xAgain">Again</button><button id="xShare">Copy</button></div><div id="xBoard" hidden></div>${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="xSpinB">🎰 You have ${G.coins}🍕: win a new outfit!</button></div>` : `<p style="font-size:14px;opacity:.75">🍕 ${G.coins} of ${PRICE} for a new outfit</p>`}<div class="row" style="margin-top:4px"><button id="xWardB" style="font-size:14px;padding:6px 14px">👕 All outfits · ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
+        <div class="row"><button class="go" id="xAgain">Again</button><button id="xShare">Share</button></div><div id="xBoard" hidden></div>${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="xSpinB">🎰 You have ${G.coins}🍕: win a new outfit!</button></div>` : `<p style="font-size:14px;opacity:.75">🍕 ${G.coins} of ${PRICE} for a new outfit</p>`}<div class="row" style="margin-top:4px"><button id="xWardB" style="font-size:14px;padding:6px 14px">👕 All outfits · ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
       if ($x('xSpinB')) $x('xSpinB').onclick = e => { e.stopPropagation(); spin(); };
       $x('xSh').textContent = share; $x('xWardB').onclick = e => { e.stopPropagation(); wardrobe(); };
       $x('xAgain').onclick = e => { e.stopPropagation(); $x('xVeil').hidden = true; reset(); };
       $x('xShare').onclick = async e => { e.stopPropagation();
+        if (navigator.share) { try { await navigator.share({ text: share }); return; } catch (er) { if (er && er.name === 'AbortError') return; } }   // the phone's share menu, or copy where there isn't one
         try { await navigator.clipboard.writeText(share); $x('xShare').textContent = 'Copied!'; return; } catch (er) {}
         try { const ta = document.createElement('textarea'); ta.value = share; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, 9999); const ok = document.execCommand('copy'); ta.remove(); if (ok) { $x('xShare').textContent = 'Copied!'; return; } } catch (er) {}
         const r = document.createRange(); r.selectNodeContents($x('xSh')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $x('xShare').textContent = 'Hold the text to copy'; };
