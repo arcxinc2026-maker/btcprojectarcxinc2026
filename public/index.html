@@ -182,6 +182,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .backTop{position:absolute;top:10px;right:14px;min-height:32px;padding:4px 2px;font-size:14px}
 .links{display:flex;justify-content:center;gap:22px;margin-top:2px;flex-wrap:wrap}
 .games{display:grid;gap:12px;margin:4px 0 6px}
+.leadersBtn{flex:0 0 auto!important;width:100%;margin-top:8px;min-height:0!important;height:auto!important;padding:13px 16px!important;background:var(--ink)!important;color:#fbf6ea!important;border:2px solid var(--ink)!important;border-radius:14px!important;font:800 17px var(--display)!important;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.lbtabs{display:grid!important;grid-template-columns:1fr 1fr;gap:6px}
 .game{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;width:100%;padding:12px;border:2px solid var(--ink);border-radius:12px;background:#fff8e6;color:var(--ink);text-align:left;font:inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
 .game:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
 .game .art{width:64px;height:64px;border-radius:10px;border:1.5px solid var(--ink);overflow:hidden}
@@ -822,7 +824,7 @@ const SPECIALS = {
   dino: { name: 'the green dinosaur', riddle: "Sixty-five million years late for the meeting. The green one.", h: 24, vars: ['#7a4fd0', '#f08a24', '#2f6fde'], draw(c, x, fy, R, v) { const g = v || '#3fb56c'; T3(c, x - 4, fy - 13, x - 4, fy - 6, x - 14, fy - 2.6, g); B(c, x - 3.6, fy - 6, 2.8, 6, g); B(c, x + 1.2, fy - 6, 2.8, 6, g); E(c, x, fy - 11, 5.4, 6.4, g); B(c, x + 1.4, fy - 18, 4, 6, g); B(c, x + 1, fy - 23, 9, 6, g); c.fillStyle = '#fff'; for (let i = 0; i < 3; i++) c.fillRect(x + 4.8 + i * 1.8, fy - 18, 1, 1.5); D(c, x + 6.6, fy - 21, 0.7, OUT, true); B(c, x + 4.6, fy - 13, 3.6, 1.4, g); } },
   ufo: { name: 'the flying saucer', riddle: "Not from this floor. Or this planet.", h: 30, draw(c, x, fy) { c.fillStyle = 'rgba(159,211,255,.5)'; c.beginPath(); c.moveTo(x - 3, fy - 22); c.lineTo(x + 3, fy - 22); c.lineTo(x + 8, fy); c.lineTo(x - 8, fy); c.closePath(); c.fill(); c.fillStyle = '#9fd3ff'; c.beginPath(); c.arc(x, fy - 24.4, 4.8, Math.PI, 0); c.closePath(); c.fill(); c.stroke(); E(c, x, fy - 23.4, 10.4, 3.1, '#b8c0cf'); for (const u of [-6, 0, 6]) D(c, x + u, fy - 23, 0.9, '#f6c945', true); } },
   tent: { name: 'the orange tent', riddle: "Camping, with room service. Orange canvas.", h: 20, vars: ['#2f6fde', '#2aa876', '#e86aa6'], draw(c, x, fy, R, v) { const o = v || '#f08a24'; L(c, x - 12, fy, x - 15, fy - 1.5, OUT, 0.8); L(c, x + 12, fy, x + 15, fy - 1.5, OUT, 0.8); T3(c, x - 12, fy, x + 12, fy, x, fy - 17, o); T3(c, x - 3.6, fy, x + 3.6, fy, x, fy - 11, '#20222e'); L(c, x, fy - 17, x, fy - 19.6, OUT, 1); } },
-  chef: { name: 'the chef', riddle: "Tallest hat in the building.", h: 33, draw(c, x, fy, R) { person(c, R, x, fy, 'reach', { shirt: '#fbfbff' }); const w = '#fbfbff'; D(c, x - 2.6, fy - 29.8, 2.3, w); D(c, x + 2.6, fy - 29.8, 2.3, w); D(c, x, fy - 31, 2.6, w); B(c, x - 3.2, fy - 29, 6.4, 6.4, w); B(c, x + 8.6, fy - 18.6, 6.2, 1.7, '#2e2e38'); } }
+  chef: { name: 'the chef', riddle: "Tallest hat in the apartment.", h: 33, draw(c, x, fy, R) { person(c, R, x, fy, 'reach', { shirt: '#fbfbff' }); const w = '#fbfbff'; D(c, x - 2.6, fy - 29.8, 2.3, w); D(c, x + 2.6, fy - 29.8, 2.3, w); D(c, x, fy - 31, 2.6, w); B(c, x - 3.2, fy - 29, 6.4, 6.4, w); B(c, x + 8.6, fy - 18.6, 6.2, 1.7, '#2e2e38'); } }
 };
 const SPECIAL_IDS = Object.keys(SPECIALS);
 // ---- Explore Mode's secret objects: drawn like the hidden things, never part of the ranked pool
@@ -1927,7 +1929,7 @@ function showTarget() {
   if (W.twist === 'gus') { $('findN').textContent = 'Gus in the City \u00B7 ' + W.crowd.sc.name + ' \u00B7 ' + run.cur + ' of 5 found'; }
   if (W.twist === 'gus') { const left = W.targets.slice(run.cur).map(q => q.id === 'gus' ? 'Gus' : SPECIALS[q.id].name.replace(/^the /, ''));
     $('findName').textContent = 'Gus went to ' + W.crowd.sc.name + '. Find him, and the 4 things he dropped.'; $('whereTxt').textContent = 'Still out there: ' + left.join(', ') + '.'; $('hintTxt').textContent = ''; }
-  if (W.twist === 'changed') { $('findName').textContent = 'Five things in the building changed.'; $('whereTxt').textContent = 'Hold Before to see how it was. Tap what\u2019s different.'; }
+  if (W.twist === 'changed') { $('findName').textContent = 'Five things in the apartment changed.'; $('whereTxt').textContent = 'Hold Before to see how it was. Tap what\u2019s different.'; }
   $('hintTxt').textContent = !t.band ? '' : t.band[0] === t.band[1] ? 'Week ' + (F - t.band[0] + 1) + ' of ' + F : 'Weeks ' + (F - t.band[1] + 1) + ' to ' + (F - t.band[0] + 1) + ' of ' + F;
   $('hint').disabled = false; $('hint').textContent = 'Hint (+10 sec)';
   if (run.hintUsed) $('hint').hidden = true;          // one hint per game: the button goes once it's used
@@ -2109,7 +2111,7 @@ function panel(which) {
   const set = (id, label, a) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = a || ''; };
   if (which === 'archive') {
     $('cardTitle').textContent = 'Past puzzles'; $('cardDate').textContent = 'Play any day again';
-    const tabs = el('div', 'atabs'); for (const [k, label] of [['b', 'Gus\u2019s building'], ['c', 'Gus in the City']]) { const t = el('button', ARCH_TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { ARCH_TAB = k; panel('archive'); }); tabs.appendChild(t); }
+    const tabs = el('div', 'atabs'); for (const [k, label] of [['b', 'Gus\u2019s apartment'], ['c', 'Gus in the City']]) { const t = el('button', ARCH_TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { ARCH_TAB = k; panel('archive'); }); tabs.appendChild(t); }
     box.appendChild(tabs);
     if (ARCH_TAB === 'c') {
       const ulc = el('ul', 'arch');
@@ -2224,6 +2226,11 @@ const HOMEPG = (() => {
         CROWD.walker(c, o); c.restore(); }
       c.save(); c.translate(36, 74); c.scale(0.5, 0.5); gus(c, 0, 0, 'stand', { fit: 'everyday' }); c.restore();
       c.strokeStyle = '#e5484d'; c.lineWidth = 3; c.beginPath(); c.arc(38, 44, 13, 0, TAU); c.stroke();
+    } else if (kind === 'fly') {                    // Gus under his umbrella, over the rooftops
+      c.fillStyle = '#9fd3f0'; c.fillRect(0, 0, S, S); c.fillStyle = '#9aa5bd'; c.fillRect(48, 0, 22, 20); c.beginPath(); c.arc(52, 20, 6, 0, TAU); c.arc(64, 20, 6, 0, TAU); c.fill();
+      c.fillStyle = '#c9a27e'; c.fillRect(6, 52, 20, 20); c.fillStyle = '#8a96a8'; c.fillRect(50, 46, 20, 26); c.strokeStyle = '#252A29'; c.lineWidth = 1.5; c.strokeRect(6, 52, 20, 20); c.strokeRect(50, 46, 20, 26);
+      c.save(); c.translate(36, 50); c.scale(0.32, 0.32); gus(c, 0, 0, 'up', { fit: 'everyday' }); c.restore();
+      c.strokeStyle = '#252A29'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(38, 36); c.lineTo(36, 20); c.stroke(); c.fillStyle = '#e5484d'; c.beginPath(); c.moveTo(22, 21); c.quadraticCurveTo(36, 4, 50, 21); c.closePath(); c.fill(); c.stroke();
     } else if (kind === 'stack') {                  // a tower of coloured floors with Gus on the roof
       c.fillStyle = '#8fd0ef'; c.fillRect(0, 0, S, S); c.fillStyle = '#fff'; c.beginPath(); c.arc(14, 14, 6, 0, TAU); c.arc(21, 15, 5, 0, TAU); c.fill();
       const cols = ['#c96a4a', '#ead8b2', '#6f9cc4', '#6fb39a', '#e48a9d']; c.strokeStyle = '#252A29'; c.lineWidth = 1.5;
@@ -2262,7 +2269,7 @@ const HOMEPG = (() => {
       const t = el('span', 'gt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', sub)); b.appendChild(art(cls)); b.appendChild(t); b.appendChild(el('span', 'badge', badge));
       b.addEventListener('click', onTap); ul.appendChild(b); return b; };
     const ns = secretsToday();
-    tile('building', 'Gus\u2019s building', (bd ? (foundOf(run) < 5 ? 'Today: ' + foundOf(run) + '/5 found' : 'Today: \u2713 ' + fmt(run.ms)) : run ? 'Paused \u00B7 ' + (5 - run.cur) + ' left to find' : 'Find 5 hidden things') + ' \u00B7 ' + (ns ? ns + '/2 secret puzzles solved' : '2 secret puzzles inside'),
+    tile('building', 'Gus\u2019s apartment', (bd ? (foundOf(run) < 5 ? 'Today: ' + foundOf(run) + '/5 found' : 'Today: \u2713 ' + fmt(run.ms)) : run ? 'Paused \u00B7 ' + (5 - run.cur) + ' left to find' : 'Find 5 hidden things') + ' \u00B7 ' + (ns ? ns + '/2 secret puzzles solved' : '2 secret puzzles inside'),
       'Play', false, () => HOMEPG.building());
     tile('crowd', 'Gus in the City', 'Today\u2019s city: ' + cityOf(day) + (cr ? ' \u00B7 \u2713 ' + fmt(cr.ms) : ''),
       'Play', false, () => HOMEPG.cities());
@@ -2270,37 +2277,54 @@ const HOMEPG = (() => {
       tile('cross', 'Gus Crosses the Street', 'Hop through traffic' + (xb ? ' \u00B7 your best: ' + xb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/cross'; else window.open('https://claude.ai/artifact/RXgds4pzAGRYtTsQ5TqDw4', '_blank'); }); }
     { let sb = 0; try { sb = +localStorage.getItem('gus-stack-best') || 0; } catch (e) {}
       tile('stack', 'Gus Builds the Building', 'Stack the floors as high as you can' + (sb ? ' \u00B7 your best: ' + sb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/build'; else window.open('https://claude.ai/artifact/VaVkvHhi2AxSBHBe5QaJvp', '_blank'); }); }
+    { let fb = 0; try { fb = +localStorage.getItem('gus-fly-best') || 0; } catch (e) {}
+      tile('fly', 'Gus Floats Home', 'Float over the rooftops' + (fb ? ' \u00B7 your best: ' + fb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/fly'; else window.open('https://claude.ai/artifact/9RqUiYghjScnrQjEVfTC69', '_blank'); }); }
     box.appendChild(ul);
-    box.appendChild(boardBox());
+    { const lb = el('button', 'btn leadersBtn', '\u{1F3C6} Leaderboards'); lb.type = 'button'; lb.addEventListener('click', () => leaders()); box.appendChild(lb); }
     $('cardNote').textContent = '';
     const b = (id, label, a) => { const x = $(id); x.hidden = !label; x.textContent = label || ''; x.dataset.act = a || ''; };
     b('b1'); b('b2'); b('b3');
     $('veil').hidden = false;
     if (!LB.rows && !LB.loading) lbLoad(); if (!LB.crowd && !LB.crowdLoading) crowdLoad();
   }
-  // today's leaders, one tab per game, top three
-  let TAB = 'b';
-  function boardBox() {
-    const wrap = el('div', 'hboard'); wrap.appendChild(el('h3', '', 'Today\u2019s leaders'));
-    const tabs = el('div', 'atabs'); for (const [k, label] of [['b', 'Gus\u2019s building'], ['c', 'Gus in the City']]) { const t = el('button', TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { TAB = k; show(); }); tabs.appendChild(t); }
-    wrap.appendChild(tabs);
-    const rows = ((TAB === 'b' ? LB.rows : LB.crowd) || []).filter(r => (r.found | 0) === 5), ol = el('ol', 'hrows');
-    const me = rows.findIndex(r => r.id === LB.uid), idx = rows.slice(0, 3).map((_, i) => i); if (me >= 3) idx.push(me);
+  // every game's leaders on one screen: the two dailies for today, the arcade games all time
+  let TAB = 'b'; const ARCLB = {};
+  async function arcLoad(game) { ARCLB[game] = ARCLB[game] || { rows: null }; if (ARCLB[game].loading) return; ARCLB[game].loading = true;
+    try { const r = await fetch('/api/arcade?game=' + game); if (r.ok) ARCLB[game].rows = (await r.json()).rows || []; } catch (e) {} ARCLB[game].loading = false; ARCLB[game].at = Date.now();
+    if (!$('veil').hidden && $('veil').dataset.st === 'leaders') leaders(); }
+  function leaders() {
+    const box = $('panel'), site = typeof API !== 'undefined';
+    $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'leaders'; $('howto').hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
+    $('cardTitle').textContent = 'Leaderboards'; $('cardDate').textContent = 'Today\u2019s puzzles and the arcade';
+    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time']] : []);
+    if (!games.some(g => g[0] === TAB)) TAB = 'b';
+    const tabs = el('div', 'atabs lbtabs'); for (const [k, label] of games) { const t = el('button', TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { TAB = k; leaders(); }); tabs.appendChild(t); }
+    box.appendChild(tabs);
+    const g = games.find(x => x[0] === TAB), wrap = el('div', 'hboard'); wrap.appendChild(el('h3', '', g[1] + ' \u00B7 ' + g[2]));
+    let rows, loading, empty, val;
+    if (TAB === 'b' || TAB === 'c') { rows = ((TAB === 'b' ? LB.rows : LB.crowd) || []).filter(r => (r.found | 0) === 5); loading = TAB === 'b' ? LB.loading : LB.crowdLoading; empty = TAB === 'b' ? 'No one has found all five yet today. Be first!' : 'No one has found Gus yet today. Be first!'; val = r => fmt(r.ms);
+      if (!LB.rows && !LB.loading) lbLoad(); if (!LB.crowd && !LB.crowdLoading) crowdLoad(); }
+    else { const game = { x: 'cross', s: 'stack', f: 'fly' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops' })[TAB]; }
+    const ol = el('ol', 'hrows'), me = rows.findIndex(r => r.id === LB.uid), idx = rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) { const r = rows[i], li = el('li', r.id === LB.uid ? 'me' : ''); const p = LB.names && LB.names[r.id];
-      li.appendChild(el('span', '', String(i + 1))); li.appendChild(el('span', '', r.id === LB.uid ? 'You' : (p && p.name) || 'Someone')); li.appendChild(el('span', '', fmt(r.ms))); ol.appendChild(li); }
-    if (rows.length) wrap.appendChild(ol);
-    else wrap.appendChild(el('p', 'hempty', (TAB === 'b' ? LB.loading : LB.crowdLoading) ? 'Loading\u2026' : TAB === 'b' ? 'No one has found all five yet today. Be first!' : 'No one has found Gus yet today. Be first!'));
-    return wrap;
+      li.appendChild(el('span', '', String(i + 1))); li.appendChild(el('span', '', r.id === LB.uid ? 'You' : r.name || (p && p.name) || 'Someone')); li.appendChild(el('span', '', val(r))); ol.appendChild(li); }
+    if (rows.length) wrap.appendChild(ol); else wrap.appendChild(el('p', 'hempty', loading && !rows.length ? 'Loading\u2026' : empty));
+    box.appendChild(wrap);
+    const bb = (id, label, a) => { const x = $(id); x.hidden = !label; x.textContent = label || ''; x.dataset.act = a || ''; };
+    bb('b1', '\u2039 All games', 'dash'); bb('b2'); bb('b3');
+    $('veil').hidden = false;
   }
   const backLink = () => { const b = el('button', 'link backTop', '\u2039 All games'); b.type = 'button'; b.addEventListener('click', () => act('dash')); return b; };
-  // Gus's building: today's puzzle, then every past day. Only today counts for the board and the streak.
+  // Gus's apartment: today's puzzle, then every past day. Only today counts for the board and the streak.
   function building() {
     const box = $('panel'), st = store(), day = todaySeed(), run = todayRun(), bd = run && run.done, lv = levelOf(day);
     G.showResult = false; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true;
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'bhome'; $('howto').hidden = true;
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
-    $('cardTitle').textContent = 'Gus\u2019s building'; $('cardDate').textContent = 'Find 5 hidden things';
+    $('cardTitle').textContent = 'Gus\u2019s apartment'; $('cardDate').textContent = 'Find 5 hidden things';
     const row = (label, lvl, res, cls, go, seed) => { const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; if (go) b.dataset.go = go; if (seed) b.dataset.seed = seed;
       b.appendChild(el('span', '', label)); b.appendChild(el('span', 'lvl', lvl)); b.appendChild(el('span', 'res' + (cls ? ' ' + cls : ''), res)); li.appendChild(b); return li; };
     box.appendChild(el('h3', 'histHead', 'Today\u2019s puzzle'));
@@ -2352,7 +2376,7 @@ const HOMEPG = (() => {
       c.fillStyle = '#f6c945'; c.fillRect(8, 60, 22, 8); c.fillRect(40, 62, 22, 8); }
     return cv0;
   }
-  return { show, cities, building };
+  return { show, cities, building, leaders };
 })();
 /* ================= More games: every way to play, in one place ================= */
 const MODES = (() => {
@@ -2367,8 +2391,8 @@ const MODES = (() => {
     const row = (title, sub, label, onTap) => { const li = el('li'), b = el('button', 'modeBtn'); b.type = 'button';
       const t = el('span', 'mt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', sub)); b.appendChild(t); b.appendChild(el('span', 'res', label)); b.addEventListener('click', onTap); li.appendChild(b); ul.appendChild(li); };
     row('Gus in the City', 'Gus is lost in a crowd in ' + CROWD.ORDER.map(k => CROWD.SCENES[k].name).join(' or ') + '. Find him!', 'Play', () => act('practice', 9000000 + Math.floor(Math.random() * CROWD.ORDER.length) * 100000));
-    row('Explorer mode', 'Secret puzzles hidden around Gus\u2019s building.', 'Explore', () => act('explore'));
-    row('Practice', 'A shuffled version of Gus\u2019s building.', 'Play', () => act('practice'));
+    row('Explorer mode', 'Secret puzzles hidden around Gus\u2019s apartment.', 'Explore', () => act('explore'));
+    row('Practice', 'A shuffled version of Gus\u2019s apartment.', 'Play', () => act('practice'));
     row('Past puzzles', 'Every daily puzzle you missed.', 'Open', () => act('archive'));
     box.appendChild(ul);
     $('cardNote').textContent = 'None of these change your streak or the leaderboard.';
@@ -2386,7 +2410,7 @@ const KEYS = (() => {
     { id: 'artist', name: 'Artist Gus', fit: 'artist', bg: '#E7B7A3', rule: 'Play on 3 different days', ok: s => s.days >= 3 },
     { id: 'rain', name: 'Rainy Day Gus', fit: 'raincoat', bg: '#B9D7C4', rule: 'Win your first gold', ok: s => s.gold >= 1 },
     { id: 'owl', name: 'Night Owl Gus', fit: 'pyjamas', bg: '#3B4A72', rule: 'Finish a puzzle with no hints and no wrong taps', ok: s => s.clean >= 1 },
-    { id: 'weekend', name: 'Weekend Gus', fit: 'weekend', bg: '#F4D9A0', rule: 'Find a secret puzzle in Gus\u2019s building', ok: s => s.secrets >= 1 },
+    { id: 'weekend', name: 'Weekend Gus', fit: 'weekend', bg: '#F4D9A0', rule: 'Find a secret puzzle in Gus\u2019s apartment', ok: s => s.secrets >= 1 },
     { id: 'garden', name: 'Gardener Gus', fit: 'gardener', bg: '#CFE3A8', rule: 'Play on 7 different days', ok: s => s.days >= 7 },
     { id: 'dapper', name: 'Dapper Gus', fit: 'gentleman', bg: '#F6E7C8', rule: 'Win 10 golds', ok: s => s.gold >= 10 },
     { id: 'holiday', name: 'Holiday Gus', fit: 'summer', bg: '#7FD1D8', rule: 'Solve all three kinds of secret puzzle', ok: s => s.kinds >= 3 },
@@ -2571,8 +2595,8 @@ function card(kind) {
   $('cardDate').textContent = W && W.twist === 'gus' && practice ? 'Gus in the City \u00B7 ' + W.crowd.sc.name + (run.crowdDay ? ' \u00B7 ' + labelOf(run.crowdDay).replace(/ \d{4}$/, '') : '') : fresh ? 'Can you find all 5?' : practice ? (run && run.archive ? 'Past puzzle \u00B7 ' + labelOf(run.seed) + ' \u00B7 ' + lv.word : 'Practice') : lv.day + ' ' + labelOf(todaySeed()).replace(/ \d{4}$/, '') + ' \u00B7 ' + (twistFor(todaySeed()) === 'gus' ? 'Gus in the City \u00B7 ' + CROWD.SCENES[CROWD.sceneFor(todaySeed())].name.replace(/^the /, 'The ') : lv.word);
   $('cardBody').hidden = done; $('result').hidden = !done; $('copyOut').hidden = true;
   if (st === 'resume') { if (!run.hiddenAt && !practice) { run.hiddenAt = Date.now(); persist(); } $('cardBody').textContent = 'Your ranked run is paused at ' + fmt(clock(run) + run.penalty) + ', with ' + (5 - run.cur) + ' left to find. The clock starts again when you resume.'; }
-  else if (fresh) $('cardBody').textContent = 'Gus has hidden five things in his building. Read the clue, spot the day, tap the thing.';
-  else if (!done) $('cardBody').textContent = practice ? 'A shuffled practice puzzle. It doesn\'t count toward your streak or the board.' : 'Five things are hidden in Gus\'s building. How fast can you find them?';
+  else if (fresh) $('cardBody').textContent = 'Gus has hidden five things in his apartment. Read the clue, spot the day, tap the thing.';
+  else if (!done) $('cardBody').textContent = practice ? 'A shuffled practice puzzle. It doesn\'t count toward your streak or the board.' : 'Five things are hidden in Gus\'s apartment. How fast can you find them?';
   if (done) {
     $('cardBig').textContent = fmt(run.ms);
     const md = medalOf(run.ms, nf, run.seed); if (md) { const b = document.createElement('span'); b.className = 'medal ' + md; b.textContent = md; $('cardBig').appendChild(b); }
@@ -2593,10 +2617,10 @@ function card(kind) {
   $('cardNote').textContent = practice && W && W.twist === 'gus' ? (run.crowdDay ? 'A new crowd every day.' : 'Just for fun: this one isn\u2019t saved.') : practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : '';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
   const bdone = (todayRun() || {}).done, cdone = !!crowdRes(todaySeed());
-  if (practice && done && W.twist === 'gus') { if (!bdone) set('b1', 'Play Gus\u2019s building', 'ranked'); else if (run.crowdDay && secretsToday() < 2) set('b1', 'Find the secret puzzles', 'secrets'); else set('b1', 'Play another city', 'cities'); set('b2', '\u2039 All games', 'dash'); set('b3'); }
-  else if (practice && done) { if (run.archive) set('b1', nf < 5 ? 'Try it again' : 'Play another puzzle', nf < 5 ? 'replay' : 'next'); else set('b1', 'Another practice', 'practice'); set('b2', 'Back to Gus\u2019s building', 'home'); set('b3', 'See the scenes', 'look'); }
+  if (practice && done && W.twist === 'gus') { if (!bdone) set('b1', 'Play Gus\u2019s apartment', 'ranked'); else if (run.crowdDay && secretsToday() < 2) set('b1', 'Find the secret puzzles', 'secrets'); else set('b1', 'Play another city', 'cities'); set('b2', '\u2039 All games', 'dash'); set('b3'); }
+  else if (practice && done) { if (run.archive) set('b1', nf < 5 ? 'Try it again' : 'Play another puzzle', nf < 5 ? 'replay' : 'next'); else set('b1', 'Another practice', 'practice'); set('b2', 'Back to Gus\u2019s apartment', 'home'); set('b3', 'See the scenes', 'look'); }
   else if (done) { const nextGame = () => { if (!cdone) return ['Play Gus in the City \u00B7 ' + cityOf(todaySeed()), 'crowd']; if (secretsToday() < 2) return ['Find the secret puzzles', 'secrets']; return ['Play another day', 'next']; };
-    if (nf < 5) { set('b1', 'Play it again (just for fun)', 'again'); set('b2', ...nextGame()); } else { set('b1', ...nextGame()); set('b2', 'Play it again (just for fun)', 'again'); } set('b3', 'Back to Gus\u2019s building', 'home'); }
+    if (nf < 5) { set('b1', 'Play it again (just for fun)', 'again'); set('b2', ...nextGame()); } else { set('b1', ...nextGame()); set('b2', 'Play it again (just for fun)', 'again'); } set('b3', 'Back to Gus\u2019s apartment', 'home'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
   else if (fresh) { set('b1', 'Play', 'ranked'); set('b2'); set('b3'); }
   else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'More games', 'modes'); set('b3', 'Past puzzles', 'archive'); }
@@ -2641,7 +2665,7 @@ function act(name, arg) {
   else if (name === 'crowd') { const day = todaySeed(), r = newRun(crowdSeed(day), false); r.crowdDay = day; begin(r); }
   else if (name === 'cities') HOMEPG.cities();
   else if (name === 'secrets') { const r = todayRun(); if (!r || !r.done) { act('ranked'); return; } G.justDone = false; loadWorld(todaySeed()); applyRun(r); G.phase = 'done'; showTarget();
-    $('veil').hidden = true; $('menu').hidden = false; fitView(); dirty = true; toast('Two secret puzzles are hidden in today\u2019s building. Look for the glow.', 4200); }
+    $('veil').hidden = true; $('menu').hidden = false; fitView(); dirty = true; toast('Two secret puzzles are hidden in today\u2019s apartment. Look for the glow.', 4200); }
   else if (name === 'crowdresult') act('cities');
   else if (name === 'crowdmore') act('practice', 9000000 + Math.floor(Math.random() * CROWD.ORDER.length) * 100000);
   else if (name === 'crowdpast') { const r = newRun(crowdSeed(arg), false); r.crowdDay = arg; begin(r); }
@@ -2756,7 +2780,7 @@ async function crowdLoad() {                        // today's Where's Gus? lead
       for (const d of snap.docs) { const v = d.data(), r = v && v.days && v.days[key]; if (r && Number.isFinite(r.ms) && r.ms > 0) rows.push({ id: d.id, ms: r.ms, found: Number.isFinite(r.found) ? r.found : 5 }); } }
     rows.sort((a, b) => b.found - a.found || a.ms - b.ms); LB.crowd = rows;
   } catch (e) { LB.crowd = []; }
-  LB.crowdLoading = false; if ($('veil').dataset.st === 'home') HOMEPG.show();
+  LB.crowdLoading = false; if ($('veil').dataset.st === 'home') HOMEPG.show(); else if (!$('veil').hidden && $('veil').dataset.st === 'leaders') HOMEPG.leaders();
 }
 async function crowdPost(res) {                      // on the site, a finished daily crowd goes on the board by itself, under the player's nickname
   if (!(typeof API !== 'undefined' && API.key) || res.found !== 5) return;
@@ -2776,7 +2800,7 @@ async function lbLoad() {
     if (LB.user && rows.length) { try { LB.names = (await LB.user.profiles(rows.slice(0, 60).map(r => r.id))) || {}; } catch (e) {} }
   } catch (e) { LB.error = true; LB.rows = LB.rows || []; }
   clearTimeout(timer); LB.loading = false; LB.slow = false; renderBoard();
-  if (!$('veil').hidden && $('veil').dataset.st === 'home') HOMEPG.show();
+  if (!$('veil').hidden && $('veil').dataset.st === 'home') HOMEPG.show(); else if (!$('veil').hidden && $('veil').dataset.st === 'leaders') HOMEPG.leaders();
 }
 async function lbPost() {
   const run = todayRun();
@@ -3145,7 +3169,7 @@ const EXPL = (() => {
         const key = String(q.pseed).slice(0, 8) + '-' + String(q.pseed).slice(8), first = !sec()[key];
         if (first) { sec()[key] = { id, ms: PZ.lastMs(), at: Date.now() }; syncOne('secret', key, sec()[key]); }
         if (snap) { const small = document.createElement('canvas'); small.width = small.height = 132; small.getContext('2d').drawImage(snap, 0, 0, 132, 132); const o = snaps()[id] || (snaps()[id] = {}); o.snap = small.toDataURL('image/jpeg', 0.8); }
-        persist(); sfx.done(); toast(done().length >= 2 ? 'Both secret puzzles solved!' : 'Secret puzzle solved! One more is hidden in the building.');
+        persist(); sfx.done(); toast(done().length >= 2 ? 'Both secret puzzles solved!' : 'Secret puzzle solved! One more is hidden in the apartment.');
         setTimeout(() => KEYS.check(), 2600); if (first) balloons(ix, iy - q.h / 2); dirty = true;
       }, () => { if (run && run.hiddenAt) { run.pausedMs = (run.pausedMs || 0) + Date.now() - run.hiddenAt; run.hiddenAt = null; saveRun(); } dirty = true; });
       return true; }
