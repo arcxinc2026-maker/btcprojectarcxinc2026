@@ -2262,14 +2262,14 @@ const HOMEPG = (() => {
       const t = el('span', 'gt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', sub)); b.appendChild(art(cls)); b.appendChild(t); b.appendChild(el('span', 'badge', badge));
       b.addEventListener('click', onTap); ul.appendChild(b); return b; };
     const ns = secretsToday();
-    tile('building', 'Gus\u2019s building', (bd ? foundIn(st.hist[day] || { found: 5 }) + '/5 found' : run ? 'Paused \u00B7 ' + (5 - run.cur) + ' left to find' : 'Find 5 hidden things') + ' \u00B7 ' + (ns ? ns + '/2 secret puzzles solved' : '2 secret puzzles inside'),
-      bd ? (foundOf(run) < 5 ? foundOf(run) + '/5 \u00B7 ' + fmt(run.ms) : '\u2713 ' + fmt(run.ms)) : run ? 'Continue \u00B7 ' + run.cur + '/5' : 'Play today', bd && foundOf(run) === 5, () => HOMEPG.building());
-    tile('crowd', 'Gus in the City', 'Today\u2019s city: ' + cityOf(day) + (cr ? ' \u00B7 done' : ''),
-      cr ? '\u2713 ' + fmt(cr.ms) : 'Play', !!cr, () => HOMEPG.cities());
+    tile('building', 'Gus\u2019s building', (bd ? (foundOf(run) < 5 ? 'Today: ' + foundOf(run) + '/5 found' : 'Today: \u2713 ' + fmt(run.ms)) : run ? 'Paused \u00B7 ' + (5 - run.cur) + ' left to find' : 'Find 5 hidden things') + ' \u00B7 ' + (ns ? ns + '/2 secret puzzles solved' : '2 secret puzzles inside'),
+      'Play', false, () => HOMEPG.building());
+    tile('crowd', 'Gus in the City', 'Today\u2019s city: ' + cityOf(day) + (cr ? ' \u00B7 \u2713 ' + fmt(cr.ms) : ''),
+      'Play', false, () => HOMEPG.cities());
     { let xb = 0; try { xb = +localStorage.getItem('gus-cross-best') || 0; } catch (e) {}
-      tile('cross', 'Gus Crosses the Street', 'Hop through traffic \u00B7 play any time', xb ? 'Best ' + xb : 'New!', false, () => { if (typeof API !== 'undefined') location.href = '/cross'; else window.open('https://claude.ai/artifact/RXgds4pzAGRYtTsQ5TqDw4', '_blank'); }); }
+      tile('cross', 'Gus Crosses the Street', 'Hop through traffic' + (xb ? ' \u00B7 your best: ' + xb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/cross'; else window.open('https://claude.ai/artifact/RXgds4pzAGRYtTsQ5TqDw4', '_blank'); }); }
     { let sb = 0; try { sb = +localStorage.getItem('gus-stack-best') || 0; } catch (e) {}
-      tile('stack', 'Gus Builds the Building', 'Stack the floors as high as you can', sb ? 'Best ' + sb : 'New!', false, () => { if (typeof API !== 'undefined') location.href = '/build'; else window.open('https://claude.ai/artifact/VaVkvHhi2AxSBHBe5QaJvp', '_blank'); }); }
+      tile('stack', 'Gus Builds the Building', 'Stack the floors as high as you can' + (sb ? ' \u00B7 your best: ' + sb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/build'; else window.open('https://claude.ai/artifact/VaVkvHhi2AxSBHBe5QaJvp', '_blank'); }); }
     box.appendChild(ul);
     box.appendChild(boardBox());
     $('cardNote').textContent = '';

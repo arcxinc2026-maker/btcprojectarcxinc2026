@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook small{font:600 13px var(--body);opacity:.7}
 #jrClose{margin-top:8px;width:100%}
 </style>
-<style>body>*:not(#xRoot):not(#sRoot){display:none!important}</style>
+<style>body>*:not(#xRoot):not(#sRoot):not(#fRoot){display:none!important}</style>
 </head>
 <body>
 
@@ -2263,14 +2263,14 @@ const HOMEPG = (() => {
       const t = el('span', 'gt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', sub)); b.appendChild(art(cls)); b.appendChild(t); b.appendChild(el('span', 'badge', badge));
       b.addEventListener('click', onTap); ul.appendChild(b); return b; };
     const ns = secretsToday();
-    tile('building', 'Gus\u2019s building', (bd ? foundIn(st.hist[day] || { found: 5 }) + '/5 found' : run ? 'Paused \u00B7 ' + (5 - run.cur) + ' left to find' : 'Find 5 hidden things') + ' \u00B7 ' + (ns ? ns + '/2 secret puzzles solved' : '2 secret puzzles inside'),
-      bd ? (foundOf(run) < 5 ? foundOf(run) + '/5 \u00B7 ' + fmt(run.ms) : '\u2713 ' + fmt(run.ms)) : run ? 'Continue \u00B7 ' + run.cur + '/5' : 'Play today', bd && foundOf(run) === 5, () => HOMEPG.building());
-    tile('crowd', 'Gus in the City', 'Today\u2019s city: ' + cityOf(day) + (cr ? ' \u00B7 done' : ''),
-      cr ? '\u2713 ' + fmt(cr.ms) : 'Play', !!cr, () => HOMEPG.cities());
+    tile('building', 'Gus\u2019s building', (bd ? (foundOf(run) < 5 ? 'Today: ' + foundOf(run) + '/5 found' : 'Today: \u2713 ' + fmt(run.ms)) : run ? 'Paused \u00B7 ' + (5 - run.cur) + ' left to find' : 'Find 5 hidden things') + ' \u00B7 ' + (ns ? ns + '/2 secret puzzles solved' : '2 secret puzzles inside'),
+      'Play', false, () => HOMEPG.building());
+    tile('crowd', 'Gus in the City', 'Today\u2019s city: ' + cityOf(day) + (cr ? ' \u00B7 \u2713 ' + fmt(cr.ms) : ''),
+      'Play', false, () => HOMEPG.cities());
     { let xb = 0; try { xb = +localStorage.getItem('gus-cross-best') || 0; } catch (e) {}
-      tile('cross', 'Gus Crosses the Street', 'Hop through traffic \u00B7 play any time', xb ? 'Best ' + xb : 'New!', false, () => { if (typeof API !== 'undefined') location.href = '/cross'; else window.open('https://claude.ai/artifact/RXgds4pzAGRYtTsQ5TqDw4', '_blank'); }); }
+      tile('cross', 'Gus Crosses the Street', 'Hop through traffic' + (xb ? ' \u00B7 your best: ' + xb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/cross'; else window.open('https://claude.ai/artifact/RXgds4pzAGRYtTsQ5TqDw4', '_blank'); }); }
     { let sb = 0; try { sb = +localStorage.getItem('gus-stack-best') || 0; } catch (e) {}
-      tile('stack', 'Gus Builds the Building', 'Stack the floors as high as you can', sb ? 'Best ' + sb : 'New!', false, () => { if (typeof API !== 'undefined') location.href = '/build'; else window.open('https://claude.ai/artifact/VaVkvHhi2AxSBHBe5QaJvp', '_blank'); }); }
+      tile('stack', 'Gus Builds the Building', 'Stack the floors as high as you can' + (sb ? ' \u00B7 your best: ' + sb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/build'; else window.open('https://claude.ai/artifact/VaVkvHhi2AxSBHBe5QaJvp', '_blank'); }); }
     box.appendChild(ul);
     box.appendChild(boardBox());
     $('cardNote').textContent = '';
@@ -3283,6 +3283,10 @@ const EXPL = (() => {
     const R = Math.random;
 
     /* ---------- sound ---------- */
+    function unmute() {                       // iPhones mute web game sound on silent mode; playing like a video lets it through
+      try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+      try { if (!window.__gusSilent) { const a = new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA=='); a.loop = true; a.setAttribute('playsinline', ''); a.play().catch(() => {}); window.__gusSilent = a; } } catch (e) {}
+    }
     let AC = null, soundOn = true;
     function tone(f0, f1, dur, type, vol, delay) { if (!soundOn) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime + (delay || 0);
       o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} }
@@ -3293,7 +3297,7 @@ const EXPL = (() => {
       perfect: n => { const f = NOTES[Math.min(NOTES.length - 1, n - 1)]; tone(f, f, 0.22, 'triangle', 0.1); tone(f * 2, f * 2, 0.16, 'sine', 0.04, 0.04); },
       grow: () => { tone(523, 1047, 0.25, 'sine', 0.08); tone(659, 1319, 0.25, 'sine', 0.05, 0.06); }, coin: () => { tone(988, 988, 0.07, 'square', 0.05); tone(1319, 1319, 0.18, 'square', 0.05, 0.07); },
       fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.08, i * 0.11)); }, crash: () => { noise(0.7, 0.35, 400); tone(400, 50, 0.8, 'sawtooth', 0.06); } };
-    $s('sSnd').onclick = e => { e.stopPropagation(); soundOn = !soundOn; $s('sSnd').textContent = soundOn ? 'Sound on' : 'Sound off'; };
+    $s('sSnd').onclick = e => { e.stopPropagation(); soundOn = !soundOn; unmute(); $s('sSnd').textContent = soundOn ? 'Sound on' : 'Sound off'; };
 
     /* ---------- outfits and slices, shared with Gus Crosses the Street ---------- */
     const OUTFITS = { everyday: 'Peacoat', breton: 'Stripes', artist: 'Artist', weekend: 'Cardigan', raincoat: 'Raincoat', summer: 'Holiday shirt', gardener: 'Overalls', gentleman: 'Red suit', pyjamas: 'Pyjamas', jumper: 'Christmas jumper', velvet: 'Velvet jacket', wintercoat: 'Winter coat' };
@@ -3547,7 +3551,7 @@ const EXPL = (() => {
       const step = d => { const i = G.owned.indexOf(G.fit); G.fit = G.owned[(i + d + G.owned.length) % G.owned.length]; saveOwn(); show(); };
       show(); $s('sPrev').onclick = e => { e.stopPropagation(); step(-1); }; $s('sNext').onclick = e => { e.stopPropagation(); step(1); };
       $s('sWardB').onclick = e => { e.stopPropagation(); wardrobe(); };
-      $s('sPlay').onclick = e => { e.stopPropagation(); $s('sVeil').hidden = true; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume && AC.resume(); } catch (er) {} reset(); };
+      $s('sPlay').onclick = e => { e.stopPropagation(); unmute(); $s('sVeil').hidden = true; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume && AC.resume(); } catch (er) {} reset(); };
     }
     function wardrobe() {
       const all = Object.keys(OUTFITS), left = all.filter(f => !G.owned.includes(f)).length;
