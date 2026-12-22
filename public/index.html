@@ -142,7 +142,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   <div class="left">
     <button class="pill" id="peek" type="button" hidden>Hold: Before</button>
     <button class="pill" id="hint" type="button" hidden>Hint (+10 sec)</button>
-    <button class="pill" id="stop" type="button" hidden>End game</button>
+    <button class="pill" id="stop" type="button" hidden>Pause</button>
     <button class="pill" id="menu" type="button" hidden>Menu</button>
     <button class="pill" id="exJournal" type="button" hidden>Gus’s journal</button>
     <button class="pill" id="exLeave" type="button" hidden>Leave</button>
@@ -156,6 +156,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 
 <style>
 #veil{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(8,12,28,.55)}
+#veil[data-st="pause"]{background:#161b2e;z-index:20}               /* paused: the board stays covered, so the stopped clock can't be used to search */
 #veil[hidden]{display:none}
 .card{background:var(--window);border-radius:5px;box-shadow:0 0 0 2px var(--ink),0 24px 60px rgba(0,0,0,.6);padding:22px 20px 18px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:10px;max-height:100%;overflow:auto}
 .card h1{font-family:var(--display);font-weight:800;font-size:34px;line-height:1;margin:0;letter-spacing:-.02em;text-wrap:balance}
@@ -177,6 +178,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #result[hidden],#board[hidden],#panel[hidden],#more[hidden],#howto[hidden]{display:none}
 .card .date{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #b1{flex:1 1 100%}
+.card{position:relative}
+.backTop{position:absolute;top:10px;right:14px;min-height:32px;padding:4px 2px;font-size:14px}
 .links{display:flex;justify-content:center;gap:22px;margin-top:2px;flex-wrap:wrap}
 .games{display:grid;gap:12px;margin:4px 0 6px}
 .game{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;width:100%;padding:12px;border:2px solid var(--ink);border-radius:12px;background:#fff8e6;color:var(--ink);text-align:left;font:inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
@@ -1829,6 +1832,10 @@ function store() {
   if (!mem.days || typeof mem.days !== 'object') mem.days = {};
   if (!mem.hist || typeof mem.hist !== 'object') mem.hist = {};
   if (!mem.arch || typeof mem.arch !== 'object') mem.arch = {};
+  if (!mem.zeroFix) { mem.zeroFix = 1;                                  // a run ended with nothing found isn't a result: it can be played again
+    for (const k of Object.keys(mem.hist)) if (mem.hist[k] && mem.hist[k].found === 0) delete mem.hist[k];
+    for (const k of Object.keys(mem.days)) { const d = mem.days[k]; if (d && d.done && d.found === 0) delete mem.days[k]; }
+    try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} }
   return mem;
 }
 function persist() { try { localStorage.setItem(KEY, JSON.stringify(store())); } catch (e) {} }
@@ -1930,7 +1937,7 @@ function begin(run, keepView) {
   applyRun(run);
   G.phase = 'play'; G.last = performance.now();
   if (run.hiddenAt) { run.pausedMs = (run.pausedMs || 0) + Date.now() - run.hiddenAt; run.hiddenAt = null; }
-  $('veil').hidden = true; $('hint').hidden = !!run.hintUsed; $('peek').hidden = W.twist !== 'changed'; $('stop').hidden = false; $('menu').hidden = run.ranked;
+  $('veil').hidden = true; $('hint').hidden = !!run.hintUsed; $('peek').hidden = W.twist !== 'changed'; $('stop').hidden = false; $('menu').hidden = true;
   if (run.crowdDay && run.cur === 0 && !keepView) setTimeout(() => toast('Gus went to ' + W.crowd.sc.name + '! Find him, and the 4 things he dropped.', 4200), 350); $('pen').textContent = '';
   showTarget(); if (!keepView) fitView(); saveRun(); dirty = true;
   if (W.twist && run.cur === 0 && !keepView) setTimeout(() => toast(W.twist === 'gus' ? 'Gus went to ' + W.crowd.sc.name + (W.crowd.key === 'tokyo' ? '! He could be in the crowd or up in a window. Find him, and the 4 things he dropped.' : '! Find him in the crowd, and the 4 things he dropped.') : 'What changed? Hold Before to compare, then tap the differences.', 4200), 350);
@@ -2003,17 +2010,25 @@ $('hint').addEventListener('click', () => {
   b.addEventListener('pointerdown', e => { e.preventDefault(); if (G.phase === 'play' && W.twist === 'changed') on(true); });
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, () => on(false));
   b.addEventListener('contextmenu', e => e.preventDefault()); }
-let stopArm = 0;
-$('stop').addEventListener('click', () => {
-  if (G.phase !== 'play') return;
-  const now = Date.now();
-  if (now - stopArm < 3500) { stopArm = 0; $('stop').textContent = 'End game'; finish(); return; }
-  stopArm = now; $('stop').textContent = 'Tap again to end';
-  setTimeout(() => { if (stopArm === now) { stopArm = 0; $('stop').textContent = 'End game'; } }, 3500);
-});
+// Pause: the board and clue are covered and the clock stops. Leaving never ends a game by accident.
+$('stop').addEventListener('click', () => { if (G.phase === 'play') pauseCard(); });
+function pauseCard() {
+  const run = G.run; awayStart(); G.phase = 'paused'; audioWake();
+  const box = $('panel'); $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'pause'; $('howto').hidden = true;
+  for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+  box.textContent = ''; box.hidden = false; $('cardNote').textContent = '';
+  const kindName = run.crowdDay ? 'today\u2019s city' : run.ranked ? 'today\u2019s puzzle' : run.archive ? 'this past puzzle' : 'this game';
+  $('cardTitle').textContent = 'Paused'; $('cardDate').textContent = run.cur + ' of 5 found \u00B7 ' + fmt(total());
+  box.appendChild(el('p', '', run.ranked ? 'Your clock is stopped. You can come back to ' + kindName + ' any time today.' : 'Your clock is stopped.'));
+  const set = (id, label, a) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = a || ''; };
+  set('b1', 'Resume', 'resume');
+  set('b2', run.ranked ? 'Save and leave' : 'Leave', 'home');
+  set('b3', run.cur > 0 ? (run.ranked ? 'End my attempt at ' + run.cur + ' of 5' : 'Give up') : '', 'endrun');
+  $('veil').hidden = false;
+}
 function finish() {
   G.doneAt = performance.now();
-  const run = G.run;
+  const run = G.run; if (run.cur === 0) { pauseCard(); return; }
   run.ms = clock(run) + run.penalty; run.found = run.cur; run.done = true; run.hiddenAt = null; G.phase = 'done';
   if (run.ranked) {
     const st = store(); st.hist[run.seed] = resultOf(run);
@@ -2050,6 +2065,7 @@ async function syncInit(db, uid) {
       if (v.kind === 'secret') { const k = String(d.id).replace(/^secret-/, ''), sec = st.sec || (st.sec = {}); if (/^\d{8}-\d$/.test(k) && !sec[k] && SECRET_GAMES[v.found]) sec[k] = { id: SECRET_GAMES[v.found], ms: v.ms, at: v.at || 0 }; continue; }
       const box = v.kind === 'archive' ? st.arch : st.hist, mine = box[v.seed];
       const rec = { ms: v.ms, found: Number.isFinite(v.found) ? v.found : 5, wrong: v.wrong | 0, hints: v.hints | 0, at: v.at || 0 };
+      if (rec.found === 0 && v.kind !== 'archive') continue;          // a stopped-at-zero run from before isn't a result
       if (!mine) box[v.seed] = rec; else if (v.kind === 'archive' && better(mine, rec)) up.push(['archive', v.seed, mine]);
     }
     const have = new Set(snap.docs.map(d => d.id));
@@ -2062,7 +2078,7 @@ async function syncInit(db, uid) {
   } catch (e) { SYNC.state = 'error'; }
   if (!$('veil').hidden && $('veil').dataset.kind === 'panel') {       // redraw whatever screen is open with the synced results
     const w = $('veil').dataset.st;
-    if (w === 'home') HOMEPG.show(); else if (w === 'keys') KEYS.panel(); else if (w === 'cities') HOMEPG.cities(); else if (w === 'stats' || w === 'archive') panel(w);
+    if (w === 'home') HOMEPG.show(); else if (w === 'bhome') HOMEPG.building(); else if (w === 'keys') KEYS.panel(); else if (w === 'cities') HOMEPG.cities(); else if (w === 'stats' || w === 'archive') panel(w);
   }
 }
 async function syncOne(kind, seed, rec, quiet) {
@@ -2101,7 +2117,7 @@ function panel(which) {
         const r = crowdRes(day), li = el('li'), b = el('button', 'archBtn'); b.type = 'button';
         b.appendChild(el('span', '', (i ? labelOf(day).replace(/ \d{4}$/, '') : 'Today'))); b.appendChild(el('span', 'lvl', cityOf(day))); b.appendChild(el('span', 'res' + (r ? ' ok' : ''), r ? fmt(r.ms) : 'Play'));
         b.addEventListener('click', e => { e.stopPropagation(); act('crowdpast', day); }); li.appendChild(b); ulc.appendChild(li); }
-      box.appendChild(ulc); set('b1', 'Home', 'home'); set('b2'); set('b3'); $('veil').hidden = false; return;
+      box.appendChild(ulc); set('b1', 'Back', 'cities'); set('b2'); set('b3'); $('veil').hidden = false; return;
     }
     const list = pastSeeds();
     if (!list.length) box.appendChild(el('p', '', 'No past puzzles yet. Come back tomorrow.'));
@@ -2152,7 +2168,7 @@ function panel(which) {
       : SYNC.state === 'error' ? 'Your results could not be reached just now; they are kept on this device and will save again next time.'
       : 'Your results are kept on this device only. Open the game signed in to Claude to keep them on every device.';
   }
-  set('b1', 'Back', 'today'); set('b2', which === 'archive' ? 'My results' : 'Past puzzles', which === 'archive' ? 'stats' : 'archive'); set('b3', which === 'stats' ? 'Keychains' : '', 'keys');
+  set('b1', 'Back', 'bhome'); set('b2', which === 'archive' ? 'My results' : '', 'stats'); set('b3', which === 'stats' ? 'Keychains' : '', 'keys');
   $('veil').hidden = false; $('b1').focus({ preventScroll: true });
 }
 function saveCodeBlock() {
@@ -2241,11 +2257,11 @@ const HOMEPG = (() => {
       b.addEventListener('click', onTap); ul.appendChild(b); return b; };
     const ns = secretsToday();
     tile('building', 'Gus\u2019s building', (bd ? foundIn(st.hist[day] || { found: 5 }) + '/5 found' : run ? 'Paused \u00B7 ' + (5 - run.cur) + ' left to find' : 'Find 5 hidden things') + ' \u00B7 ' + (ns ? ns + '/2 secret puzzles solved' : '2 secret puzzles inside'),
-      bd ? '\u2713 ' + fmt(run.ms) : run ? 'Resume' : 'Play today', bd, () => bd ? act('result') : act('ranked'));
+      bd ? (foundOf(run) < 5 ? foundOf(run) + '/5 \u00B7 ' + fmt(run.ms) : '\u2713 ' + fmt(run.ms)) : run ? 'Continue \u00B7 ' + run.cur + '/5' : 'Play today', bd && foundOf(run) === 5, () => HOMEPG.building());
     tile('crowd', 'Gus in the City', 'Today\u2019s city: ' + cityOf(day) + (cr ? ' \u00B7 done' : ''),
-      cr ? '\u2713 ' + fmt(cr.ms) : 'Play', !!cr, () => act('cities'));
-    if (typeof API !== 'undefined') { let xb = 0; try { xb = +localStorage.getItem('gus-cross-best') || 0; } catch (e) {}
-      tile('cross', 'Gus Crosses the Street', 'Gus\u2019s Arcade \u00B7 hop through traffic, play any time', xb ? 'Best ' + xb : 'New!', false, () => { location.href = '/cross'; }); }
+      cr ? '\u2713 ' + fmt(cr.ms) : 'Play', !!cr, () => HOMEPG.cities());
+    { let xb = 0; try { xb = +localStorage.getItem('gus-cross-best') || 0; } catch (e) {}
+      tile('cross', 'Gus Crosses the Street', 'Hop through traffic \u00B7 play any time', xb ? 'Best ' + xb : 'New!', false, () => { if (typeof API !== 'undefined') location.href = '/cross'; else window.open('https://claude.ai/artifact/RXgds4pzAGRYtTsQ5TqDw4', '_blank'); }); }
     box.appendChild(ul);
     box.appendChild(boardBox());
     $('cardNote').textContent = '';
@@ -2268,12 +2284,39 @@ const HOMEPG = (() => {
     else wrap.appendChild(el('p', 'hempty', (TAB === 'b' ? LB.loading : LB.crowdLoading) ? 'Loading\u2026' : TAB === 'b' ? 'No one has found all five yet today. Be first!' : 'No one has found Gus yet today. Be first!'));
     return wrap;
   }
+  const backLink = () => { const b = el('button', 'link backTop', '\u2039 All games'); b.type = 'button'; b.addEventListener('click', () => act('dash')); return b; };
+  // Gus's building: today's puzzle, then every past day. Only today counts for the board and the streak.
+  function building() {
+    const box = $('panel'), st = store(), day = todaySeed(), run = todayRun(), bd = run && run.done, lv = levelOf(day);
+    G.showResult = false; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true;
+    $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'bhome'; $('howto').hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
+    $('cardTitle').textContent = 'Gus\u2019s building'; $('cardDate').textContent = 'Find 5 hidden things';
+    const row = (label, lvl, res, cls, go, seed) => { const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; if (go) b.dataset.go = go; if (seed) b.dataset.seed = seed;
+      b.appendChild(el('span', '', label)); b.appendChild(el('span', 'lvl', lvl)); b.appendChild(el('span', 'res' + (cls ? ' ' + cls : ''), res)); li.appendChild(b); return li; };
+    box.appendChild(el('h3', 'histHead', 'Today\u2019s puzzle'));
+    const ut = el('ul', 'arch');
+    ut.appendChild(row('Today \u00B7 ' + lv.day.slice(0, 3), lv.word, !run ? 'Play' : !bd ? 'Continue \u00B7 ' + run.cur + '/5' : (foundOf(run) < 5 ? foundOf(run) + '/5 \u00B7 ' : '\u2713 ') + fmt(run.ms), bd && foundOf(run) === 5 ? 'ok' : '', bd ? 'result' : 'ranked'));
+    if (bd) ut.appendChild(row('Play today again', 'just for fun', st.arch[day] ? fmt(st.arch[day].ms) : 'Play', '', 'again'));
+    if (bd && secretsToday() < 2) ut.appendChild(row('Secret puzzles', secretsToday() + ' of 2 found', 'Look', '', 'secrets'));
+    box.appendChild(ut);
+    const list = pastSeeds();
+    if (list.length) { box.appendChild(el('h3', 'histHead', 'Past days')); const ul = el('ul', 'arch');
+      for (const sd of list) { const h = st.hist[sd], a = st.arch[sd], rec = h && a ? (better(a, h) ? a : h) : h || a, plv = levelOf(sd), m = rec ? medalOf(rec.ms, foundIn(rec), sd) : '';
+        ul.appendChild(row(labelOf(sd).replace(/ \d{4}$/, '') + ' \u00B7 ' + plv.day.slice(0, 3), plv.word, !rec ? 'Play' : foundIn(rec) < 5 ? 'Try again' : fmt(rec.ms), m ? MED_CLASS[m] : '', null, sd)); }
+      box.appendChild(ul); }
+    $('cardNote').textContent = 'Only today\u2019s puzzle counts for the leaderboard and your streak.';
+    const bb = (id, label, a) => { const x = $(id); x.hidden = !label; x.textContent = label || ''; x.dataset.act = a || ''; };
+    bb('b1', '\u2039 All games', 'dash'); bb('b2', 'My results', 'stats'); bb('b3');
+    $('veil').hidden = false;
+  }
   // Where's Gus?: pick a place. Today's city is the daily puzzle; the others play as often as you like
   function cities() {
     const box = $('panel'), day = todaySeed(), todayKey = CROWD.sceneFor(crowdSeed(day)), cr = crowdRes(day);
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'cities';
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
-    box.textContent = ''; box.hidden = false;
+    box.textContent = ''; box.hidden = false; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
     $('cardTitle').textContent = 'Gus in the City'; $('cardDate').textContent = 'Pick a city';
     const ul = el('div', 'games');
     CROWD.ORDER.map((k, i) => [k, i]).sort((a, b) => (b[0] === todayKey) - (a[0] === todayKey)).forEach(([k, i]) => { const sc = CROWD.SCENES[k], isToday = k === todayKey, b = el('button', 'game city' + (isToday && cr ? ' done' : '')); b.type = 'button';
@@ -2283,7 +2326,7 @@ const HOMEPG = (() => {
     box.appendChild(ul);
     $('cardNote').textContent = 'Find Gus, and the 4 things he dropped.';
     const bb = (id, label, a) => { const x = $(id); x.hidden = !label; x.textContent = label || ''; x.dataset.act = a || ''; };
-    bb('b1', 'Home', 'home'); bb('b2'); bb('b3');
+    bb('b1', '\u2039 All games', 'dash'); bb('b2'); bb('b3');
     $('veil').hidden = false;
   }
   function cityArt(k) {                              // a postcard of each place: its sky, its landmark, a few people
@@ -2301,7 +2344,7 @@ const HOMEPG = (() => {
       c.fillStyle = '#f6c945'; c.fillRect(8, 60, 22, 8); c.fillRect(40, 62, 22, 8); }
     return cv0;
   }
-  return { show, cities };
+  return { show, cities, building };
 })();
 /* ================= More games: every way to play, in one place ================= */
 const MODES = (() => {
@@ -2491,7 +2534,7 @@ function calendar() {
   wrap.appendChild(key);
   return wrap;
 }
-$('panel').addEventListener('click', e => { const b = e.target.closest('.archBtn'); if (b) b.dataset.practice ? act('practice', +b.dataset.practice) : b.dataset.ranked ? act('ranked') : act('past', +b.dataset.seed); });
+$('panel').addEventListener('click', e => { const b = e.target.closest('.archBtn'); if (b && b.dataset.go) { act(b.dataset.go); return; } if (b) b.dataset.practice ? act('practice', +b.dataset.practice) : b.dataset.ranked ? act('ranked') : act('past', +b.dataset.seed); });
 function shareText(run) {
   const sq = { g: '\u{1F7E9}', y: '\u{1F7E8}', o: '\u{1F7E7}', r: '\u{1F7E5}' };
   const found = foundOf(run), hints = hintCount(run), m = medalOf(run.ms, found, run.seed), n = run.ranked ? streak() : 0, extra = [];
@@ -2542,9 +2585,10 @@ function card(kind) {
   $('cardNote').textContent = practice && W && W.twist === 'gus' ? (run.crowdDay ? 'A new crowd every day.' : 'Just for fun: this one isn\u2019t saved.') : practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : '';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
   const bdone = (todayRun() || {}).done, cdone = !!crowdRes(todaySeed());
-  if (practice && done && W.twist === 'gus') { if (!bdone) set('b1', 'Play Gus\u2019s building', 'ranked'); else if (run.crowdDay && secretsToday() < 2) set('b1', 'Find the secret puzzles', 'secrets'); else set('b1', 'Play another city', 'cities'); set('b2', 'Home', 'home'); set('b3'); }
-  else if (practice && done) { if (run.archive) set('b1', 'Play another puzzle', 'next'); else set('b1', 'Another practice', 'practice'); set('b2', 'Home', 'home'); set('b3', 'See the scenes', 'look'); }
-  else if (done) { if (!cdone) set('b1', 'Play Gus in the City \u00B7 ' + cityOf(todaySeed()), 'crowd'); else if (secretsToday() < 2) set('b1', 'Find the secret puzzles', 'secrets'); else set('b1', 'Play another day', 'next'); set('b2', 'Home', 'home'); set('b3'); }
+  if (practice && done && W.twist === 'gus') { if (!bdone) set('b1', 'Play Gus\u2019s building', 'ranked'); else if (run.crowdDay && secretsToday() < 2) set('b1', 'Find the secret puzzles', 'secrets'); else set('b1', 'Play another city', 'cities'); set('b2', '\u2039 All games', 'dash'); set('b3'); }
+  else if (practice && done) { if (run.archive) set('b1', nf < 5 ? 'Try it again' : 'Play another puzzle', nf < 5 ? 'replay' : 'next'); else set('b1', 'Another practice', 'practice'); set('b2', 'Back to Gus\u2019s building', 'home'); set('b3', 'See the scenes', 'look'); }
+  else if (done) { const nextGame = () => { if (!cdone) return ['Play Gus in the City \u00B7 ' + cityOf(todaySeed()), 'crowd']; if (secretsToday() < 2) return ['Find the secret puzzles', 'secrets']; return ['Play another day', 'next']; };
+    if (nf < 5) { set('b1', 'Play it again (just for fun)', 'again'); set('b2', ...nextGame()); } else { set('b1', ...nextGame()); set('b2', 'Play it again (just for fun)', 'again'); } set('b3', 'Back to Gus\u2019s building', 'home'); }
   else if (st === 'resume') { set('b1', 'Resume', 'ranked'); set('b2'); set('b3'); }
   else if (fresh) { set('b1', 'Play', 'ranked'); set('b2'); set('b3'); }
   else { set('b1', 'Play today\'s puzzle', 'ranked'); set('b2', 'More games', 'modes'); set('b3', 'Past puzzles', 'archive'); }
@@ -2568,6 +2612,10 @@ function act(name, arg) {
   audioWake();
   if (name === 'archive' || name === 'stats') { panel(name); return; }
   if (name === 'keys') { KEYS.panel(); return; }
+  if (name === 'resume') { if (G.run && !G.run.done) begin(G.run, true); else showToday(); return; }
+  if (name === 'endrun') { if (G.run && !G.run.done && G.run.cur > 0) { $('veil').hidden = true; finish(); } return; }
+  if (name === 'again') { act('past', todaySeed()); return; }
+  if (name === 'replay') { act('past', G.run.seed); return; }
   if (name === 'past') { const r = newRun(arg, false); r.archive = true; begin(r); return; }
   if (name === 'next') {                                                   // the most recent day not yet finished, or the list if every day is done
     const st = store(), seeds = []; for (let i = 1; i < 400; i++) { const d = new Date(Date.UTC(Math.floor(todaySeed() / 10000), Math.floor(todaySeed() / 100) % 100 - 1, todaySeed() % 100) - i * 864e5), sd = +d.toISOString().slice(0, 10).replace(/-/g, ''); if (sd < LAUNCH) break; seeds.push(sd); }
@@ -2578,7 +2626,9 @@ function act(name, arg) {
   if (name === 'ranked') { const r = todayRun(); if (r && r.done) { showToday(); return; } if (!r) ping('start'); const nr = r || newRun(todaySeed(), true); if (!r && isNew()) nr.first = true; begin(nr); }
   else if (name === 'practice') { const base = arg >= 9000000 ? arg : !arg && G.run && G.run.seed >= 9000000 && G.run.seed < 9500000 ? G.run.seed - G.run.seed % 100000 : 100000;
     const r = newRun(base + Math.floor(Math.random() * (base === 100000 ? 900000 : 99999)), false); begin(r); }
-  else if (name === 'modes' || name === 'home') { G.justDone = false; showToday(); }
+  else if (name === 'modes' || name === 'dash') { G.justDone = false; showToday(); }
+  else if (name === 'home') { const city = !!(G.run && W && W.twist === 'gus'); G.justDone = false; showToday(); if (city) HOMEPG.cities(); else HOMEPG.building(); }
+  else if (name === 'bhome') { G.justDone = false; showToday(); HOMEPG.building(); }
   else if (name === 'result') { G.showResult = true; showToday(); }
   else if (name === 'crowd') { const day = todaySeed(), r = newRun(crowdSeed(day), false); r.crowdDay = day; begin(r); }
   else if (name === 'cities') HOMEPG.cities();

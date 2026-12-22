@@ -168,7 +168,8 @@ async function api(req, res, url) {
     const b = await readBody(req), ms = int(b.ms, 0, 864e5), found = int(b.found, 0, 5);
     if (ms === null || found === null) return send(res, 400, { error: 'values' });
     const vals = [me, m[1] + '-' + m[2], m[1], m[2], ms, found, int(b.wrong, 0, 999) || 0, int(b.hints, 0, 99) || 0, int(b.at, 0, 1e14) || Date.now()];
-    if (m[1] === 'daily') await pool.query('insert into results values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (player, key) do nothing', vals);   // a day's own result never changes
+    if (m[1] === 'daily') await pool.query(`insert into results values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (player, key) do update set ms = excluded.ms, found = excluded.found, wrong = excluded.wrong, hints = excluded.hints, at = excluded.at
+      where results.found = 0 and excluded.found > 0`, vals);   // a day's own result never changes (a run stopped with nothing found didn't count)
     else await pool.query(`insert into results values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (player, key) do update set ms = excluded.ms, found = excluded.found, wrong = excluded.wrong, hints = excluded.hints, at = excluded.at
       where excluded.found > results.found or (excluded.found = results.found and excluded.ms < results.ms)`, vals);
     return send(res, 200, { ok: true });
@@ -197,7 +198,8 @@ async function api(req, res, url) {
     const b = await readBody(req), ms = int(b.ms, 20000, 864e5), found = int(b.found, 0, 5);
     if (ms === null || found === null) return send(res, 400, { error: 'values' });
     const arr = (v, n) => Array.isArray(v) ? v.slice(0, n).map(x => int(x, 0, 1e6) || 0) : [];
-    await pool.query('insert into scores values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (seed, player) do nothing',
+    await pool.query(`insert into scores values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (seed, player) do update set ms = excluded.ms, found = excluded.found, wrong = excluded.wrong, hints = excluded.hints, splits = excluded.splits, steps = excluded.steps, at = excluded.at
+      where scores.found = 0 and excluded.found > 0`,
       [m[1], me, ms, found, int(b.wrong, 0, 999) || 0, int(b.hints, 0, 99) || 0, JSON.stringify(arr(b.splits, 5)), JSON.stringify(arr(b.steps, 5)), Date.now()]);
     boardCache.delete(m[1]); weekCache.clear();
     return send(res, 200, { ok: true });
