@@ -55,20 +55,21 @@ function countVisit(req, url) {
 async function statsPage(res, req, key) {
   const q = async (sql, a) => (await pool.query(sql, a)).rows;
   const since = new Date(Date.now() - 20 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
-  const [views, uniq, srcs, newp, daily, past, secret, evs, back, backAll, own] = await Promise.all([
+  const [views, uniq, srcs, newp, daily, past, secret, evs, back, backAll, own, city] = await Promise.all([
     q('select day, sum(n)::int as n from visits where day >= $1 group by day', [since]),
     q('select day, count(*)::int n from visitors where day >= $1 group by day', [since]),
     q('select src, count(*)::int n from visitors where day >= $1 group by src order by n desc limit 12', [since]),
     q("select to_char(created at time zone 'America/New_York', 'YYYYMMDD') as day, count(*)::int n from players where id not in (select player from owners) group by 1 having to_char(created at time zone 'America/New_York', 'YYYYMMDD') >= $1", [since]),
-    q("select seed as day, count(*)::int n from scores where seed >= $1 and player not in (select player from owners) group by seed", [since]),
+    q("select seed as day, count(*)::int n from scores where seed ~ '^[0-9]{8}$' and seed >= $1 and player not in (select player from owners) group by seed", [since]),
     q("select to_char(to_timestamp(r.\"at\" / 1000) at time zone 'America/New_York', 'YYYYMMDD') as day, count(*)::int n from results r where r.kind = 'archive' and r.\"at\" > 0 and r.player not in (select player from owners) group by 1", []),
     q("select seed as day, count(*)::int n from results where kind = 'secret' and seed >= $1 and player not in (select player from owners) group by seed", [since]),
     q('select day, name, n from events where day >= $1', [since]),
-    q('select s.seed as day, count(*)::int n from scores s where s.seed >= $1 and s.player not in (select player from owners) and exists (select 1 from scores o where o.player = s.player and o.seed < s.seed) group by s.seed', [since]),
-    q('select count(*)::int n from (select player from scores where player not in (select player from owners) group by player having count(*) >= 2) t', []),
-    q('select count(*)::int n from owners', [])]);
+    q("select d.day, count(distinct d.player)::int n from (select regexp_replace(seed, '^c', '') as day, player from scores) d where d.day >= $1 and d.player not in (select player from owners) and exists (select 1 from scores o where o.player = d.player and regexp_replace(o.seed, '^c', '') < d.day) group by d.day", [since]),
+    q("select count(*)::int n from (select player from scores where player not in (select player from owners) group by player having count(distinct regexp_replace(seed, '^c', '')) >= 2) t", []),
+    q('select count(*)::int n from owners', []),
+    q("select substr(seed, 2) as day, count(*)::int n from scores where seed like 'c%' and seed >= 'c' || $1 and player not in (select player from owners) group by seed", [since])]);   // Gus in the City, kept on the same board table as 'c' + date
   const map = rows => Object.fromEntries(rows.map(r => [r.day, r.n]));
-  const V = map(views), U = map(uniq), N = map(newp), D = map(daily), P = map(past), S = map(secret), B = map(back);
+  const V = map(views), U = map(uniq), N = map(newp), D = map(daily), P = map(past), S = map(secret), B = map(back), C = map(city);
   const ev = name => Object.fromEntries(evs.filter(r => r.name === name).map(r => [r.day, r.n])), ST = ev('start'), SH = ev('share');
   const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, ''));
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -80,9 +81,9 @@ async function statsPage(res, req, key) {
 table{border-collapse:collapse;width:100%;background:#fff8dc;margin-bottom:18px}td,th{border-bottom:1px solid #d9cfb4;padding:7px 6px;text-align:right}td:first-child,th:first-child{text-align:left}th{font-size:12px;text-transform:uppercase;color:#555}</style></head><body>
 <h1>What's Gus Up To? traffic</h1><p>Days are New York time. Visitors are counted once per device per day; bots are left out. Updated when you reload.</p>
 <p style="background:#fff8dc;border:1.5px solid #151a2e;border-radius:4px;padding:10px;color:#151a2e">${isOwner(req) ? '<b>This device is marked as yours.</b> Your visits and games here are left out.' : '<b>This device isn\u2019t marked as yours yet.</b> <a href="/stats?key=' + encodeURIComponent(key) + '&mine=1">Mark it as mine</a> so your own visits and games don\u2019t count.'}<br>${own[0].n} of your players left out so far. Open this link once on every phone and browser you use, including inside Instagram.</p>
-<div class="k"><div><b>${U[days[0]] || 0}</b>visitors today</div><div><b>${sum(U, wk)}</b>visitors, last 7 days</div><div><b>${D[days[0]] || 0}</b>finished today's puzzle</div><div><b>${sum(N, wk)}</b>new players, last 7 days</div><div><b>${(backAll[0] && backAll[0].n) || 0}</b>players who came back a second day</div><div><b>${sum(SH, wk)}</b>results shared, last 7 days</div></div>
-<table><tr><th>Day</th><th>Visitors</th><th>Page loads</th><th>New players</th><th>Daily started</th><th>Daily finished</th><th>Came back</th><th>Shared</th><th>Past puzzles</th><th>Secret puzzles</th></tr>
-${days.map(d => `<tr><td>${fmtDay(d)}</td><td>${U[d] || 0}</td><td>${V[d] || 0}</td><td>${N[d] || 0}</td><td>${ST[d] || 0}</td><td>${D[d] || 0}</td><td>${B[d] || 0}</td><td>${SH[d] || 0}</td><td>${P[d] || 0}</td><td>${S[d] || 0}</td></tr>`).join('')}</table>
+<div class="k"><div><b>${U[days[0]] || 0}</b>visitors today</div><div><b>${sum(U, wk)}</b>visitors, last 7 days</div><div><b>${D[days[0]] || 0} + ${C[days[0]] || 0}</b>finished today: building + city</div><div><b>${sum(N, wk)}</b>new players, last 7 days</div><div><b>${(backAll[0] && backAll[0].n) || 0}</b>players who came back a second day</div><div><b>${sum(SH, wk)}</b>results shared, last 7 days</div></div>
+<table><tr><th>Day</th><th>Visitors</th><th>Page loads</th><th>New players</th><th>Daily started</th><th>Building finished</th><th>City finished</th><th>Came back</th><th>Shared</th><th>Past puzzles</th><th>Secret puzzles</th></tr>
+${days.map(d => `<tr><td>${fmtDay(d)}</td><td>${U[d] || 0}</td><td>${V[d] || 0}</td><td>${N[d] || 0}</td><td>${ST[d] || 0}</td><td>${D[d] || 0}</td><td>${C[d] || 0}</td><td>${B[d] || 0}</td><td>${SH[d] || 0}</td><td>${P[d] || 0}</td><td>${S[d] || 0}</td></tr>`).join('')}</table>
 <table><tr><th>Where visitors came from (last 20 days)</th><th>Visitors</th></tr>${srcs.map(r => `<tr><td>${esc(r.src)}</td><td>${r.n}</td></tr>`).join('') || '<tr><td>No visits counted yet</td><td>0</td></tr>'}</table>
 <p>Visitor counting started on Dec 19, so earlier days only show players and puzzles. "Came back" is players who finished that day's puzzle and had finished an earlier one. Starts and shares are counted from Dec 19; a visitor who arrives from a shared result shows as "share" below.</p></body></html>`;
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(html);
@@ -91,6 +92,7 @@ const send = (res, code, body, type) => { res.writeHead(code, { 'content-type': 
 const readBody = req => new Promise((ok, bad) => { let d = ''; req.on('data', c => { d += c; if (d.length > 20000) { bad(new Error('too big')); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { bad(e); } }); });
 const int = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null;
 const seedOk = s => /^\d{8}$/.test(s);
+const boardOk = s => /^c?\d{8}$/.test(s);          // 'c' + date is the Gus in the City board for that day
 const nearToday = s => { const now = Date.now(); for (const k of [-1, 0, 1]) { const d = new Date(now + k * 86400000); if (s === d.toISOString().slice(0, 10).replace(/-/g, '')) return true; } return false; };   // any player's local "today"
 
 const boardCache = new Map();                     // the board is read by everyone; 15 s old is fine
@@ -119,7 +121,7 @@ async function api(req, res, url) {
   }
   if (p === '/api/board' && method === 'GET') {
     const seed = url.searchParams.get('seed') || '';
-    if (!seedOk(seed)) return send(res, 400, { error: 'seed' });
+    if (!boardOk(seed)) return send(res, 400, { error: 'seed' });
     const c = boardCache.get(seed);
     if (c && Date.now() - c.at < 15000) return send(res, 200, c.body);
     const r = await pool.query('select s.player as id, s.ms, s.found, p.name from scores s join players p on p.id = s.player where s.seed = $1 order by s.found desc, s.ms asc limit 200', [seed]);
@@ -180,8 +182,8 @@ async function api(req, res, url) {
     const body = { from: seeds[0], to: seed, rows }; if (weekCache.size > 50) weekCache.clear(); weekCache.set(seed, { at: Date.now(), body });
     return send(res, 200, body);
   }
-  if ((m = /^\/api\/board\/(\d{8})$/.exec(p)) && method === 'POST') {
-    if (!nearToday(m[1])) return send(res, 400, { error: 'only today' });
+  if ((m = /^\/api\/board\/(c?\d{8})$/.exec(p)) && method === 'POST') {
+    if (!nearToday(m[1].replace(/^c/, ''))) return send(res, 400, { error: 'only today' });
     const b = await readBody(req), ms = int(b.ms, 20000, 864e5), found = int(b.found, 0, 5);
     if (ms === null || found === null) return send(res, 400, { error: 'values' });
     const arr = (v, n) => Array.isArray(v) ? v.slice(0, n).map(x => int(x, 0, 1e6) || 0) : [];
