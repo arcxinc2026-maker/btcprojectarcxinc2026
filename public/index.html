@@ -2224,6 +2224,12 @@ const HOMEPG = (() => {
         CROWD.walker(c, o); c.restore(); }
       c.save(); c.translate(36, 74); c.scale(0.5, 0.5); gus(c, 0, 0, 'stand', { fit: 'everyday' }); c.restore();
       c.strokeStyle = '#e5484d'; c.lineWidth = 3; c.beginPath(); c.arc(38, 44, 13, 0, TAU); c.stroke();
+    } else if (kind === 'stack') {                  // a tower of coloured floors with Gus on the roof
+      c.fillStyle = '#8fd0ef'; c.fillRect(0, 0, S, S); c.fillStyle = '#fff'; c.beginPath(); c.arc(14, 14, 6, 0, TAU); c.arc(21, 15, 5, 0, TAU); c.fill();
+      const cols = ['#c96a4a', '#ead8b2', '#6f9cc4', '#6fb39a', '#e48a9d']; c.strokeStyle = '#252A29'; c.lineWidth = 1.5;
+      for (let i = 0; i < 5; i++) { const w = 40 - i * 4, x = 36 - w / 2 + (i % 2 ? 2 : -1), y = 64 - i * 9; c.fillStyle = cols[i]; c.fillRect(x, y, w, 9); c.strokeRect(x, y, w, 9); c.fillStyle = '#ffd86b'; for (let k = x + 4; k < x + w - 4; k += 8) c.fillRect(k, y + 2, 4, 4); }
+      c.fillStyle = '#e48a9d'; c.fillRect(46, 10, 22, 9); c.strokeRect(46, 10, 22, 9);
+      c.save(); c.translate(36, 28); c.scale(0.3, 0.3); gus(c, 0, 0, 'stand', { fit: 'everyday' }); c.restore();
     } else if (kind === 'cross') {                  // Gus's Arcade: a street with a taxi coming
       c.fillStyle = '#9fd36b'; c.fillRect(0, 0, S, S); c.fillStyle = '#4a4f5c'; c.fillRect(0, 14, S, 38);
       c.fillStyle = '#f4f1e6'; for (let x = 2; x < S; x += 16) c.fillRect(x, 32, 9, 3);
@@ -2262,6 +2268,8 @@ const HOMEPG = (() => {
       cr ? '\u2713 ' + fmt(cr.ms) : 'Play', !!cr, () => HOMEPG.cities());
     { let xb = 0; try { xb = +localStorage.getItem('gus-cross-best') || 0; } catch (e) {}
       tile('cross', 'Gus Crosses the Street', 'Hop through traffic \u00B7 play any time', xb ? 'Best ' + xb : 'New!', false, () => { if (typeof API !== 'undefined') location.href = '/cross'; else window.open('https://claude.ai/artifact/RXgds4pzAGRYtTsQ5TqDw4', '_blank'); }); }
+    { let sb = 0; try { sb = +localStorage.getItem('gus-stack-best') || 0; } catch (e) {}
+      tile('stack', 'Gus Builds the Building', 'Stack the floors as high as you can', sb ? 'Best ' + sb : 'New!', false, () => { if (typeof API !== 'undefined') location.href = '/build'; else window.open('https://claude.ai/artifact/VaVkvHhi2AxSBHBe5QaJvp', '_blank'); }); }
     box.appendChild(ul);
     box.appendChild(boardBox());
     $('cardNote').textContent = '';
