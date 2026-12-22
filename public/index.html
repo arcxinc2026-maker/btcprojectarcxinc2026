@@ -1712,15 +1712,25 @@ function loop(now) {
 }
 
 const pts = new Map(); let moved = false, pinch = null;
-cv.addEventListener('pointerdown', e => {
-  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+/* Phones get touch events (the Instagram and Facebook in-app browsers cancel a second pointer, so pinching through
+   pointer events doesn't work there); a mouse or pen still uses pointer events. Both feed the same three steps. */
+const TOUCH = 'ontouchstart' in window;
+const asP = t => ({ pointerId: 't' + t.identifier, clientX: t.clientX, clientY: t.clientY });
+cv.addEventListener('touchstart', e => { e.preventDefault(); for (const t of e.changedTouches) pDown(asP(t)); }, { passive: false });
+cv.addEventListener('touchmove', e => { e.preventDefault(); for (const t of e.changedTouches) pMove(asP(t)); }, { passive: false });
+cv.addEventListener('touchend', e => { e.preventDefault(); for (const t of e.changedTouches) pointerEnd(asP(t), false); }, { passive: false });
+cv.addEventListener('touchcancel', e => { for (const t of e.changedTouches) pointerEnd(asP(t), true); });
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });   // Safari's own page zoom
+cv.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && TOUCH) return; try { cv.setPointerCapture(e.pointerId); } catch (err) {} pDown(e); });
+cv.addEventListener('pointermove', e => { if (e.pointerType === 'touch' && TOUCH) return; pMove(e); });
+function pDown(e) {
   if (pts.size === 0) moved = false;
   tween = null;
   pts.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now() });
   audioWake();
   if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; moved = true; }
-});
-cv.addEventListener('pointermove', e => {
+}
+function pMove(e) {
   const p = pts.get(e.pointerId); if (!p) return;
   const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (pts.size === 1) {
@@ -1733,15 +1743,15 @@ cv.addEventListener('pointermove', e => {
     if (pinch.d > 0) zoomAt(mx, my, d / pinch.d); else { clampView(); touch(true); }
     pinch = { d, mx, my };
   }
-});
+}
 function pointerEnd(e, cancelled) {
   const p = pts.get(e.pointerId); if (!p) return;
   pts.delete(e.pointerId);
   if (pts.size < 2) pinch = null;
   if (!cancelled && pts.size === 0 && !moved && performance.now() - p.t < 600) tap(e.clientX, e.clientY);
 }
-cv.addEventListener('pointerup', e => pointerEnd(e, false));
-cv.addEventListener('pointercancel', e => pointerEnd(e, true));
+cv.addEventListener('pointerup', e => { if (e.pointerType === 'touch' && TOUCH) return; pointerEnd(e, false); });
+cv.addEventListener('pointercancel', e => { if (e.pointerType === 'touch' && TOUCH) return; pointerEnd(e, true); });
 cv.addEventListener('wheel', e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, Math.exp(-e.deltaY * 0.0016)); }, { passive: false });
 $('zin').addEventListener('click', () => zoomAt(cw / 2, ch / 2, 1.6));
 $('zout').addEventListener('click', () => zoomAt(cw / 2, ch / 2, 1 / 1.6));
