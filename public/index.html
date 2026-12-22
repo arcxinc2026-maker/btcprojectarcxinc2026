@@ -2208,6 +2208,13 @@ const HOMEPG = (() => {
         CROWD.walker(c, o); c.restore(); }
       c.save(); c.translate(36, 74); c.scale(0.5, 0.5); gus(c, 0, 0, 'stand', { fit: 'everyday' }); c.restore();
       c.strokeStyle = '#e5484d'; c.lineWidth = 3; c.beginPath(); c.arc(38, 44, 13, 0, TAU); c.stroke();
+    } else if (kind === 'cross') {                  // Gus's Arcade: a street with a taxi coming
+      c.fillStyle = '#9fd36b'; c.fillRect(0, 0, S, S); c.fillStyle = '#4a4f5c'; c.fillRect(0, 14, S, 38);
+      c.fillStyle = '#f4f1e6'; for (let x = 2; x < S; x += 16) c.fillRect(x, 32, 9, 3);
+      c.fillStyle = '#f2c94c'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.roundRect(4, 18, 30, 13, 4); c.fill(); c.stroke();
+      c.fillStyle = '#bfe3f2'; c.fillRect(20, 20, 9, 5); c.fillStyle = '#252A29'; c.beginPath(); c.arc(11, 31, 3, 0, TAU); c.arc(27, 31, 3, 0, TAU); c.fill();
+      c.fillStyle = '#2f6fde'; c.beginPath(); c.roundRect(42, 37, 26, 12, 4); c.fill(); c.stroke();
+      c.save(); c.translate(36, 76); c.scale(0.5, 0.5); gus(c, 0, 0, 'stand', { fit: 'everyday' }); c.restore();
     } else {
       c.fillStyle = '#2b3a55'; c.fillRect(0, 0, S, S);
       c.fillStyle = '#8a5a2b'; c.fillRect(18, 12, 36, 60); c.strokeStyle = '#252A29'; c.lineWidth = 2; c.strokeRect(18, 12, 36, 60);
@@ -2237,6 +2244,8 @@ const HOMEPG = (() => {
       bd ? '\u2713 ' + fmt(run.ms) : run ? 'Resume' : 'Play today', bd, () => bd ? act('result') : act('ranked'));
     tile('crowd', 'Gus in the City', 'Today\u2019s city: ' + cityOf(day) + (cr ? ' \u00B7 done' : ''),
       cr ? '\u2713 ' + fmt(cr.ms) : 'Play', !!cr, () => act('cities'));
+    if (typeof API !== 'undefined') { let xb = 0; try { xb = +localStorage.getItem('gus-cross-best') || 0; } catch (e) {}
+      tile('cross', 'Gus Crosses the Street', 'Gus\u2019s Arcade \u00B7 hop through traffic, play any time', xb ? 'Best ' + xb : 'New!', false, () => { location.href = '/cross'; }); }
     box.appendChild(ul);
     box.appendChild(boardBox());
     $('cardNote').textContent = '';
