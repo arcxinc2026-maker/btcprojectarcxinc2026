@@ -872,13 +872,19 @@ const CROWD = (() => {
       shops: [['DELI', '#2aa876'], ['PIZZA', '#c63e2c'], ['BAGELS', '#d8a84a'], ['DINER', '#2f6fde'], ['BOOKS', '#7a4fd0'], ['LAUNDROMAT', '#3fb8c9']],
       sky: ['#8fc1e6', '#eaf2f6'], road: '#4e525c', cars: ['#f6c945', '#f6c945', '#f6c945', '#26292B'], props: ['hydrant', 'lamp', 'tree', 'steam', 'bench'], cart: 'HOT DOGS', centre: 'stage',
       scenes: ['breakdance', 'subway', 'newsstand', 'busker', 'pigeons', 'tour', 'balloons', 'bike', 'selfie', 'flowers', 'pretzel', 'dogwalkless'] },
+    tokyo: { name: 'Tokyo', fit: 'weekend', hats: ['cap', 'beanie', 'cap'], holds: ['phone', 'phone', 'bag', 'coffee'],
+      shops: [['ラーメン', '#c63e2c'], ['寿司', '#2f5aa8'], ['ゲーム', '#7a4fd0'], ['カラオケ', '#e86aa6'], ['100円', '#2aa876'], ['喫茶店', '#d8a84a'], ['本屋', '#3fb8c9'], ['居酒屋', '#8a5a2b']],
+      sky: ['#f6b38a', '#fbe3c4'], road: '#3d4049', cars: ['#f5f1e6', '#2aa876'], props: ['vending', 'lamp'], cart: 'たい焼き', centre: null,
+      scenes: ['tour', 'selfie', 'busker', 'balloons', 'bike', 'pigeons'] },
     city: { name: 'the city', fit: 'artist', hats: ['beanie', 'cap'], holds: ['phone', 'coffee'],
       shops: [['BAKERY', '#d94b38'], ['BOOKS', '#2f6fde'], ['CAFE', '#2aa876'], ['FLOWERS', '#e86aa6'], ['RECORDS', '#7a4fd0'], ['DELI', '#d8b02a']],
       sky: ['#9ccbea', '#e8f2f6'], road: '#5b5f6b', cars: ['#e5484d', '#2f6fde', '#f6c945', '#2aa876'], props: ['tree', 'lamp', 'bench'], cart: 'ICE CREAM', centre: 'fountain', scenes: ['busker', 'pigeons', 'balloons', 'flowers', 'bike'] }
   };
-  const ORDER = ['paris', 'nyc'];                 // add new places here as they're drawn
+  const ORDER = ['paris', 'nyc', 'tokyo'];        // add new places here as they're drawn
+  const TOKYO_FROM = 410;                          // Dec 23 2026: Tokyo joins the daily rotation (earlier days keep their Paris/New York turns)
   function sceneFor(seed) {
-    if (seed >= 9400000 && seed < 9500000) return ORDER[(seed - 9400000) % ORDER.length];     // the daily crowd: the city changes every day
+    if (seed >= 9400000 && seed < 9500000) { const n = seed - 9400000;                    // the daily crowd: the city changes every day
+      return n < TOKYO_FROM ? ['paris', 'nyc'][((n % 2) + 2) % 2] : ORDER[(n - TOKYO_FROM + 2) % ORDER.length]; }
     if (seed >= 9000000 && seed < 9500000) return ORDER[Math.floor((seed - 9000000) / 100000) % ORDER.length];
     const n = Math.floor(Date.UTC(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100) / 864e5 / 7);
     return ORDER[((n % ORDER.length) + ORDER.length) % ORDER.length];
@@ -949,8 +955,94 @@ const CROWD = (() => {
     return o;
   }
   const SHOP_Y = 560, ROAD0 = 600, ROAD1 = 760, SQ0 = 820, CX = WW / 2, CY = 1400;
+  /* Tokyo: a street of shops with lit windows, a road, an elevated train full of passengers, a scramble crossing, then a shrine park with a festival */
+  const TZ = { SHOP: 540, ROAD0: 650, ROAD1: 790, DECK: 940, SCR0: 1070, SCR1: 1400, PARK: 1420 };
+  const JP = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif';
+  const YATAI = [['たこ焼き', '#c63e2c'], ['かき氷', '#3fb8c9'], ['金魚すくい', '#f08a24'], ['焼きそば', '#8a5a2b'], ['りんご飴', '#e5484d'], ['ラムネ', '#2f6fde']];
+  const POND = { x: 560, y: 1860, rx: 280, ry: 90 }, TORII = 210;
+  function buildTokyo(seed, key, sc, R) {
+    const list = [], blds = [], wins = [], cars = [], pk = a => a[(R() * a.length) | 0];
+    const COLS = ['#d9cfc0', '#b9c4d6', '#e3d3b8', '#a9b6a2', '#cdb9c9', '#c9c2b4', '#9fa9b8'];
+    const KINDS = ['office', 'ramen', 'karaoke', 'home', 'home', 'arcade', 'cat', 'blinds', 'office', 'home'];
+    let screenDone = false;
+    for (let x = 0, i = 0; x < WW - 40; i++) {
+      let w = Math.min(WW - x, 260 + R() * 120); if (WW - x - w < 240) w = WW - x;
+      const nearTower = x < 1330 && x + w > 1040, nearFuji = x < 560;
+      const floors = nearTower || nearFuji ? 1 : 2 + ((R() * 2) | 0), top = TZ.SHOP - 130 - floors * 112 - 26;
+      const b = { x, w, top, col: pk(COLS), sign: sc.shops[(i * 3 + 2) % sc.shops.length], screen: null }; blds.push(b);
+      const n = Math.max(2, Math.floor((w - 40) / 128)), ww = 100, gap = (w - n * ww) / (n + 1);
+      if (!screenDone && floors >= 3 && w > 300) { screenDone = true; b.screen = { x: x + w / 2 - 130, y: top + 30, w: 260, h: 150 }; }
+      for (let f = 0; f < floors; f++) {
+        const fy = TZ.SHOP - 130 - f * 112 - 14;
+        if (b.screen && fy - 86 < b.screen.y + b.screen.h + 10) continue;
+        for (let j = 0; j < n; j++) { const wx = x + gap + j * (ww + gap); if (wx + ww > x + w - 40 && j === n - 1 && b.sign) continue; wins.push({ x: wx, y: fy - 86, w: ww, h: 86, fy, kind: pk(KINDS), lit: R() < 0.8, tint: pk(['#fbe7b0', '#f6dca0', '#e2eef6', '#fde2c4', '#e8f0d6']) }); }
+      }
+      x += w;
+    }
+    for (const wn of wins) {
+      const cx = wn.x + wn.w / 2, fy = wn.fy, k = 0.6;
+      const P = (dx, extra) => list.push({ t: 'p', zone: 'win', o: Object.assign(randomWalker(R, sc, cx + dx, fy, k, false), { walk: false }, extra || {}) });
+      if (wn.kind === 'office') { list.push({ t: 'desk', x: cx + 18, fy }); P(-20, { hold: R() < 0.5 ? 'phone' : 'coffee' }); }
+      else if (wn.kind === 'ramen') { list.push({ t: 'counter', x: cx, fy }); P(-24, { sit: true, flip: false }); P(24, { sit: true, flip: true }); }
+      else if (wn.kind === 'karaoke') { list.push({ t: 'disco', x: cx, fy: wn.y + 4 }); P(-22, { armsUp: true }); P(22, { hold: 'phone' }); }
+      else if (wn.kind === 'home') { list.push({ t: 'wplant', x: cx + 36, fy }); P(-14, { hold: R() < 0.4 ? 'coffee' : null }); if (R() < 0.4) P(18); }
+      else if (wn.kind === 'arcade') { list.push({ t: 'claw', x: cx + 24, fy }); P(-22, { armsUp: R() < 0.5 }); }
+      else if (wn.kind === 'cat') { list.push({ t: 'wcat', x: cx + 26, fy }); P(-16); }
+    }
+    const walkers = (fy0, fy1, step, gap0, gap1, k0, ok, zone) => {
+      for (let fy = fy0; fy < fy1; fy += step) for (let x = 14 + R() * 50; x < WW - 14; x += gap0 + R() * gap1) { const f = fy + R() * Math.min(18, step * 0.4); if (ok && !ok(x, f)) continue; list.push({ t: 'p', zone, o: randomWalker(R, sc, x, f, k0 + (f - TZ.SHOP) / (WH - TZ.SHOP) * 0.22, false) }); }
+    };
+    // the pavement under the shops, the zebra crossing over the road, the far pavement
+    walkers(TZ.SHOP + 36, TZ.ROAD0 - 4, 38, 62, 70, 0.8, null, 'street');
+    walkers(TZ.ROAD0 + 40, TZ.ROAD1 - 6, 40, 40, 34, 0.8, x => x > 640 && x < 990, 'street');
+    walkers(TZ.ROAD1 + 34, TZ.ROAD1 + 70, 40, 60, 70, 0.82, null, 'street');
+    // the train: four carriages with passengers in the windows
+    for (let i = 0; i < 4; i++) { const x0 = 70 + i * 380, w = 350; cars.push({ x: x0, w });
+      for (let u = x0 + 34; u < x0 + w - 30; u += 38 + R() * 26) if (R() < 0.8) list.push({ t: 'p', zone: 'train', o: Object.assign(randomWalker(R, sc, u, TZ.DECK - 8, 0.62, false), { walk: false, hold: R() < 0.5 ? 'phone' : null }) });
+      list.push({ t: 'carfront', x: x0, fy: TZ.DECK - 7, k: w }); }
+    // under the tracks, the scramble crossing, then the park
+    walkers(TZ.DECK + 92, TZ.SCR0 - 6, 40, 70, 80, 0.86, x => (x % 230) > 40, 'street');
+    walkers(TZ.SCR0 + 46, TZ.SCR1, 46, 44, 46, 0.88, null, 'street');
+    const inPond = (x, f) => ((x - POND.x) / (POND.rx + 30)) ** 2 + ((f - POND.y) / (POND.ry + 40)) ** 2 < 1;
+    const inTorii = (x, f) => Math.abs(x - TORII) < 150 && f > 1560 && f < 1660;
+    walkers(TZ.PARK + 60, WH - 14, 48, 54, 70, 0.9, (x, f) => !inPond(x, f) && !inTorii(x, f) && !(f > 1585 && f < 1650 && x > 640 && x < 1560), 'park');
+    // the park: a shrine gate, cherry trees, festival stalls, lanterns
+    list.push({ t: 'torii', x: TORII, fy: 1650 });
+    for (const [x, fy] of [[470, 1560], [1560, 1500], [1040, 1940], [1480, 1860], [120, 1990], [920, 1500]]) list.push({ t: 'sakura', x: x + R() * 40, fy });
+    YATAI.forEach((y, i) => list.push({ t: 'yatai', x: 720 + i * 150, fy: 1630, k: i }));
+    for (const x of [60, 360]) list.push({ t: 'toro', x, fy: 1660 });
+    for (const x of [160, 520, 1380]) list.push({ t: 'vending', x, fy: TZ.ROAD1 + 72 + R() * 10 });
+    const spots = [];
+    for (const name of sc.scenes) {
+      let x, fy, tries = 0;
+      do { x = 140 + R() * (WW - 280); fy = R() < 0.5 ? TZ.SCR0 + 90 + R() * 280 : TZ.PARK + 260 + R() * 330; tries++; } while (tries < 80 && (inPond(x, fy) || spots.some(([a, b]) => Math.abs(a - x) < 230 && Math.abs(b - fy) < 130)));
+      spots.push([x, fy]);
+      const kk = 0.88 + (fy - TZ.SHOP) / (WH - TZ.SHOP) * 0.22, v = VIG[name](R, sc, x, fy, kk);
+      for (let i = list.length - 1; i >= 0; i--) { const q = list[i]; if (q.t === 'p' && (q.zone === 'street' || q.zone === 'park') && Math.abs(q.o.x - x) < 120 && q.o.fy > fy - 50 && q.o.fy < fy + 60) list.splice(i, 1); }
+      for (const d of v.draw) list.push(d[0] === 'p' ? { t: 'p', o: d[1] } : { t: d[0], x: d[1], fy: d[2], k: d[3] });
+    }
+    list.push({ t: 'cart', x: 300 + R() * 1000, fy: TZ.SCR0 + 120 + R() * 200, label: sc.cart });
+    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const people = list.filter(q => q.t === 'p' && q.zone && q.o.x > 90 && q.o.x < WW - 90);
+    const pool = shuffle(people.slice());
+    for (let i = 0; i < 26; i++) { const q = pool.pop(); const keep = q.zone === 'win' || q.zone === 'train' ? { walk: false, sit: q.o.sit, hold: q.zone === 'train' ? q.o.hold : null } : {}; q.o = Object.assign(randomWalker(R, sc, q.o.x, q.o.fy, q.o.k, true), keep); }
+    const want = pk(['win', 'train', 'street', 'street', 'park', 'park']), g = pool.filter(q => q.zone === want).pop() || pool.pop();
+    g.t = 'gus'; g.flip = R() < 0.5;
+    for (let i = list.length - 1; i >= 0; i--) { const q = list[i]; if (q !== g && q.t === 'p' && Math.abs(q.o.x - g.o.x) < 34 && q.o.fy > g.o.fy && q.o.fy < g.o.fy + 50) list.splice(i, 1); }   // nobody standing right in front of him
+    const ids = shuffle(SPECIAL_IDS.filter(id => !NO_TARGET.includes(id) && SPECIALS[id].h <= 30)), drops = [];
+    const free = shuffle(wins.filter(w => w.kind === 'blinds' || w.kind === 'home').slice());
+    for (let i = 0; i < 4; i++) {
+      let x, fy;
+      if (i === 0 && free.length) { const w = free.pop(); if (w.kind === 'blinds') w.kind = 'empty'; x = w.x + 22 + R() * 56; fy = w.fy; }
+      else { do { const z = pk([[TZ.SHOP + 40, TZ.ROAD0 - 6], [TZ.SCR0 + 60, TZ.SCR1 - 10], [TZ.PARK + 80, WH - 30], [TZ.PARK + 80, WH - 30]]); x = 90 + R() * (WW - 180); fy = z[0] + R() * (z[1] - z[0]); } while (inPond(x, fy)); }
+      const it = { t: 'item', id: ids[i], x, fy }; list.push(it); drops.push(it);
+    }
+    list.sort((a, b) => (a.fy != null ? a.fy : a.o.fy) - (b.fy != null ? b.fy : b.o.fy));
+    return { key, sc, list, gus: g, drops, blds, wins, cars };
+  }
   function build(seed) {
     const key = sceneFor(seed), sc = SCENES[key], R = mulberry32(seed * 31 + 7), list = [];
+    if (key === 'tokyo') return buildTokyo(seed, key, sc, R);
     for (const [fy, k] of [[SHOP_Y + 6, 0.78], [ROAD1 + 40, 0.86]]) for (let x = 40 + R() * 60; x < WW - 40; x += 70 + R() * 70) list.push({ t: 'p', o: randomWalker(R, sc, x, fy + R() * 14, k, false) });
     for (let x = 640; x < 980; x += 46 + R() * 30) list.push({ t: 'p', o: randomWalker(R, sc, x, ROAD0 + 90 + R() * 50, 0.84, false) });
     for (let fy = SQ0 + 50; fy < WH - 14; fy += 44) {
@@ -1038,7 +1130,89 @@ const CROWD = (() => {
     c.fillStyle = '#fff'; c.font = '800 13px "Instrument Sans", Arial'; c.textAlign = 'center'; c.fillText('SUBWAY', x, fy - 44); };
   const news = (c, x, fy) => { pen(c); B(c, x - 40, fy - 80, 80, 80, '#2f6fde'); B(c, x - 34, fy - 62, 68, 40, '#f5f1e6'); for (let i = 0; i < 4; i++) B(c, x - 30 + i * 16, fy - 58, 12, 16, ['#e5484d', '#f6c945', '#2aa876', '#e86aa6'][i]); c.fillStyle = '#fff'; c.font = '800 12px "Instrument Sans", Arial'; c.textAlign = 'center'; c.fillText('NEWS', x, fy - 68); };
   const cartsmall = (c, x, fy) => { pen(c); B(c, x - 30, fy - 46, 60, 34, '#c88a4a'); E(c, x, fy - 56, 34, 8, '#2f6fde'); D(c, x - 18, fy - 6, 7, '#26292B'); D(c, x + 18, fy - 6, 7, '#26292B'); c.fillStyle = '#fff'; c.font = '800 11px "Instrument Sans", Arial'; c.textAlign = 'center'; c.fillText('PRETZELS', x, fy - 26); };
-  const PROP = { tree, lamp, bench, cafe, column, hydrant, steam, fountain, carousel, stage, easel, case: opencase, guitar, accordion, pigeon, bunch, flowerbed, bike, spinner, subway, news, cartsmall };
+  const desk = (c, x, fy) => { pen(c); B(c, x - 22, fy - 22, 44, 5, '#b98457'); B(c, x - 20, fy - 17, 4, 17, '#7a4a2a'); B(c, x + 16, fy - 17, 4, 17, '#7a4a2a'); B(c, x - 10, fy - 40, 22, 16, '#26292B'); B(c, x - 8, fy - 38, 18, 12, '#7FD1D8'); };
+  const counter = (c, x, fy) => { pen(c); B(c, x - 46, fy - 24, 92, 6, '#8a5a2b'); for (const u of [-24, 24]) { E(c, x + u, fy - 28, 9, 4, '#f5f1e6'); c.save(); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x + u - 3, fy - 34); c.quadraticCurveTo(x + u + 2, fy - 42, x + u - 2, fy - 50); c.stroke(); c.restore(); }
+    for (let i = 0; i < 4; i++) B(c, x - 44 + i * 23, fy - 84, 21, 14, i % 2 ? '#fff' : '#c63e2c'); };
+  const disco = (c, x, y) => { pen(c); L(c, x, y, x, y + 8, OUT, 0.8); D(c, x, y + 14, 6, '#c9ccd6'); c.fillStyle = 'rgba(232,106,166,.25)'; c.beginPath(); c.moveTo(x, y + 14); c.lineTo(x - 46, y + 82); c.lineTo(x - 14, y + 82); c.closePath(); c.fill(); c.fillStyle = 'rgba(127,209,216,.25)'; c.beginPath(); c.moveTo(x, y + 14); c.lineTo(x + 46, y + 82); c.lineTo(x + 14, y + 82); c.closePath(); c.fill(); };
+  const wplant = (c, x, fy) => { pen(c); B(c, x - 7, fy - 14, 14, 14, '#c86a3a'); for (const [u, v, r] of [[0, -24, 9], [-7, -18, 6], [7, -18, 6]]) D(c, x + u, fy + v, r, '#3f8a4e'); };
+  const claw = (c, x, fy) => { pen(c); B(c, x - 18, fy - 70, 36, 70, '#e86aa6'); B(c, x - 14, fy - 64, 28, 34, '#d9f0ff'); D(c, x - 6, fy - 34, 4, '#f6c945'); D(c, x + 5, fy - 35, 4, '#7FD1D8'); L(c, x, fy - 64, x, fy - 50, OUT, 1); B(c, x - 14, fy - 24, 28, 8, '#f6c945'); };
+  const wcat = (c, x, fy) => { pen(c); E(c, x, fy - 8, 10, 7, '#f08a24'); D(c, x + 8, fy - 16, 5.5, '#f08a24'); T3(c, x + 4, fy - 20, x + 7, fy - 27, x + 9, fy - 20, '#f08a24'); T3(c, x + 8, fy - 20, x + 12, fy - 26, x + 13, fy - 19, '#f08a24'); };
+  const vending = (c, x, fy) => { pen(c); B(c, x - 18, fy - 76, 36, 76, '#e5484d'); B(c, x - 14, fy - 70, 28, 34, '#f5f1e6'); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) B(c, x - 11 + i * 8, fy - 66 + j * 15, 5, 11, ['#2f6fde', '#2aa876', '#f6c945'][(i + j) % 3]); B(c, x - 12, fy - 22, 24, 8, '#26292B'); };
+  const PROP = { tree, lamp, bench, cafe, column, hydrant, steam, fountain, carousel, stage, easel, case: opencase, guitar, accordion, pigeon, bunch, flowerbed, bike, spinner, subway, news, cartsmall, desk, counter, disco, wplant, claw, wcat, vending };
+  /* Tokyo: a sunset sky with the tower and Fuji, tall buildings full of windows, and a scramble crossing */
+  const carfront = (c, x, fy, w) => {               // the carriage body drawn over the passengers' legs, so they're seen through the windows
+    pen(c); const top = TZ.DECK - 78;
+    B(c, x, top, w, 12, '#e9eef2'); B(c, x, fy - 22, w, 24, '#e9eef2'); c.fillStyle = '#2aa876'; c.fillRect(x, fy - 16, w, 6);
+    for (let u = x; u <= x + w; u += w / 5) B(c, u - 4, top + 12, 8, fy - 22 - top - 12, '#e9eef2');
+    B(c, x, top, 6, fy + 2 - top, '#e9eef2'); B(c, x + w - 6, top, 6, fy + 2 - top, '#e9eef2'); };
+  const torii = (c, x, fy) => { pen(c); const col = '#d94b38'; B(c, x - 110, fy - 210, 22, 210, col); B(c, x + 88, fy - 210, 22, 210, col); B(c, x - 140, fy - 236, 280, 20, '#26292B'); B(c, x - 126, fy - 218, 252, 16, col); B(c, x - 120, fy - 180, 240, 14, col); B(c, x - 14, fy - 216, 28, 36, col); };
+  const sakura = (c, x, fy) => { pen(c); B(c, x - 6, fy - 70, 12, 70, '#6b4a3a'); for (const [u, v, r] of [[0, -110, 44], [-36, -86, 32], [36, -86, 32], [-18, -138, 28], [22, -134, 30]]) D(c, x + u, fy + v, r, '#f6c3d5'); for (let i = 0; i < 8; i++) D(c, x - 40 + i * 11, fy - 90 - (i % 3) * 22, 3.5, '#fbe3ec'); };
+  const yatai = (c, x, fy, i) => { const [name, col] = YATAI[i % YATAI.length]; pen(c); B(c, x - 64, fy - 52, 128, 52, '#b98457'); B(c, x - 70, fy - 104, 140, 14, col); for (let j = 0; j < 5; j++) B(c, x - 64 + j * 25.6, fy - 90, 24, 28, j % 2 ? '#f5f1e6' : col);
+    L(c, x - 62, fy - 90, x - 62, fy - 52, OUT, 2); L(c, x + 62, fy - 90, x + 62, fy - 52, OUT, 2); D(c, x - 50, fy - 112, 9, '#e5484d'); D(c, x + 50, fy - 112, 9, '#e5484d');
+    c.fillStyle = '#fff'; c.font = '800 15px ' + JP; c.textAlign = 'center'; c.fillText(name, x, fy - 99); };
+  const toro = (c, x, fy) => { pen(c); B(c, x - 8, fy - 40, 16, 40, '#a8a49a'); B(c, x - 18, fy - 62, 36, 22, '#c9c4b8'); B(c, x - 10, fy - 58, 20, 14, '#f6e7a1'); T3(c, x - 24, fy - 62, x + 24, fy - 62, x, fy - 82, '#a8a49a'); };
+  Object.assign(PROP, { carfront, torii, sakura, yatai, toro });
+  function backTokyo(c, S) {
+    const sc = S.sc, R = mulberry32(777);
+    const g = c.createLinearGradient(0, 0, 0, TZ.SHOP); g.addColorStop(0, sc.sky[0]); g.addColorStop(1, sc.sky[1]); c.fillStyle = g; c.fillRect(0, 0, WW, TZ.SHOP);
+    pen(c); c.fillStyle = '#d7b9c9'; c.beginPath(); c.moveTo(20, 400); c.lineTo(270, 100); c.lineTo(340, 98); c.lineTo(600, 400); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#fbf8f1'; c.beginPath(); c.moveTo(280, 110); c.lineTo(340, 108); c.lineTo(380, 150); c.lineTo(352, 140); c.lineTo(325, 160); c.lineTo(300, 140); c.lineTo(242, 148); c.closePath(); c.fill(); c.stroke();
+    const tx = 1185, top = 30, base = 420; c.save(); c.lineWidth = 2;
+    for (const s2 of [-1, 1]) { c.fillStyle = '#e5484d'; c.beginPath(); c.moveTo(tx + s2 * 96, base); c.lineTo(tx + s2 * 10, top + 70); c.lineTo(tx + s2 * 3, top + 70); c.lineTo(tx + s2 * 56, base); c.closePath(); c.fill(); c.strokeStyle = OUT; c.stroke(); }
+    for (let y = top + 86, i = 0; y < base; y += 28, i++) { const w = 5 + (y - top) * 0.22; B(c, tx - w, y, w * 2, 5, i % 2 ? '#fbf8f1' : '#e5484d'); }
+    B(c, tx - 30, top + 190, 60, 13, '#fbf8f1'); B(c, tx - 18, top + 96, 36, 10, '#fbf8f1'); L(c, tx, top, tx, top + 72, OUT, 3); c.restore();
+    for (const b of S.blds) {
+      pen(c); B(c, b.x, b.top, b.w, TZ.SHOP - b.top, b.col); B(c, b.x - 2, b.top - 10, b.w + 4, 12, '#6b7280');
+      if (R() < 0.5) B(c, b.x + 20, b.top - 34, 30, 24, '#8a96a8');
+      if (b.screen) { const s2 = b.screen; B(c, s2.x - 8, s2.y - 8, s2.w + 16, s2.h + 16, '#26292B'); const gg = c.createLinearGradient(0, s2.y, 0, s2.y + s2.h); gg.addColorStop(0, '#7FD1D8'); gg.addColorStop(1, '#2f6fde'); c.fillStyle = gg; c.fillRect(s2.x, s2.y, s2.w, s2.h);
+        const cx = s2.x + s2.w / 2, cy = s2.y + s2.h / 2 + 16; D(c, cx, cy, 50, '#f08a24'); T3(c, cx - 44, cy - 24, cx - 30, cy - 74, cx - 12, cy - 46, '#f08a24'); T3(c, cx + 44, cy - 24, cx + 30, cy - 74, cx + 12, cy - 46, '#f08a24');
+        D(c, cx - 18, cy - 6, 7, '#fff'); D(c, cx + 18, cy - 6, 7, '#fff'); D(c, cx - 16, cy - 6, 3.5, '#26292B'); D(c, cx + 20, cy - 6, 3.5, '#26292B'); T3(c, cx - 4, cy + 8, cx + 4, cy + 8, cx, cy + 13, '#e86aa6'); }
+      if (b.sign && TZ.SHOP - 150 - b.top > 120) { const [name, col] = b.sign, chars = [...name], sx = b.x + b.w - 36, sy = b.top + 26, h = Math.min(chars.length * 34 + 18, TZ.SHOP - 150 - sy);
+        B(c, sx - 2, sy, 34, h, col); c.fillStyle = '#fff'; c.font = '800 24px ' + JP; c.textAlign = 'center'; chars.forEach((ch, i) => { if (34 + i * 34 < h) c.fillText(ch, sx + 15, sy + 32 + i * 34); }); }
+    }
+    for (const wn of S.wins) { pen(c); B(c, wn.x - 4, wn.y - 4, wn.w + 8, wn.h + 8, '#3a3f55'); c.fillStyle = wn.lit ? wn.tint : '#6e8199'; c.fillRect(wn.x, wn.y, wn.w, wn.h);
+      if (wn.kind === 'blinds') for (let y = wn.y + 4; y < wn.y + wn.h - 4; y += 7) L(c, wn.x + 2, y, wn.x + wn.w - 2, y, '#c9bfa8', 3);
+      c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(wn.x, wn.fy - 8, wn.w, 8); }
+    // shop fronts with noren curtains and paper lanterns
+    for (let i = 0, x = 0; x < WW; i++) { const w = 234, [name, col] = sc.shops[i % sc.shops.length]; pen(c);
+      B(c, x, TZ.SHOP - 130, w, 130, '#f3e9d5'); B(c, x + 16, TZ.SHOP - 84, w - 90, 76, '#9fd3ff'); B(c, x + w - 66, TZ.SHOP - 94, 50, 94, '#5b4636');
+      for (let j = 0; j < 4; j++) B(c, x + 16 + j * (w - 90) / 4, TZ.SHOP - 100, (w - 90) / 4 - 3, 32, col);
+      B(c, x + 8, TZ.SHOP - 128, w - 16, 26, '#26292B'); c.fillStyle = col; c.font = '800 20px ' + JP; c.textAlign = 'center'; c.fillText(name, x + w / 2, TZ.SHOP - 108);
+      for (const u of [x + 4, x + w - 4]) { E(c, u, TZ.SHOP - 80, 9, 13, '#e5484d'); B(c, u - 6, TZ.SHOP - 94, 12, 3, '#26292B'); }
+      x += w; }
+    // pavement, road with taxis and a crossing, pavement
+    c.fillStyle = '#d8d0c0'; c.fillRect(0, TZ.SHOP, WW, TZ.ROAD0 - TZ.SHOP);
+    c.fillStyle = sc.road; c.fillRect(0, TZ.ROAD0, WW, TZ.ROAD1 - TZ.ROAD0);
+    c.fillStyle = '#f5f1e6'; for (let x = 650; x < 990; x += 36) c.fillRect(x, TZ.ROAD0 + 8, 20, TZ.ROAD1 - TZ.ROAD0 - 16);
+    for (let x = 20; x < WW; x += 110) if (x < 620 || x > 1000) c.fillRect(x, (TZ.ROAD0 + TZ.ROAD1) / 2 - 3, 56, 6);
+    for (const [x, col, taxi] of [[200, '#26292B', true], [440, '#2aa876', true], [1150, '#f5f1e6', false], [1420, '#26292B', true]]) { pen(c); const y = TZ.ROAD0 + 16;
+      B(c, x - 66, y + 52, 132, 38, col); B(c, x - 38, y + 28, 76, 26, col); B(c, x - 32, y + 32, 28, 18, '#9fd3ff'); B(c, x + 4, y + 32, 28, 18, '#9fd3ff');
+      if (taxi) { B(c, x - 12, y + 20, 24, 8, '#f6c945'); c.fillStyle = '#f6c945'; c.fillRect(x - 66, y + 68, 132, 4); }
+      D(c, x - 38, y + 92, 13, '#26292B'); D(c, x + 38, y + 92, 13, '#26292B'); }
+    c.fillStyle = '#d8d0c0'; c.fillRect(0, TZ.ROAD1, WW, TZ.SCR0 - TZ.ROAD1);
+    // the elevated railway
+    pen(c); for (let x = 30; x < WW; x += 230) B(c, x, TZ.DECK + 12, 34, TZ.SCR0 - TZ.DECK - 12, '#a8a49a');
+    B(c, 0, TZ.DECK - 2, WW, 16, '#8a867c'); L(c, 0, TZ.DECK - 2, WW, TZ.DECK - 2, '#5b5f6b', 3);
+    for (const car of S.cars) { const t0 = TZ.DECK - 78; c.fillStyle = '#fdf6dc'; c.fillRect(car.x, t0, car.w, 78); pen(c); D(c, car.x + 30, TZ.DECK + 2, 7, '#26292B'); D(c, car.x + car.w - 30, TZ.DECK + 2, 7, '#26292B'); }
+    c.fillStyle = '#26292B'; for (let i = 0; i < S.cars.length - 1; i++) { const a = S.cars[i], b2 = S.cars[i + 1]; c.fillRect(a.x + a.w, TZ.DECK - 40, b2.x - a.x - a.w, 6); }
+    // the scramble crossing
+    c.fillStyle = sc.road; c.fillRect(0, TZ.SCR0, WW, TZ.SCR1 - TZ.SCR0);
+    c.save(); c.fillStyle = 'rgba(245,241,230,.85)';
+    for (let x = 30; x < WW; x += 56) { c.fillRect(x, TZ.SCR0 + 8, 34, 40); c.fillRect(x, TZ.SCR1 - 48, 34, 40); }
+    c.beginPath(); c.rect(60, TZ.SCR0 + 60, WW - 120, TZ.SCR1 - TZ.SCR0 - 120); c.clip();
+    for (const s2 of [1, -1]) { c.save(); c.translate(WW / 2, (TZ.SCR0 + TZ.SCR1) / 2); c.rotate(s2 * 0.22); for (let x = -1100; x < 1100; x += 56) c.fillRect(x, -36, 34, 72); c.restore(); }
+    c.restore();
+    // the park: gravel, grass, the pond with a red bridge and koi
+    c.fillStyle = '#e9dcc0'; c.fillRect(0, TZ.SCR1, WW, WH - TZ.SCR1);
+    c.fillStyle = '#b5cf8a'; for (const [x, y, rx, ry] of [[200, 1700, 260, 120], [1400, 1980, 320, 110], [980, 1820, 160, 70]]) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); c.fill(); }
+    c.fillStyle = '#d8c9a4'; c.fillRect(TORII - 70, TZ.PARK, 140, 300);
+    pen(c); E(c, POND.x, POND.y, POND.rx, POND.ry, '#7cc3e0'); E(c, POND.x, POND.y, POND.rx - 14, POND.ry - 10, '#8fd0ea');
+    for (const [u, v, col] of [[-150, 10, '#f08a24'], [-60, -30, '#fff'], [90, 30, '#f08a24'], [180, -10, '#e5484d']]) { E(c, POND.x + u, POND.y + v, 13, 6, col); T3(c, POND.x + u - 12, POND.y + v, POND.x + u - 22, POND.y + v - 6, POND.x + u - 22, POND.y + v + 6, col); }
+    c.save(); c.strokeStyle = '#c63e2c'; c.lineWidth = 12; c.beginPath(); c.moveTo(POND.x - 90, POND.y + 60); c.quadraticCurveTo(POND.x, POND.y - 60, POND.x + 90, POND.y + 60); c.stroke(); c.lineWidth = 3; c.strokeStyle = OUT; c.stroke(); c.restore();
+    // a string of lanterns over the festival stalls
+    c.save(); c.strokeStyle = OUT; c.lineWidth = 1.2; c.beginPath(); c.moveTo(620, 1490); c.quadraticCurveTo(1100, 1530, 1600, 1490); c.stroke(); c.restore();
+    for (let i = 0; i < 14; i++) { const u = 650 + i * 70, v = 1493 + Math.sin(i / 13 * Math.PI) * 18; E(c, u, v + 10, 9, 12, i % 2 ? '#e5484d' : '#f6c945'); }
+  }
   /* backdrops */
   function skyline(c, sc, R) {
     const g = c.createLinearGradient(0, 0, 0, SHOP_Y); g.addColorStop(0, sc.sky[0]); g.addColorStop(1, sc.sky[1]); c.fillStyle = g; c.fillRect(0, 0, WW, SHOP_Y); pen(c);
@@ -1093,7 +1267,7 @@ const CROWD = (() => {
   }
   function draw(c, S, x0, y0, x1, y1) {
     if (y0 == null) { x0 = -1e9; y0 = -1e9; x1 = 1e9; y1 = 1e9; }
-    back(c, S.sc);
+    if (S.key === 'tokyo') backTokyo(c, S); else back(c, S.sc);
     for (const q of S.list) {
       const x = q.x != null ? q.x : q.o.x, fy = q.fy != null ? q.fy : q.o.fy;
       if (x < x0 - 260 || x > x1 + 260 || fy < y0 - 10 || fy - 260 > y1) continue;
@@ -1749,7 +1923,7 @@ function begin(run, keepView) {
   $('veil').hidden = true; $('hint').hidden = !!run.hintUsed; $('peek').hidden = W.twist !== 'changed'; $('stop').hidden = false; $('menu').hidden = run.ranked;
   if (run.crowdDay && run.cur === 0 && !keepView) setTimeout(() => toast('Gus went to ' + W.crowd.sc.name + '! Find him, and the 4 things he dropped.', 4200), 350); $('pen').textContent = '';
   showTarget(); if (!keepView) fitView(); saveRun(); dirty = true;
-  if (W.twist && run.cur === 0 && !keepView) setTimeout(() => toast(W.twist === 'gus' ? 'Gus went to ' + W.crowd.sc.name + '! Find him in the crowd, and the 4 things he dropped.' : 'What changed? Hold Before to compare, then tap the differences.', 4200), 350);
+  if (W.twist && run.cur === 0 && !keepView) setTimeout(() => toast(W.twist === 'gus' ? 'Gus went to ' + W.crowd.sc.name + (W.crowd.key === 'tokyo' ? '! He could be in the crowd or up in a window. Find him, and the 4 things he dropped.' : '! Find him in the crowd, and the 4 things he dropped.') : 'What changed? Hold Before to compare, then tap the differences.', 4200), 350);
   else if (run.first && run.cur === 0 && !keepView) {                 // a first game gets a free head start: the view closes in on three weeks around the first find
     store().tipNav = 1; persist();
     setTimeout(() => { if (G.run !== run || run.cur) return; const t = W.targets[0], fl = F - t.room.f, lo = Math.max(1, Math.min(F - 2, fl - (W.seed % 3)));
@@ -2099,6 +2273,11 @@ const HOMEPG = (() => {
     const sc = CROWD.SCENES[k], g = c.createLinearGradient(0, 0, 0, S); g.addColorStop(0, sc.sky[0]); g.addColorStop(1, sc.sky[1]); c.fillStyle = g; c.fillRect(0, 0, S, S);
     if (k === 'paris') { c.fillStyle = '#8a6a48'; c.beginPath(); c.moveTo(36, 6); c.lineTo(52, 58); c.lineTo(44, 58); c.lineTo(36, 34); c.lineTo(28, 58); c.lineTo(20, 58); c.closePath(); c.fill();
       c.fillRect(27, 40, 18, 3); c.fillRect(31, 26, 10, 2); c.fillStyle = '#efe3c8'; c.fillRect(0, 52, 72, 20); c.fillStyle = '#7d8a9c'; c.fillRect(0, 50, 72, 4); }
+    else if (k === 'tokyo') {                                     // Fuji, the red tower, lit windows
+      c.fillStyle = '#d7b9c9'; c.beginPath(); c.moveTo(0, 46); c.lineTo(18, 24); c.lineTo(24, 24); c.lineTo(44, 46); c.closePath(); c.fill(); c.fillStyle = '#fbf8f1'; c.beginPath(); c.moveTo(18, 24); c.lineTo(24, 24); c.lineTo(28, 29); c.lineTo(14, 29); c.closePath(); c.fill();
+      c.fillStyle = '#e5484d'; c.beginPath(); c.moveTo(50, 6); c.lineTo(60, 52); c.lineTo(40, 52); c.closePath(); c.fill(); c.fillStyle = '#fbf8f1'; c.fillRect(45, 30, 10, 3); c.fillRect(47, 18, 6, 2);
+      const R = mulberry32(5); for (const [x, w, h] of [[0, 18, 30], [18, 16, 22], [34, 20, 34], [56, 16, 26]]) { c.fillStyle = ['#b9c4d6', '#cdb9c9', '#9fa9b8', '#e3d3b8'][x % 4 === 0 ? 0 : (x / 18 | 0) % 4]; c.fillRect(x, S - h, w, h);
+        for (let yy = S - h + 4; yy < S - 4; yy += 7) for (let xx = x + 3; xx < x + w - 4; xx += 6) { c.fillStyle = R() < 0.7 ? '#fbe7b0' : '#6e8199'; c.fillRect(xx, yy, 3, 4); } } }
     else { const R = mulberry32(3); for (let x = 0; x < S; x += 10) { const h = 22 + R() * 34; c.fillStyle = ['#8a96a8', '#b9c4d6', '#9aa3b5'][(x / 10) % 3]; c.fillRect(x, S - h, 10, h); c.fillStyle = '#f6e7a1'; for (let y = S - h + 4; y < S - 4; y += 7) c.fillRect(x + 3, y, 3, 3); }
       c.fillStyle = '#f6c945'; c.fillRect(8, 60, 22, 8); c.fillRect(40, 62, 22, 8); }
     return cv0;
