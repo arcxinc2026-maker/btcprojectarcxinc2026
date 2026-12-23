@@ -3379,6 +3379,8 @@ const EXPL = (() => {
       #xCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
       #xScore{position:absolute;left:0;right:0;top:14px;text-align:center;font:800 58px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#fff;-webkit-text-stroke:3px ${INK};paint-order:stroke fill;text-shadow:0 4px 0 ${INK};pointer-events:none}
       #xScore small{display:block;font:700 14px "Instrument Sans",system-ui,sans-serif;-webkit-text-stroke:0;text-shadow:0 2px 0 ${INK};margin-top:2px}
+      #xScore small.nx{display:inline-block;margin-top:6px;background:#f6efe0;color:${INK};text-shadow:none;border:2px solid ${INK};border-radius:999px;padding:3px 10px;font-size:13px}
+      #xCard .won{display:inline-block;background:#fff;border:2px solid ${INK};border-radius:12px;padding:6px 10px;font-weight:800;margin:4px 0}
       #xSnd{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));font:700 13px "Instrument Sans",system-ui,sans-serif;background:#f6efe0;color:${INK};border:3px solid ${INK};border-radius:999px;padding:6px 11px;box-shadow:0 3px 0 ${INK};z-index:6}
       #xVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:max(58px,calc(env(safe-area-inset-top) + 48px)) 14px 18px;overflow:auto}
       #xCard{background:#f6efe0;border:4px solid ${INK};border-radius:22px;box-shadow:0 7px 0 ${INK};padding:18px 18px 16px;max-width:350px;width:100%;text-align:center;margin:auto}
@@ -3428,11 +3430,15 @@ const EXPL = (() => {
       tokyo: { name: 'TOKYO', flag: '\u{1F1EF}\u{1F1F5}', side: '#e4ded2', park: '#f4d6e0', road: '#3d4049', water: '#4aa6c9', rail: '#7a7570', taxi: ['#2aa876', '#26292B'], cars: ['#f5f1e6', '#e5484d', '#26292B', '#9aa3b5', '#f08a24'], train: ['#fbfbf8', '#2f6fde'], tree: '#f2a7c3', boats: ['raft', 'ferry', 'duck'], bullet: true }
     };
     const biomeOf = r => ['nyc', 'paris', 'tokyo'][Math.floor(r / 50) % 3];
+    // places Gus is heading in each city: reach them for a bonus and a new goal
+    const DESTS = { nyc: [['\u2615', 'Joe\u2019s Coffee'], ['\u{1F96F}', 'the Bagel Shop'], ['\u{1F687}', 'the Subway']], paris: [['\u{1F950}', 'the Boulangerie'], ['\u{1F9C0}', 'the Fromagerie'], ['\u{1F5FC}', 'the Eiffel Tower']], tokyo: [['\u{1F35C}', 'the Ramen Bar'], ['\u{1F579}\uFE0F', 'the Arcade'], ['\u{1F684}', 'the Bullet Train']] };
+    const destOf = r => { const k = [12, 25, 38].indexOf(r % 50); return r > 0 && k >= 0 ? DESTS[biomeOf(r)][k] : null; };
+    const nextDest = r => { for (let q = r + 1; q < r + 60; q++) if (destOf(q)) return [q, destOf(q)]; return null; };
     const modeOf = r => ['day', 'night', 'snow'][Math.floor(r / 150) % 3];       // each lap of the three cities looks and plays different
     function makeLane(r) {
       const prev = lanes[r - 1], diff = r < 160 ? r / 160 : 1 + Math.min(1.4, (r - 160) / 260);     // ramps to 1 by street 160, then keeps creeping up
       let type;
-      if (r < 4) type = 'side';
+      if (r < 4 || destOf(r)) type = 'side';
       else { const run = prev ? prev.run : 0, pt = prev ? prev.type : 'side';
         const easy = r < 14;                                                            // the first streets are gentle: single roads, slow traffic, no trains
         if (easy && pt === 'road') type = 'side';
@@ -3444,7 +3450,7 @@ const EXPL = (() => {
       const L = { r, type, B, mode: modeOf(r), run: prev && prev.type === type ? prev.run + 1 : 1, dir: RNG() < 0.5 ? 1 : -1, block: new Set(), objs: [], coin: -1, gold: false, seed: (RNG() * 1e9) | 0 };
       if (prev && prev.type === type && (type === 'road' || type === 'water')) L.dir = -prev.dir;
       if (type === 'side' || type === 'park') {
-        const n = r < 4 ? (r === 0 ? 0 : 1 + ((RNG() * 2) | 0)) : ((RNG() * (2 + diff * 2)) | 0);
+        const n = destOf(r) ? 0 : r < 4 ? (r === 0 ? 0 : 1 + ((RNG() * 2) | 0)) : ((RNG() * (2 + diff * 2)) | 0);
         for (let k = 0; k < n; k++) { const col = (RNG() * COLS) | 0; if (r < 4 && col === 4) continue; L.block.add(col); }
         L.props = [...L.block].map(col => ({ col, kind: type === 'park' ? (RNG() < 0.7 ? 'tree' : 'bench') : ['hydrant', 'planter', 'mailbox', 'bin', 'planter'][(RNG() * 5) | 0] }));
         if (L.mode === 'snow') { L.ice = new Set(); for (let k = 0; k < 2 + ((RNG() * 2) | 0); k++) { const col = (RNG() * COLS) | 0; if (!L.block.has(col)) L.ice.add(col); } }     // icy patches: you slide one extra square
@@ -3488,8 +3494,8 @@ const EXPL = (() => {
         else { box.textContent = ''; box.appendChild(gusPic(win, 110, 120, 1.2)); $x('xWon').textContent = 'New outfit: ' + OUTFITS[win] + '!'; SFX.ding(); setTimeout(SFX.coin, 150); $x('xWear').disabled = false; } };
       tick(); $x('xWear').onclick = e => { e.stopPropagation(); title(); };
     }
-    function reset() { RNG = mulberry32((Date.now() / 1000) | 0); lanes = []; Object.assign(G, { phase: 'play', col: 4, row: 0, fx: 4, fy: 0, hop: null, queue: [], t: 0, cam: -1.2, score: 0, ride: null, dead: null, face: 1, started: 0, bumps: [], pops: [], runCoins: 0 }); lane(40); setScore(); $x('xHome').hidden = true; ARC.ping(); }
-    function setScore() { $x('xScore').hidden = false; $x('xScore').innerHTML = G.score + '<small>' + (G.best ? 'best ' + G.best : '&nbsp;') + (G.coins ? ' · 🍕 ' + G.coins : '') + '</small>'; }
+    function reset() { RNG = mulberry32((Date.now() / 1000) | 0); lanes = []; Object.assign(G, { phase: 'play', col: 4, row: 0, fx: 4, fy: 0, hop: null, queue: [], t: 0, cam: -1.2, score: 0, ride: null, dead: null, face: 1, started: 0, reached: [], bumps: [], pops: [], runCoins: 0 }); lane(40); setScore(); $x('xHome').hidden = true; ARC.ping(); }
+    function setScore() { $x('xScore').hidden = false; const nd = G.phase === 'play' ? nextDest(G.score) : null; $x('xScore').innerHTML = G.score + '<small>' + (G.best ? 'best ' + G.best : '&nbsp;') + (G.coins ? ' · 🍕 ' + G.coins : '') + '</small>' + (nd ? '<small class="nx">Next: ' + nd[1][0] + ' ' + nd[1][1].replace(/^the /, '') + ' \u00B7 ' + (nd[0] - G.score) + '</small>' : ''); }
 
     function tryMove(dx, dy) {
       if (G.phase !== 'play') return;
@@ -3507,6 +3513,8 @@ const EXPL = (() => {
       if (G.row > G.score) { G.score = G.row; setScore(); if (G.score % 50 === 0) { SFX.ding(); G.pops.push({ txt: G.score + '!', t: G.t }); } }
       const L = lane(G.row);
       if (L.coin === G.col) { const v = L.gold ? 5 : 1; L.coin = -1; G.coins += v; G.runCoins += v; SFX.coin(); if (v > 1) setTimeout(SFX.coin, 120); G.pops.push({ txt: '🍕 +' + v, t: G.t, small: v === 1 }); setScore(); try { localStorage.setItem('gus-cross-coins', G.coins); } catch (e) {} }
+      const dest = destOf(G.row); if (dest && !G.reached.includes(G.row)) { G.reached.push(G.row); G.coins += 3; G.runCoins += 3; try { localStorage.setItem('gus-cross-coins', G.coins); } catch (e) {} SFX.ding(); setTimeout(SFX.coin, 150); setTimeout(SFX.coin, 300);
+        G.banner = { label: 'MADE IT TO', txt: dest[1].replace(/^the /, '').toUpperCase(), flag: dest[0], sub: '+3 \u{1F355}  Next stop coming up', t: G.t }; setScore(); }
       const bi = biomeOf(G.row); if (G.row > 0 && G.row % 50 === 0 && G.welcomed !== G.row) { const md = modeOf(G.row); G.welcomed = G.row; G.banner = { txt: 'WELCOME TO ' + BIOMES[bi].name, flag: BIOMES[bi].flag, sub: G.row % 150 === 0 ? { night: 'NIGHT FALLS \u{1F319}  Watch for headlights', snow: 'SNOW DAY \u2744\uFE0F  Ice is slippery', day: 'A NEW DAY \u2600\uFE0F  Even faster now' }[md] : null, t: G.t }; SFX.ding(); setTimeout(SFX.ding, 140); }
       if (L.ice && L.ice.has(G.col) && G.lastDir && G.phase === 'play') { G.sliding = true; tone(1200, 500, 0.15, 'sine', 0.05); const [dx, dy] = G.lastDir; setTimeout(() => { if (G.phase === 'play' && !G.hop) { tryMove(dx, dy); G.sliding = false; } }, 30); }
       if (L.type === 'water') { const o = L.objs.find(o2 => { const x = objX(L, o2, G.t); return G.fx > x - 0.2 && G.fx < x + o2.len + 0.2; });
@@ -3554,6 +3562,10 @@ const EXPL = (() => {
       if (L.ice) for (const col of L.ice) { const x = sx(col); c.fillStyle = 'rgba(160,215,245,.85)'; c.beginPath(); c.roundRect(x - CELL * 0.45, top + 4, CELL * 0.9, CELL - 8, 10); c.fill(); c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2; c.beginPath(); c.moveTo(x - CELL * 0.25, top + CELL * 0.35); c.lineTo(x - CELL * 0.05, top + CELL * 0.2); c.stroke(); }
       if (L.B.cobble && L.type === 'road' && L.mode !== 'snow') { c.strokeStyle = 'rgba(0,0,0,.12)'; c.lineWidth = 1; for (let yy = 0; yy < 3; yy++) for (let x = ((yy % 2) * 9) - 18; x < cw; x += 18) c.strokeRect(x, top + yy * CELL / 3, 18, CELL / 3); }
       if (L.type === 'side') { c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 1; for (let k = 0; k <= COLS; k++) { c.beginPath(); c.moveTo(X0 + k * CELL, top); c.lineTo(X0 + k * CELL, top + CELL); c.stroke(); } c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(0, top + CELL - 3, cw, 3); }
+      const dst = destOf(L.r); if (dst) { const got = G.reached && G.reached.includes(L.r);                 // a shopfront and a welcome mat across the whole sidewalk
+        c.fillStyle = got ? 'rgba(242,201,76,.55)' : 'rgba(242,201,76,.32)'; c.fillRect(0, top + 4, cw, CELL - 8);
+        for (let x = 0; x < cw; x += 16) { c.fillStyle = (x / 16) % 2 ? '#fff' : '#e5484d'; c.fillRect(x, top, 16, 6); }
+        c.font = '800 ' + Math.round(CELL * 0.34) + 'px "Bricolage Grotesque", sans-serif'; c.textAlign = 'center'; c.fillStyle = INK; c.fillText(dst[0] + ' ' + dst[1].replace(/^the /, '').toUpperCase() + (got ? ' \u2713' : ''), cw / 2, top + CELL * 0.66); }
       if (L.type === 'park') { c.fillStyle = 'rgba(60,120,50,.15)'; for (let k = 0; k < 14; k++) { const u = mod(L.seed * 0.37 + k * 71, cw); c.fillRect(u, top + (k * 13) % (CELL - 6) + 2, 3, 6); } }
       if (L.type === 'road') { const nx = lane(L.r + 1), pv = L.r > 0 ? lane(L.r - 1) : null;
         if (nx.type === 'road') { c.fillStyle = 'rgba(245,241,230,.7)'; for (let x = X0 - CELL; x < cw; x += CELL * 1.2) c.fillRect(x, top - 2, CELL * 0.6, 4); }
@@ -3627,7 +3639,7 @@ const EXPL = (() => {
       if (G.dead) { const a = Math.min(1, (G.t - G.dead.t) / 0.25), txt = { car: 'SPLAT!', train: 'CHOO-CHOO!', water: 'SPLASH!', slow: 'TOO SLOW!' }[G.dead.how]; c.save(); c.translate(cw / 2, ch * 0.38); c.scale(0.6 + a * 0.5, 0.6 + a * 0.5); c.font = '800 54px "Bricolage Grotesque", sans-serif'; c.textAlign = 'center'; c.lineWidth = 9; c.strokeStyle = INK; c.strokeText(txt, 0, 0); c.fillStyle = G.dead.how === 'water' ? '#9fe3ff' : '#ffd166'; c.fillText(txt, 0, 0); c.restore(); }
       if (G.banner && G.t - G.banner.t < 2.8) { const a = (G.t - G.banner.t) / 2.8, k = a < 0.12 ? a / 0.12 : a > 0.8 ? (1 - a) / 0.2 : 1; c.save(); c.globalAlpha = k; c.translate(cw / 2, ch * 0.3);
         c.fillStyle = '#f6efe0'; c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.roundRect(-150, -42, 300, 84, 18); c.fill(); c.stroke();
-        c.fillStyle = INK; c.textAlign = 'center'; c.font = '800 15px "Instrument Sans", sans-serif'; c.fillText('WELCOME TO', 0, -14); c.font = '800 32px "Bricolage Grotesque", sans-serif'; c.fillText(G.banner.txt.replace('WELCOME TO ', '') + ' ' + G.banner.flag, 0, 22); if (G.banner.sub) { c.fillStyle = '#26292B'; c.beginPath(); c.roundRect(-150, 50, 300, 34, 12); c.fill(); c.fillStyle = '#ffe680'; c.font = '800 15px "Instrument Sans", sans-serif'; c.fillText(G.banner.sub, 0, 72); } c.restore(); }
+        c.fillStyle = INK; c.textAlign = 'center'; c.font = '800 15px "Instrument Sans", sans-serif'; c.fillText(G.banner.label || 'WELCOME TO', 0, -14); c.font = '800 32px "Bricolage Grotesque", sans-serif'; c.fillText(G.banner.txt.replace('WELCOME TO ', '') + ' ' + G.banner.flag, 0, 22); if (G.banner.sub) { c.fillStyle = '#26292B'; c.beginPath(); c.roundRect(-150, 50, 300, 34, 12); c.fill(); c.fillStyle = '#ffe680'; c.font = '800 15px "Instrument Sans", sans-serif'; c.fillText(G.banner.sub, 0, 72); } c.restore(); }
       if (G.phase === 'play' && !G.started) { c.save(); c.font = '800 26px "Bricolage Grotesque", sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = INK; const y = sy(0) + CELL * 1.2 + Math.sin(G.t * 5) * 4; c.strokeText('TAP TO HOP · SWIPE TO TURN', cw / 2, y); c.fillStyle = '#fff'; c.fillText('TAP TO HOP · SWIPE TO TURN', cw / 2, y); c.restore(); }
     }
     const FLAKES = []; for (let k = 0; k < 70; k++) FLAKES.push({ x: Math.random(), y: Math.random(), s: 1.5 + Math.random() * 2.5, v: 0.04 + Math.random() * 0.05 });
@@ -3695,8 +3707,9 @@ const EXPL = (() => {
     }
     function over() {
       G.phase = 'over'; const s = G.score, news = s >= G.best && s > 0; $x('xHome').hidden = typeof API === 'undefined'; if (news) ARC.post(s);
-      const share = `🚕 Gus crossed ${s} street${s === 1 ? '' : 's'}${news ? ' (new best!)' : ''}\nCan you beat it? whatsgusupto.com`;
-      card(`<div class="sign">${{ car: 'SPLAT!', train: 'CHOO-CHOO!', water: 'SPLASH!', slow: 'TOO SLOW!' }[G.dead.how]}</div><div class="big">${s}</div><p><b>${news ? 'New best!' : 'Best: ' + G.best}</b>${G.runCoins ? ' · 🍕 +' + G.runCoins : ''}</p><pre id="xSh"></pre>
+      const last = G.reached.length ? destOf(G.reached[G.reached.length - 1]) : null, nd = nextDest(s);
+      const share = `🚕 Gus crossed ${s} street${s === 1 ? '' : 's'}${last ? ' and made it to ' + last[1] + ' ' + last[0] : ''}${news ? ' (new best!)' : ''}\nCan you beat it? whatsgusupto.com`;
+      card(`<div class="sign">${{ car: 'SPLAT!', train: 'CHOO-CHOO!', water: 'SPLASH!', slow: 'TOO SLOW!' }[G.dead.how]}</div><div class="big">${s}</div>${last ? `<div class="won">${last[0]} Made it to ${last[1]}!</div>` : ''}<p><b>${news ? 'New best!' : 'Best: ' + G.best}</b>${G.runCoins ? ' · 🍕 +' + G.runCoins : ''}</p>${nd ? `<p style="font-size:14px;opacity:.75;margin:2px 0 0">${nd[0] - s} more street${nd[0] - s === 1 ? '' : 's'} to ${nd[1][1]} ${nd[1][0]}</p>` : ''}<pre id="xSh"></pre>
         <div class="row"><button class="go" id="xAgain">Play again</button><button id="xShare">Share</button></div><div id="xBoard" hidden></div>${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="xSpinB" style="font-size:15px;padding:9px 14px">🎰 Win an outfit \u00B7 ${PRICE}🍕</button></div>` : `<p style="font-size:14px;opacity:.75">🍕 ${G.coins} of ${PRICE} for a new outfit</p>`}<div class="row" style="margin-top:10px"><button id="xWardB" style="font-size:14px;padding:7px 16px">👕 All outfits · ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
       if ($x('xSpinB')) $x('xSpinB').onclick = e => { e.stopPropagation(); spin(); };
       $x('xSh').textContent = share; $x('xWardB').onclick = e => { e.stopPropagation(); wardrobe(); };
