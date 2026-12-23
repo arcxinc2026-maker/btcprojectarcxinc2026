@@ -1954,13 +1954,34 @@ function showTarget() {
   if (run.hintUsed) $('hint').hidden = true;          // one hint per game: the button goes once it's used
   drawIcon(ANY_ORDER(W.twist) ? (W.twist === 'gus' ? 'gus' : null) : t.id, false);                          // the picture is exactly the thing to find, colours included
 }
+// Gus in the City opens on a card that shows exactly what Gus looks like today, and the clock waits until you start looking
+function cityIntro() {
+  G.phase = 'intro'; const old = $('cityIntro'); if (old) old.remove();
+  const sc = W.crowd.sc, fit = (typeof FIT !== 'undefined' && FIT[sc.fit]) || {}, wear = (fit.clue || '').replace(/^in his /, '') || 'usual clothes';
+  const box = document.createElement('div'); box.id = 'cityIntro';
+  box.style.cssText = 'position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(16,20,34,.55)';
+  box.innerHTML = '<div style="background:#f6efe0;border:4px solid #161b2b;border-radius:22px;box-shadow:0 7px 0 #161b2b;padding:18px;max-width:340px;width:100%;text-align:center;color:#161b2b">'
+    + '<div style="display:inline-block;background:#f2c94c;font:800 14px var(--display);letter-spacing:.1em;border:3px solid #161b2b;border-radius:10px;padding:4px 12px">THIS IS GUS TODAY</div>'
+    + '<div id="ciPic" style="margin:10px auto 2px"></div>'
+    + '<p style="font:800 22px/1.15 var(--display);margin:4px 0 6px">Look for his ' + wear + '</p>'
+    + '<p style="font-size:15px;line-height:1.35;margin:0 0 6px">He\u2019s somewhere in ' + sc.name + (W.crowd.key === 'tokyo' ? ', in the crowd or up in a window' : ' in the crowd') + '. Pinch to zoom in.</p>'
+    + '<p style="font-size:14px;line-height:1.35;margin:0 0 4px;opacity:.85">Then find the 4 things he dropped, in any order:</p><div id="ciItems" style="display:flex;gap:6px;justify-content:center;margin:6px 0 2px"></div>'
+    + '<button id="ciGo" type="button" style="margin-top:12px;font:800 22px var(--display);border:3px solid #161b2b;border-radius:14px;padding:12px 28px;background:#f2c94c;color:#161b2b;box-shadow:0 4px 0 #161b2b">Start looking</button></div>';
+  document.body.appendChild(box);
+  const pc = document.createElement('canvas'); pc.width = 240; pc.height = 280; pc.style.cssText = 'width:120px;height:140px;background:#fff8e6;border:3px solid #161b2b;border-radius:16px';
+  const gc = pc.getContext('2d'); gc.scale(2, 2); gc.translate(58, 134); gc.scale(1.7, 1.7); try { gus(gc, 0, 0, 'stand', { fit: sc.fit }); } catch (e) {} $('ciPic').appendChild(pc);
+  for (const t of W.targets) { if (t.id === 'gus') continue; const ic = document.createElement('canvas'); ic.width = ic.height = 92; ic.style.cssText = 'width:46px;height:46px;border:1.5px solid #161b2b;border-radius:8px;background:#f6cf5a';
+    const c2 = ic.getContext('2d'); try { const S = SPECIALS[t.id], k = Math.min(4, 70 / S.h); c2.translate(46, 84); c2.scale(k, k); pen(c2); S.draw(c2, 0, 0, looks(t.id)); } catch (e) {} $('ciItems').appendChild(ic); }
+  $('ciGo').addEventListener('click', () => { box.remove(); audioWake(); G.phase = 'play'; G.last = performance.now(); dirty = true; });
+}
 function begin(run, keepView) {
   applyRun(run);
   G.phase = 'play'; G.last = performance.now();
   if (run.hiddenAt) { run.pausedMs = (run.pausedMs || 0) + Date.now() - run.hiddenAt; run.hiddenAt = null; }
   $('veil').hidden = true; $('hint').hidden = !!run.hintUsed; $('peek').hidden = W.twist !== 'changed'; $('stop').hidden = false; $('menu').hidden = true;
-  if (run.crowdDay && run.cur === 0 && !keepView) setTimeout(() => toast('Gus went to ' + W.crowd.sc.name + '! Find him, and the 4 things he dropped.', 4200), 350); $('pen').textContent = '';
+  if (run.crowdDay && run.cur === 0 && !keepView && (run.elapsed | 0) >= 1500) setTimeout(() => toast('Gus went to ' + W.crowd.sc.name + '! Find him, and the 4 things he dropped.', 4200), 350); $('pen').textContent = '';
   showTarget(); if (!keepView) fitView(); saveRun(); dirty = true;
+  if (W.twist === 'gus' && run.cur === 0 && !keepView && (run.elapsed | 0) < 1500) { cityIntro(); return; }
   if (W.twist && run.cur === 0 && !keepView) setTimeout(() => toast(W.twist === 'gus' ? 'Gus went to ' + W.crowd.sc.name + (W.crowd.key === 'tokyo' ? '! He could be in the crowd or up in a window. Find him, and the 4 things he dropped.' : '! Find him in the crowd, and the 4 things he dropped.') : 'What changed? Hold Before to compare, then tap the differences.', 4200), 350);
   else if (run.first && run.cur === 0 && !keepView) {                 // a first game gets a free head start: the view closes in on three weeks around the first find
     store().tipNav = 1; persist();
