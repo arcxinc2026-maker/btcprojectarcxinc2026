@@ -3381,7 +3381,7 @@ const EXPL = (() => {
       #fScore small{display:block;font:700 14px "Instrument Sans",system-ui,sans-serif;-webkit-text-stroke:0;text-shadow:0 2px 0 ${INK};margin-top:4px}
       #fSnd,#fHome{position:absolute;top:max(10px,env(safe-area-inset-top));font:700 13px "Instrument Sans",system-ui,sans-serif;background:#f6efe0;color:${INK};border:3px solid ${INK};border-radius:999px;padding:6px 11px;box-shadow:0 3px 0 ${INK};z-index:3;text-decoration:none}
       #fSnd{right:10px}#fHome{left:10px}
-      #fVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+      #fVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:max(58px,calc(env(safe-area-inset-top) + 48px)) 14px 18px;overflow:auto}
       #fCard{background:#f6efe0;border:4px solid ${INK};border-radius:22px;box-shadow:0 7px 0 ${INK};padding:18px 18px 16px;max-width:350px;width:100%;text-align:center;margin:auto}
       #fCard .sign{display:inline-block;background:#f2c94c;font:800 14px "Bricolage Grotesque",sans-serif;letter-spacing:.1em;border:3px solid ${INK};border-radius:10px;padding:4px 12px}
       #fCard h1{font:800 38px/0.95 "Bricolage Grotesque",system-ui,sans-serif;margin:10px 0 8px;letter-spacing:-.02em}
@@ -3675,8 +3675,8 @@ const EXPL = (() => {
       card(`<div class="sign">${G.dead && G.dead.why === 'street' ? 'SPLASH!' : 'BONK!'}</div><div class="big">${n}</div><p class="sub">rooftops \u00B7 made it to ${city.name} ${city.flag}</p>
         <p style="margin:6px 0 0"><b>${news ? 'New best!' : 'Your best: ' + G.best}</b>${G.runCoins ? ' \u00B7 \u{1F355} +' + G.runCoins : ''}</p>
         <pre id="fSh"></pre><div class="row"><button class="go" id="fAgain">Play again</button><button id="fCopy">Share</button></div><div id="fBoard" hidden></div>
-        ${G.coins >= PRICE && Object.keys(GEAR).some(f => !G.gearOwned.includes(f)) ? `<div class="row"><button id="fSpinB">\u{1F3B0} You have ${G.coins}\u{1F355}: win new flying gear!</button></div>` : `<p style="font-size:14px;opacity:.75">\u{1F355} ${G.coins} of ${PRICE} for new flying gear</p>`}
-        <div class="row" style="margin-top:4px"><button id="fWardB" style="font-size:14px;padding:6px 14px">\u{1FA82} All flying gear \u00B7 ${G.gearOwned.length}/${Object.keys(GEAR).length}</button></div>`);
+        ${G.coins >= PRICE && Object.keys(GEAR).some(f => !G.gearOwned.includes(f)) ? `<div class="row"><button id="fSpinB" style="font-size:15px;padding:9px 14px">\u{1F3B0} Win flying gear \u00B7 ${PRICE}\u{1F355}</button></div>` : `<p style="font-size:14px;opacity:.75">\u{1F355} ${G.coins} of ${PRICE} for new flying gear</p>`}
+        <div class="row" style="margin-top:10px"><button id="fWardB" style="font-size:14px;padding:7px 16px">\u{1FA82} All flying gear \u00B7 ${G.gearOwned.length}/${Object.keys(GEAR).length}</button></div>`);
       $f('fSh').textContent = share;
       if ($f('fSpinB')) $f('fSpinB').onclick = e => { e.stopPropagation(); spin(); };
       $f('fWardB').onclick = e => { e.stopPropagation(); wardrobe(); };

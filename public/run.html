@@ -3379,11 +3379,11 @@ const EXPL = (() => {
       #rCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
       #rScore{position:absolute;left:0;right:0;top:max(16px,env(safe-area-inset-top));text-align:center;font:800 56px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#fff;-webkit-text-stroke:3px ${INK};paint-order:stroke fill;text-shadow:0 4px 0 ${INK};pointer-events:none}
       #rScore small{display:block;font:700 14px "Instrument Sans",system-ui,sans-serif;-webkit-text-stroke:0;text-shadow:0 2px 0 ${INK};margin-top:4px}
-      #rSnd,#rHome{position:absolute;top:max(10px,env(safe-area-inset-top));font:700 13px "Instrument Sans",system-ui,sans-serif;background:#f6efe0;color:${INK};border:3px solid ${INK};border-radius:999px;padding:6px 11px;box-shadow:0 3px 0 ${INK};z-index:3;text-decoration:none}
+      #rSnd,#rHome{position:absolute;top:max(10px,env(safe-area-inset-top));font:700 13px "Instrument Sans",system-ui,sans-serif;background:#f6efe0;color:${INK};border:3px solid ${INK};border-radius:999px;padding:6px 11px;box-shadow:0 3px 0 ${INK};z-index:5;text-decoration:none}
       #rSnd{right:10px}#rHome{left:10px}
       #rHint{position:absolute;left:0;right:0;bottom:18%;text-align:center;pointer-events:none}
       #rHint span{display:inline-block;background:#f6efe0;border:3px solid ${INK};border-radius:999px;padding:8px 16px;font:800 18px "Bricolage Grotesque",sans-serif;box-shadow:0 4px 0 ${INK}}
-      #rVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;z-index:4}
+      #rVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:max(58px,calc(env(safe-area-inset-top) + 48px)) 14px 18px;overflow:auto;z-index:4}
       #rCard{background:#f6efe0;border:4px solid ${INK};border-radius:22px;box-shadow:0 7px 0 ${INK};padding:18px 18px 16px;max-width:350px;width:100%;text-align:center;margin:auto}
       #rCard .sign{display:inline-block;background:#f2c94c;font:800 14px "Bricolage Grotesque",sans-serif;letter-spacing:.1em;border:3px solid ${INK};border-radius:10px;padding:4px 12px}
       #rCard h1{font:800 38px/0.95 "Bricolage Grotesque",system-ui,sans-serif;margin:10px 0 8px;letter-spacing:-.02em}
@@ -3618,14 +3618,14 @@ const EXPL = (() => {
       if (o.bus) { box(o.x, 2.5, z, o.len, 2.6, '#2f6fde', '#2f6fde', '#dfe8f0', 0.35);
         for (let w = 0; w < 5; w++) { const z1 = z + 1.2 + w * 1.9; qV(o.x + 1.25 + 0.01, z1, z1 + 1.4, 1.5, 2.55, NIGHT > 0.3 ? '#ffe9a8' : '#bfe3f2', INK); }
         qV(o.x + 1.26, z + 0.2, z + 1.0, 0.45, 2.6, '#1b2440', INK); qV(o.x + 1.26, z, z + o.len, 0.35, 0.6, '#f2c94c', INK);
-        bb(o.x, 0, z, () => { c.fillStyle = INK; c.fillRect(-1.0, -2.85, 2.0, 0.32); c.fillStyle = '#ffd86b'; c.font = '800 0.22px sans-serif'; c.textAlign = 'center'; c.fillText('12  WHATS GUS UP TO', 0, -2.62); c.fillStyle = '#c8412f'; c.fillRect(-1.1, -0.75, 0.25, 0.14); c.fillRect(0.85, -0.75, 0.25, 0.14); }); }
+        bb(o.x, 0, z, () => { c.fillStyle = INK; c.fillRect(-1.0, -2.85, 2.0, 0.32); c.fillStyle = '#ffd86b'; c.font = '800 0.22px sans-serif'; c.textAlign = 'center'; c.fillText(o.wait && !o.go ? 'HOP ON, GUS!' : '12  WHATS GUS UP TO', 0, -2.62); c.fillStyle = '#c8412f'; c.fillRect(-1.1, -0.75, 0.25, 0.14); c.fillRect(0.85, -0.75, 0.25, 0.14); }); }
       else { box(o.x, 1.75, z, o.len, 0.85, o.col, mix(o.col, '#000000', 0.2), mix(o.col, '#ffffff', 0.15), 0.3); box(o.x, 1.5, z + 0.9, 2.1, 0.6, '#9fc9d6', '#9fc9d6', o.col, 1.15);
         bb(o.x, 0, z, () => { c.fillStyle = INK; c.fillRect(-0.85, -0.32, 0.4, 0.3); c.fillRect(0.45, -0.32, 0.4, 0.3); c.fillStyle = o.on ? (NIGHT > 0.2 ? '#fff7c8' : '#f6efe0') : '#c8412f'; c.fillRect(-0.8, -1.0, 0.3, 0.14); c.fillRect(0.5, -1.0, 0.3, 0.14); if (o.taxi) { c.fillStyle = '#f6efe0'; c.fillRect(-0.3, -1.95, 0.6, 0.16); c.strokeRect(-0.3, -1.95, 0.6, 0.16); } }); }
       c.globalAlpha = 1; }
 
     /* ---------- a run ---------- */
     function reset() {
-      Object.assign(G, { phase: 'play', t: 0, dist: 0, v: 10, lane: 1, gx: 0, y: 0, vy: 0, slide: 0, slideQ: 0, stumble: -99, dead: null, magnet: 0, obs: [], items: [], pops: [], dust: [], nextRow: 30, nextStop: 400, bus: null, banner: null, hood: 0, runCoins: 0, shake: 0, stepT: 0, bestShown: 0, hint: null, hintZ: 0, startBest: G.best });
+      Object.assign(G, { phase: 'play', t: 0, dist: 0, v: 10, lane: 1, gx: 0, y: 0, vy: 0, slide: 0, slideQ: 0, stumble: -99, dead: null, magnet: 0, obs: [], items: [], pops: [], dust: [], nextRow: 30, nextStop: 400, bus: null, banner: null, caught: 0, flash: -9, hood: 0, runCoins: 0, shake: 0, stepT: 0, bestShown: 0, hint: null, hintZ: 0, startBest: G.best });
       for (let k = 0; k < 6; k++) G.cars.push(newCar(R() * ZMAX));
       $r('rHome').hidden = true; $r('rScore').hidden = false; setScore(); ARC.ping();
     }
@@ -3659,9 +3659,15 @@ const EXPL = (() => {
       // build the street ahead
       while (G.nextRow < G.dist + ZMAX) { const h = row(G.nextRow); if (h) { G.hint = h; G.hintZ = G.nextRow; } G.nextRow += Math.max(11, G.v * 0.95 + 5) + R() * 6;
         if (G.nextRow > G.nextStop - 18 && G.nextRow < G.nextStop + 12) G.nextRow = G.nextStop + 12; }
-      if (!G.bus && G.nextStop - G.dist < ZMAX) { G.bus = { bus: 1, x: -3.9, wz: G.nextStop - 1, len: 11, sp: 0, stop: G.nextStop }; for (let i = 0; i < 5; i++) addSlice(1, G.nextStop - 14 + i * 2.2, 0.55, true); }
-      if (G.bus) { const b = G.bus; if (b.stop - G.dist < 30 && !b.go) { b.go = 1; SFX.horn(); } if (b.go) b.sp = Math.min(G.v + 6, b.sp + 9 * dt); b.wz += b.sp * dt;
-        if (G.dist > b.stop && !b.passed) { b.passed = 1; G.banner = { txt: 'Missed it! Next bus: ' + (b.stop + 400) + ' m', em: '\u{1F68C}', t: G.t }; }
+      if (!G.bus && G.nextStop - G.dist < ZMAX) { G.bus = { bus: 1, x: -3.9, wz: G.nextStop - 1, len: 11, sp: 0, stop: G.nextStop, wait: G.nextStop % 2000 === 0 };   /* every fifth bus waits for him */ for (let i = 0; i < 5; i++) addSlice(1, G.nextStop - 14 + i * 2.2, 0.55, true); }
+      if (G.bus) { const b = G.bus;
+        if (b.wait && !b.told && b.stop - G.dist < 140) { b.told = 1; G.banner = { txt: 'The bus is waiting! Get to the stop!', em: '\u{1F68C}', t: G.t }; SFX.horn(); }
+        if (b.stop - G.dist < 30 && !b.go && !b.wait) { b.go = 1; SFX.horn(); } if (b.go) b.sp = Math.min(G.v + (b.wait ? 14 : 6), b.sp + 9 * dt); b.wz += b.sp * dt;
+        if (G.dist > b.stop && !b.passed) { b.passed = 1;
+          if (b.wait) { G.caught++; b.go = 1; G.flash = G.t; const bonus = 10; G.coins += bonus; G.runCoins += bonus; saveOwn(); SFX.fanfare(); setTimeout(SFX.horn, 300);
+            G.obs = G.obs.filter(o => o.wz - G.dist > 45); G.items = G.items.filter(it => it.wz - G.dist > 45);      // a clear sidewalk as he hops off at the next stop
+            G.banner = { txt: 'CAUGHT IT! Route ' + (G.caught + 1) + ' \u00B7 +' + bonus + ' \u{1F355}', em: '\u{1F389}', t: G.t }; pop('CAUGHT THE BUS!', '#ffe27a'); }
+          else G.banner = { txt: 'Missed it! Next bus: ' + (b.stop + 400) + ' m', em: '\u{1F68C}', t: G.t }; }
         if (b.wz - G.dist > ZMAX + 20) { G.bus = null; G.nextStop += 400; } }
       const hd = hoodAt(G.dist + 30); if (hd !== G.hood && G.dist > 50) { G.hood = hd; if (!G.banner || G.t - G.banner.t > 2.5) G.banner = { txt: HOODS[hd].name, em: '\u{1F4CD}', t: G.t }; }
       // move people, check what Gus runs into
@@ -3725,6 +3731,7 @@ const EXPL = (() => {
       if (G.magnet > G.t && G.phase === 'play') { const left = G.magnet - G.t; c.fillStyle = 'rgba(246,239,224,.9)'; c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.roundRect(cw / 2 - 50, ch - 46, 100, 12, 6); c.fill(); c.stroke(); c.fillStyle = '#f2c94c'; c.beginPath(); c.roundRect(cw / 2 - 48, ch - 44, 96 * left / 8, 8, 4); c.fill(); }
       if (G.phase === 'ready' || (G.phase === 'play' && G.t - G.readyT < 2.3)) { const e = G.t - G.readyT, n = 3 - Math.floor(e / 0.6), txt = n > 0 ? String(n) : 'RUN!', f = (e % 0.6) / 0.6, a = n > 0 ? 1 : Math.max(0, 1 - (e - 1.8) / 0.5);
         c.save(); c.globalAlpha = a; c.translate(cw / 2, ch * 0.27); c.scale(1.4 - f * 0.4, 1.4 - f * 0.4); c.font = '800 96px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 8; c.strokeStyle = INK; c.fillStyle = n > 0 ? '#fff' : '#f2c94c'; c.strokeText(txt, 0, 30); c.fillText(txt, 0, 30); c.restore(); }
+      if (G.t - G.flash < 0.9) { c.fillStyle = 'rgba(255,248,220,' + (1 - (G.t - G.flash) / 0.9) + ')'; c.fillRect(0, 0, cw, ch); }
       if (NIGHT > 0) { c.fillStyle = 'rgba(10,14,40,' + NIGHT * 0.12 + ')'; c.fillRect(0, 0, cw, ch); }
     }
     function drawGus() {
@@ -3758,7 +3765,7 @@ const EXPL = (() => {
       card(`<div class="sign">GUS'S ARCADE</div><h1>Gus Runs for the Bus</h1><div style="display:flex;align-items:center;justify-content:center;gap:10px"><button id="rPrev" style="padding:6px 12px">\u2039</button><div id="rG"></div><button id="rNext" style="padding:6px 12px">\u203A</button></div>
         <p style="margin:2px 0 0;font-size:14px"><b id="rFitName"></b></p>
         <p><b>Swipe \u2190 \u2192 to change lanes, \u2191 to jump, \u2193 to slide.</b> Dodge the carts, people on phones and wet paint, and grab the \u{1F355}.</p>
-        <p style="font-size:14px;opacity:.8">He\u2019s late. The bus won\u2019t wait. How far can he get?</p>
+        <p style="font-size:14px;opacity:.8">He\u2019s late and the buses won\u2019t wait\u2026 except every fifth one. Make it to 2,000 m to catch it!</p>
         <div class="row"><button class="go" id="rPlay">Run</button><button id="rWardB" style="font-size:15px">\u{1F455} Outfits ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>
         <p style="font-size:14px;opacity:.75">${G.best ? 'Best: ' + G.best + ' m \u00B7 ' : ''}\u{1F355} ${G.coins}</p><div id="rBoard" hidden></div>`);
       const show = () => { const g = $r('rG'); g.textContent = ''; g.appendChild(gusPic(G.fit, 80, 90, 0.95)); $r('rFitName').textContent = OUTFITS[G.fit]; };
@@ -3817,21 +3824,21 @@ const EXPL = (() => {
       try { c = pc.getContext('2d'); cw = PW; ch = PH; G.pops = []; G.banner = null; render();
         c.fillStyle = 'rgba(246,239,224,.95)'; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.roundRect(60, 50, PW - 120, 230, 34); c.fill(); c.stroke();
         c.fillStyle = INK; c.textAlign = 'center'; c.font = '800 96px "Bricolage Grotesque",sans-serif'; c.fillText(m.toLocaleString() + ' m', PW / 2, 155);
-        c.font = '700 44px "Instrument Sans",sans-serif'; c.fillText('ran for the bus \u{1F68C} and missed it', PW / 2, 228);
+        c.font = '700 44px "Instrument Sans",sans-serif'; c.fillText(G.caught ? 'ran for the bus and caught ' + G.caught + ' \u{1F68C}' : 'ran for the bus \u{1F68C} and missed it', PW / 2, 228);
         c.fillStyle = INK; c.beginPath(); c.roundRect(PW / 2 - 380, PH - 110, 760, 76, 38); c.fill(); c.fillStyle = '#f6efe0'; c.font = '800 40px "Bricolage Grotesque",sans-serif'; c.fillText('Run yours: whatsgusupto.com', PW / 2, PH - 58);
       } catch (e) { console.error(e); }
       c = keep.c; cw = keep.cw; ch = keep.ch; camX = keep.camX; G.pops = keep.pops; G.banner = keep.banner; return pc;
     }
     function over(again) {
-      const m = Math.floor(G.dist), news = m >= G.best && m > 0, buses = Math.floor(m / 400);
+      const m = Math.floor(G.dist), news = m >= G.best && m > 0, buses = Math.floor(m / 400) - G.caught, cg = G.caught;
       if (!again) { G.phase = 'over'; try { localStorage.setItem('gus-run-best', G.best); } catch (e) {} if (news) ARC.post(m); }
-      const nextBus = (buses + 1) * 400;
-      const share = `\u{1F3C3} Gus ran ${m.toLocaleString()} m for the bus${buses ? ' and missed ' + buses + ' bus' + (buses === 1 ? '' : 'es') : ''} \u{1F68C}${news ? '\nNew best!' : ''}\nCan you run further? whatsgusupto.com`;
-      card(`<div class="sign">MISSED THE BUS!</div><div class="big">${m.toLocaleString()}</div><p class="sub">metres${buses ? ' \u00B7 ' + buses + ' bus' + (buses === 1 ? '' : 'es') + ' missed' : ''}</p>
+      const nextBus = (Math.floor(m / 400) + 1) * 400;
+      const share = `\u{1F3C3} Gus ran ${m.toLocaleString()} m for the bus${cg ? ' and caught ' + cg + ' \u{1F389}' : buses ? ' and missed ' + buses + ' bus' + (buses === 1 ? '' : 'es') : ''} \u{1F68C}${news ? '\nNew best!' : ''}\nCan you run further? whatsgusupto.com`;
+      card(`<div class="sign">${cg ? 'WHAT A RUN!' : 'MISSED THE BUS!'}</div><div class="big">${m.toLocaleString()}</div><p class="sub">metres${cg ? ' \u00B7 \u{1F68C} ' + cg + ' caught' : ''}${buses ? ' \u00B7 ' + buses + ' missed' : ''}</p>${cg ? '' : `<p style="font-size:14px;margin:2px 0 0">Every fifth bus waits. Make it to ${(Math.floor(m / 2000) + 1) * 2000} m to catch one!</p>`}
         <p style="margin:6px 0 0"><b>${news ? 'New best!' : 'Your best: ' + G.best + ' m'}</b>${G.runCoins ? ' \u00B7 \u{1F355} +' + G.runCoins : ''}</p><p style="font-size:14px;opacity:.75;margin:2px 0 0">${nextBus - m} m to the next bus stop</p>
-        <div id="rPost" style="margin:10px auto 0;max-width:230px"></div><pre id="rSh" hidden></pre><div class="row"><button class="go" id="rAgain">Play again</button><button id="rCopy">Share</button></div><div id="rBoard" hidden></div>
-        ${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="rSpinB">\u{1F3B0} You have ${G.coins}\u{1F355}: win a new outfit!</button></div>` : `<p style="font-size:14px;opacity:.75">\u{1F355} ${G.coins} of ${PRICE} for a new outfit</p>`}
-        <div class="row" style="margin-top:4px"><button id="rWardB" style="font-size:14px;padding:6px 14px">\u{1F455} All outfits \u00B7 ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
+        <div id="rPost" style="margin:10px auto 0;max-width:210px"></div><pre id="rSh" hidden></pre><div class="row"><button class="go" id="rAgain">Play again</button><button id="rCopy">Share</button></div><div id="rBoard" hidden></div>
+        ${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="rSpinB" style="font-size:15px;padding:9px 14px">\u{1F3B0} Win an outfit \u00B7 ${PRICE}\u{1F355}</button></div>` : `<p style="font-size:14px;opacity:.75">\u{1F355} ${G.coins} of ${PRICE} for a new outfit</p>`}
+        <div class="row" style="margin-top:10px"><button id="rWardB" style="font-size:14px;padding:7px 16px">\u{1F455} All outfits \u00B7 ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
       $r('rSh').textContent = share;
       let post = null; try { post = postcard(m); const im = document.createElement('img'); im.src = post.toDataURL('image/jpeg', 0.85); im.alt = 'Where Gus fell'; im.style.cssText = 'width:100%;border:3px solid ' + INK + ';border-radius:14px;display:block'; $r('rPost').appendChild(im); } catch (e) {}
       if ($r('rSpinB')) $r('rSpinB').onclick = e => { e.stopPropagation(); spin(); };

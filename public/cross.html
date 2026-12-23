@@ -3380,7 +3380,7 @@ const EXPL = (() => {
       #xScore{position:absolute;left:0;right:0;top:14px;text-align:center;font:800 58px/1 "Bricolage Grotesque",system-ui,sans-serif;color:#fff;-webkit-text-stroke:3px ${INK};paint-order:stroke fill;text-shadow:0 4px 0 ${INK};pointer-events:none}
       #xScore small{display:block;font:700 14px "Instrument Sans",system-ui,sans-serif;-webkit-text-stroke:0;text-shadow:0 2px 0 ${INK};margin-top:2px}
       #xSnd{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));font:700 13px "Instrument Sans",system-ui,sans-serif;background:#f6efe0;color:${INK};border:3px solid ${INK};border-radius:999px;padding:6px 11px;box-shadow:0 3px 0 ${INK};z-index:6}
-      #xVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+      #xVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:max(58px,calc(env(safe-area-inset-top) + 48px)) 14px 18px;overflow:auto}
       #xCard{background:#f6efe0;border:4px solid ${INK};border-radius:22px;box-shadow:0 7px 0 ${INK};padding:18px 18px 16px;max-width:350px;width:100%;text-align:center;margin:auto}
       #xCard .sign{display:inline-block;background:#f2c94c;font:800 14px "Bricolage Grotesque",sans-serif;letter-spacing:.1em;border:3px solid ${INK};border-radius:10px;padding:4px 12px}
       #xCard h1{font:800 38px/0.95 "Bricolage Grotesque",system-ui,sans-serif;margin:10px 0 8px;letter-spacing:-.02em}
@@ -3697,7 +3697,7 @@ const EXPL = (() => {
       G.phase = 'over'; const s = G.score, news = s >= G.best && s > 0; $x('xHome').hidden = typeof API === 'undefined'; if (news) ARC.post(s);
       const share = `🚕 Gus crossed ${s} street${s === 1 ? '' : 's'}${news ? ' (new best!)' : ''}\nCan you beat it? whatsgusupto.com`;
       card(`<div class="sign">${{ car: 'SPLAT!', train: 'CHOO-CHOO!', water: 'SPLASH!', slow: 'TOO SLOW!' }[G.dead.how]}</div><div class="big">${s}</div><p><b>${news ? 'New best!' : 'Best: ' + G.best}</b>${G.runCoins ? ' · 🍕 +' + G.runCoins : ''}</p><pre id="xSh"></pre>
-        <div class="row"><button class="go" id="xAgain">Play again</button><button id="xShare">Share</button></div><div id="xBoard" hidden></div>${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="xSpinB">🎰 You have ${G.coins}🍕: win a new outfit!</button></div>` : `<p style="font-size:14px;opacity:.75">🍕 ${G.coins} of ${PRICE} for a new outfit</p>`}<div class="row" style="margin-top:4px"><button id="xWardB" style="font-size:14px;padding:6px 14px">👕 All outfits · ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
+        <div class="row"><button class="go" id="xAgain">Play again</button><button id="xShare">Share</button></div><div id="xBoard" hidden></div>${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="xSpinB" style="font-size:15px;padding:9px 14px">🎰 Win an outfit \u00B7 ${PRICE}🍕</button></div>` : `<p style="font-size:14px;opacity:.75">🍕 ${G.coins} of ${PRICE} for a new outfit</p>`}<div class="row" style="margin-top:10px"><button id="xWardB" style="font-size:14px;padding:7px 16px">👕 All outfits · ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
       if ($x('xSpinB')) $x('xSpinB').onclick = e => { e.stopPropagation(); spin(); };
       $x('xSh').textContent = share; $x('xWardB').onclick = e => { e.stopPropagation(); wardrobe(); };
       $x('xAgain').onclick = e => { e.stopPropagation(); $x('xVeil').hidden = true; reset(); };
@@ -3721,7 +3721,7 @@ const EXPL = (() => {
     for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
 
     title(); ARC.load(); requestAnimationFrame(loop);
-    window.XG = { G, lane, objX, train, tryMove, COLS, spin, title };
+    window.XG = { G, lane, objX, train, tryMove, COLS, spin, title, over };
   }
   if (document.readyState !== 'loading') boot(); else addEventListener('DOMContentLoaded', boot);
 })();

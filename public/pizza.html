@@ -3379,7 +3379,7 @@ const EXPL = (() => {
       #pCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
       #pSnd,#pHome{position:absolute;top:max(10px,env(safe-area-inset-top));font:700 13px "Instrument Sans",system-ui,sans-serif;background:#f6efe0;color:${INK};border:3px solid ${INK};border-radius:999px;padding:6px 11px;box-shadow:0 3px 0 ${INK};z-index:5;text-decoration:none}
       #pSnd{right:10px}#pHome{left:10px}
-      #pVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto;z-index:4}
+      #pVeil{position:absolute;inset:0;background:rgba(16,20,34,.45);display:flex;align-items:center;justify-content:center;padding:max(58px,calc(env(safe-area-inset-top) + 48px)) 14px 18px;overflow:auto;z-index:4}
       #pCard{background:#f6efe0;border:4px solid ${INK};border-radius:22px;box-shadow:0 7px 0 ${INK};padding:18px;max-width:350px;width:100%;text-align:center;margin:auto}
       #pCard .sign{display:inline-block;background:#f2c94c;font:800 14px "Bricolage Grotesque",sans-serif;letter-spacing:.1em;border:3px solid ${INK};border-radius:10px;padding:4px 12px}
       #pCard h1{font:800 38px/0.95 "Bricolage Grotesque",system-ui,sans-serif;margin:10px 0 8px;letter-spacing:-.02em}
@@ -3624,8 +3624,8 @@ const EXPL = (() => {
       const share = `\u{1F355} I made a ${T[G.biggest].name.toLowerCase()} in Gus's Pizza Drop: ${n} points${news ? ' (new best!)' : ''}\nCan you make a GIANT PIZZA? whatsgusupto.com`;
       card(`<div class="sign">BOX IS FULL!</div><div class="big">${n}</div><p style="margin:4px 0"><b>${news ? 'New best!' : 'Your best: ' + G.best}</b>${G.runCoins ? ' \u00B7 \u{1F355} +' + G.runCoins : ''}</p>
         <p style="font-size:15px">Biggest: <b>${T[G.biggest].name}</b></p><div id="pLad"></div><pre id="pSh"></pre><div class="row"><button class="go" id="pAgain">Play again</button><button id="pCopy">Share</button></div><div id="pBoard" hidden></div>
-        ${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="pSpinB">\u{1F3B0} You have ${G.coins}\u{1F355}: win a new outfit!</button></div>` : `<p style="font-size:14px;opacity:.75">\u{1F355} ${G.coins} of ${PRICE} for a new outfit</p>`}
-        <div class="row" style="margin-top:4px"><button id="pWardB" style="font-size:14px;padding:6px 14px">\u{1F455} All outfits \u00B7 ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
+        ${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="pSpinB" style="font-size:15px;padding:9px 14px">\u{1F3B0} Win an outfit \u00B7 ${PRICE}\u{1F355}</button></div>` : `<p style="font-size:14px;opacity:.75">\u{1F355} ${G.coins} of ${PRICE} for a new outfit</p>`}
+        <div class="row" style="margin-top:10px"><button id="pWardB" style="font-size:14px;padding:7px 16px">\u{1F455} All outfits \u00B7 ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
       if ($p('pSpinB')) $p('pSpinB').onclick = e => { e.stopPropagation(); spin(); };
       $p('pWardB').onclick = e => { e.stopPropagation(); wardrobe(); };
       const lad = ladder(); [...lad.querySelectorAll('canvas')].forEach((cc, i) => { if (i > G.biggest) cc.style.opacity = 0.25; }); $p('pLad').appendChild(lad);
@@ -3647,7 +3647,7 @@ const EXPL = (() => {
     root.addEventListener('mousedown', e => { if ('ontouchstart' in window || isUI(e)) return; G.x = toWorld(e.clientX); dropNow(); });
     for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
     title(); ARC.load(); requestAnimationFrame(loop);
-    window.PG = { G, dropNow, reset, T };
+    window.PG = { G, dropNow, reset, T, over };
   }
   if (document.readyState !== 'loading') boot(); else addEventListener('DOMContentLoaded', boot);
 })();
