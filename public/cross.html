@@ -270,6 +270,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .squares{display:flex;gap:5px}
 .sq{width:28px;height:28px;border-radius:3px;box-shadow:0 0 0 1.5px var(--ink) inset;display:flex;align-items:center;justify-content:center;font:700 12px var(--body);color:var(--ink)}
 .sq.x{background:#cfc8b0;color:var(--muted)}
+#sharePic{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 2px}#sharePic img{width:min(220px,62vw);border:2px solid var(--ink);border-radius:12px;display:block}#sharePic .btn{flex:0 0 auto;width:100%}
 .sq.g{background:#4fbf74}.sq.y{background:var(--lamp)}.sq.o{background:#f08a24}.sq.r{background:var(--alarm);color:#fff}
 #streak{font-weight:600}
 #challenge{font-weight:600;background:#fff3b0;border-radius:3px;padding:8px 10px;margin:0}
@@ -303,6 +304,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
       <div class="squares" id="squares"></div>
       <p id="resMeta"></p>
       <p class="fine" id="foundList"></p>
+      <div id="sharePic" hidden><img id="sharePicImg" alt="Your result as a picture"><button class="btn primary" id="bShare" type="button" data-act="share">Share my result</button></div>
     </div>
     <p id="challenge"></p>
     <p id="streak"></p>
@@ -2677,6 +2679,35 @@ function calendar() {
   return wrap;
 }
 $('panel').addEventListener('click', e => { const b = e.target.closest('.archBtn'); if (b && b.dataset.go) { act(b.dataset.go); return; } if (b) b.dataset.practice ? act('practice', +b.dataset.practice) : b.dataset.ranked ? act('ranked') : act('past', +b.dataset.seed); });
+// the result as a picture to post: date, time, medal, the five things found with their times, Gus in today's outfit
+function resultPic(run) {
+  const PW = 1080, PH = 1350, cv = document.createElement('canvas'); cv.width = PW; cv.height = PH; const c = cv.getContext('2d'), INK = '#161b2b';
+  const city = !!(W && W.twist === 'gus'), nf = foundOf(run), md = medalOf(run.ms, nf, run.seed);
+  const RR = (x, y, w, h, r) => { c.beginPath(); c.roundRect(x, y, w, h, r); };
+  c.fillStyle = city ? '#f4d9b8' : '#9ec3e6'; c.fillRect(0, 0, PW, PH);
+  for (let i = 0; i < 18; i++) for (let j = 0; j < 22; j++) if ((i + j) % 2) { c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(i * 64, j * 64, 64, 64); }
+  c.fillStyle = '#f6efe0'; c.strokeStyle = INK; c.lineWidth = 8; RR(60, 60, PW - 120, PH - 120, 48); c.fill(); c.stroke();
+  c.textAlign = 'center'; c.fillStyle = '#f2c94c'; c.lineWidth = 6; RR(PW / 2 - 250, 110, 500, 76, 20); c.fill(); c.stroke();
+  c.fillStyle = INK; c.font = '800 40px "Bricolage Grotesque", "Instrument Sans", sans-serif'; c.fillText('WHAT\u2019S GUS UP TO?', PW / 2, 162);
+  c.font = '700 38px "Instrument Sans", sans-serif'; c.globalAlpha = 0.75; c.fillText(city ? 'Gus in the City \u00B7 ' + W.crowd.sc.name + (run.crowdDay ? ' \u00B7 ' + labelOf(run.crowdDay).replace(/ \d{4}$/, '') : '') : 'Gus\u2019s apartment \u00B7 ' + (run.ranked ? labelOf(run.seed).replace(/ \d{4}$/, '') : 'practice'), PW / 2, 246); c.globalAlpha = 1;
+  c.font = '800 76px "Bricolage Grotesque", "Instrument Sans", sans-serif'; c.fillText(city ? (nf === 5 ? 'I found Gus!' : 'Found ' + nf + ' of 5') : nf === 5 ? 'All five found!' : nf + ' of 5 found', PW / 2, 340);
+  c.font = '800 190px "Bricolage Grotesque", "Instrument Sans", sans-serif'; c.fillText(fmt(run.ms), PW / 2, 530);
+  if (md) { const mc = { Gold: '#f2c94c', Silver: '#d6dbe3', Bronze: '#d9965b' }[md] || '#f2c94c'; c.fillStyle = mc; c.lineWidth = 6; RR(PW / 2 - 150, 560, 300, 70, 35); c.fill(); c.stroke(); c.fillStyle = INK; c.font = '800 40px "Instrument Sans", sans-serif'; c.fillText(md.toUpperCase() + ' MEDAL', PW / 2, 608); }
+  // the five things, in the order they were found, each framed in the colour of how long it took
+  const SQ = { g: '#4fbf74', y: '#f2c94c', o: '#f08a24', r: '#e5484d' }, tw = 158, gap = 22, x0 = (PW - (tw * 5 + gap * 4)) / 2, ty = 680;
+  for (let i = 0; i < 5; i++) { const x = x0 + i * (tw + gap), t = W && W.targets ? W.targets[i] : null, got = i < nf;
+    c.fillStyle = got ? '#fff8e6' : '#ddd6c6'; c.strokeStyle = INK; c.lineWidth = 5; RR(x, ty, tw, tw, 22); c.fill(); c.stroke();
+    if (got) { c.fillStyle = SQ[sqClass(run.splits[i])] || '#f2c94c'; RR(x, ty + tw - 40, tw, 40, [0, 0, 22, 22]); c.fill(); c.lineWidth = 5; RR(x, ty, tw, tw, 22); c.stroke(); c.fillStyle = INK; c.font = '800 28px "Instrument Sans", sans-serif'; c.fillText(fmt(run.splits[i]), x + tw / 2, ty + tw - 10); }
+    if (t && got) { c.save(); c.beginPath(); c.rect(x + 4, ty + 4, tw - 8, tw - 48); c.clip();
+      try { if (t.id === 'gus') { c.translate(x + tw / 2 - 4, ty + tw + 56); c.scale(2.4, 2.4); gus(c, 0, 0, 'stand', { fit: W.crowd.sc.fit }); } else { const S = SPECIALS[t.id], k = Math.min(5.5, 100 / S.h); c.translate(x + tw / 2, ty + tw - 52); c.scale(k, k); pen(c); S.draw(c, 0, 0, looks(t.id)); } } catch (e) {}
+      c.restore(); }
+    else if (!got) { c.fillStyle = 'rgba(22,27,43,.35)'; c.font = '800 64px "Instrument Sans", sans-serif'; c.fillText('?', x + tw / 2, ty + tw / 2 + 22); } }
+  // Gus, celebrating
+  c.save(); c.translate(PW / 2 - 6, 1170); c.scale(4.2, 4.2); try { const keep = CUR_SANTA; CUR_SANTA = false; gus(c, 0, 0, nf === 5 ? 'dance' : 'stand', { fit: city ? W.crowd.sc.fit : 'breton' }); CUR_SANTA = keep; } catch (e) {} c.restore();
+  const n = run.ranked ? streak() : 0; if (n > 1) { c.fillStyle = INK; c.font = '800 36px "Instrument Sans", sans-serif'; c.textAlign = 'left'; c.fillText('\u{1F525} ' + n + '-day streak', 110, 1010); c.textAlign = 'center'; }
+  c.fillStyle = INK; RR(PW / 2 - 380, 1188, 760, 82, 41); c.fill(); c.fillStyle = '#f6efe0'; c.font = '800 40px "Bricolage Grotesque", "Instrument Sans", sans-serif'; c.fillText('Can you beat me? whatsgusupto.com', PW / 2, 1242);
+  return cv;
+}
 function shareText(run) {
   const sq = { g: '\u{1F7E9}', y: '\u{1F7E8}', o: '\u{1F7E7}', r: '\u{1F7E5}' };
   const found = foundOf(run), hints = hintCount(run), m = medalOf(run.ms, found, run.seed), n = run.ranked ? streak() : 0, extra = [];
@@ -2721,7 +2752,9 @@ function card(kind) {
     $('resMeta').textContent = bits.join(' \u00B7 ');
     const names = t => t.map(x => SPECIALS[x.id].name).join(', ');
     $('foundList').textContent = W && W.seed === run.seed && genOk(run) ? (nf < 5 ? ' Still hiding: ' + names(W.targets.slice(nf)) + '.' : '') : '';
-  }
+    const sp = $('sharePic'); sp.hidden = !(nf > 0 && W && W.seed === run.seed); $('bShare').textContent = 'Share my result';
+    if (!sp.hidden) { try { $('sharePicImg').src = resultPic(run).toDataURL('image/jpeg', 0.85); } catch (e) { sp.hidden = true; } }
+  } else $('sharePic').hidden = true;
   $('challenge').textContent = practice ? '' : challengeLine(run);
   const n = streak(), best = store().bestStreak | 0;
   $('streak').textContent = practice || !n ? '' : '\u{1F525} ' + n + '-day streak' + (done ? '' : ', play today to keep it') + (best > n ? ' (best ' + best + ')' : '');
@@ -2785,7 +2818,11 @@ function act(name, arg) {
   else if (name === 'explore') EXPL.enter();
   else if (name === 'look') { $('veil').hidden = true; }
   else if (name === 'share') {
-    const text = shareText(G.run), b = $('b1'); ping('share');
+    const text = shareText(G.run), b = $('bShare') && !$('sharePic').hidden ? $('bShare') : $('b1'); ping('share');
+    if (navigator.share && navigator.canShare && W && W.seed === G.run.seed) { const run = G.run;
+      try { resultPic(run).toBlob(async blob => { try { const f = new File([blob], 'gus-' + run.seed + '.jpg', { type: 'image/jpeg' });
+        if (navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        navigator.share({ title: 'What\'s Gus Up To?', text }).catch(() => {}); }, 'image/jpeg', 0.9); return; } catch (e) {} }
     const fallback = () => { const o = $('copyOut'); o.value = text; o.hidden = false; o.focus(); o.select(); };
     const copy = () => { try { navigator.clipboard.writeText(text).then(() => { b.textContent = 'Link copied, send it to a friend'; }, fallback); } catch (e) { fallback(); } };
     if (navigator.share) navigator.share({ title: 'What\'s Gus Up To?', text }).catch(e => { if (!e || e.name !== 'AbortError') copy(); });
