@@ -3417,7 +3417,8 @@ const EXPL = (() => {
     const cityOf = n => CITIES[Math.floor(n / 20) % 3], nightOf = n => Math.floor(n / 60) % 2 === 1;
     let K = 1; const SX = x => (x - G.x) * K + cw * GX, SY = y => y * K + (ch - WH * K) / 2;
     function addObs(n, x) {
-      const tight = Math.min(1, n / 70), gap = 210 - tight * 52 - (n > 100 ? 6 : 0), mid = 150 + R() * (STREET - 300 - gap * 0.2);
+      const tight = Math.min(1, n / 70), warm = Math.max(0, 1 - n / 8);              // the first few gaps are wide and near the middle, then ease into the real game
+      const gap = 210 - tight * 52 - (n > 100 ? 6 : 0) + warm * 80, mid = warm ? (STREET - gap) / 2 + (R() - 0.5) * 120 * (1 - warm * 0.6) : 150 + R() * (STREET - 300 - gap * 0.2);
       const top = Math.max(60, Math.min(mid, STREET - gap - 70)), city = cityOf(n);
       const o = { n, x, w: 66 + R() * 20, top, gap, city, col: city.wall[(R() * 4) | 0], hang: ['beam', 'sign', 'basket', 'lantern'][(R() * 4) | 0], bob: n > 35 && R() < 0.35 ? (14 + R() * 18) : 0, ph: R() * 6, passed: false, wins: [] };
       for (let k = 0; k < 40; k++) o.wins.push(R());
@@ -3425,12 +3426,12 @@ const EXPL = (() => {
       G.obs.push(o);
     }
     function reset() {
-      Object.assign(G, { phase: 'play', t: 0, y: 250, vy: -200, x: 0, dist: 0, obs: [], score: 0, runCoins: 0, pops: [], puffs: [], dead: null, flapT: G.t, banner: null, umb: (R() * UMB.length) | 0, shake: 0, newBest: 0 });
+      Object.assign(G, { phase: 'play', t: 0, y: 250, vy: -200, x: 0, dist: 0, obs: [], score: 0, runCoins: 0, pops: [], puffs: [], dead: null, flapT: G.t, banner: null, umb: (R() * UMB.length) | 0, shake: 0, newBest: 0, wait: 1 });
       for (let k = 0; k < 5; k++) addObs(k, 420 + k * 250);
-      $f('fHome').hidden = true; $f('fScore').hidden = false; setScore(); ARC.ping(); flap();
+      $f('fHome').hidden = true; $f('fScore').hidden = false; setScore(); ARC.ping();
     }
     function setScore() { $f('fScore').innerHTML = G.score + '<small>' + (G.best ? 'best ' + G.best : '&nbsp;') + (G.coins ? ' \u00B7 \u{1F355} ' + G.coins : '') + '</small>'; }
-    function flap() { if (G.phase !== 'play') return; G.vy = -360; G.flapT = G.t; SFX.flap(); for (let k = 0; k < 3; k++) G.puffs.push({ x: G.x - 10 + R() * 8, y: G.y + 30, vx: -60 - R() * 40, vy: 30 + R() * 40, t: G.t, r: 4 + R() * 4 }); }
+    function flap() { if (G.phase !== 'play') return; G.wait = 0; G.vy = -360; G.flapT = G.t; SFX.flap(); for (let k = 0; k < 3; k++) G.puffs.push({ x: G.x - 10 + R() * 8, y: G.y + 30, vx: -60 - R() * 40, vy: 30 + R() * 40, t: G.t, r: 4 + R() * 4 }); }
     const hitbox = () => ({ x0: G.x - 13, x1: G.x + 13, y0: G.y - 58, y1: G.y + 28 });   // the umbrella top to his shoes
     function obsGap(o) { const b = o.bob ? Math.sin(G.t * 1.6 + o.ph) * o.bob : 0; return [o.top + b, o.top + o.gap + b]; }
     function crash(why) {
@@ -3442,9 +3443,10 @@ const EXPL = (() => {
     function update(dt) {
       G.t += dt; G.shake = Math.max(0, G.shake - dt);
       if (G.phase === 'title') { G.y = 250 + Math.sin(G.t * 2) * 22; G.x += 90 * dt; G.vy = Math.cos(G.t * 2) * 44; }
-      if (G.phase === 'play' || G.phase === 'falling') {
+      if (G.phase === 'play' && G.wait) { G.y = 250 + Math.sin(G.t * 2.4) * 14; G.vy = Math.cos(G.t * 2.4) * 34; G.x += 40 * dt; }   // hovers until the first tap, so nobody falls before they start
+      else if (G.phase === 'play' || G.phase === 'falling') {
         const speed = G.phase === 'play' ? 165 + Math.min(85, G.score * 1.1) : 40;
-        G.x += speed * dt; G.vy = Math.min(560, G.vy + (G.phase === 'play' ? 1180 : 1400) * dt); G.y += G.vy * dt;
+        G.x += speed * dt; G.vy = Math.min(560, G.vy + (G.phase === 'play' ? 1180 - Math.max(0, 5 - G.score) * 45 : 1400) * dt); G.y += G.vy * dt;
         if (G.phase === 'play') {
           if (G.y < -60) { G.y = -60; G.vy = 40; }
           if (G.y + 30 > STREET) crash('street');
@@ -3584,7 +3586,9 @@ const EXPL = (() => {
       G.pops = G.pops.filter(p => G.t - p.t < 1);
       if (G.banner && G.t - G.banner.t < 2.4) { const a = (G.t - G.banner.t) / 2.4, s = Math.min(1, (G.t - G.banner.t) / 0.2); c.save(); c.globalAlpha = a > 0.8 ? (1 - a) / 0.2 : 1; c.translate(cw / 2, 128); c.scale(s, s);
         c.font = '800 17px "Bricolage Grotesque",sans-serif'; const tw = c.measureText(G.banner.txt).width + 30; c.fillStyle = '#f6efe0'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.roundRect(-tw / 2, -17, tw, 34, 17); c.fill(); c.stroke(); c.fillStyle = INK; c.textAlign = 'center'; c.fillText(G.banner.txt, 0, 6); c.restore(); }
-      if (G.phase === 'play' && G.t < 1.6 && G.score === 0) { c.globalAlpha = Math.max(0, 1 - G.t / 1.6); c.font = '800 22px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 5; c.strokeText('Tap to float up!', cw / 2, ch * 0.72); c.fillText('Tap to float up!', cw / 2, ch * 0.72); c.globalAlpha = 1; }
+      if (G.phase === 'play' && G.wait) { const y = SY(345), s2 = 1 + 0.05 * Math.sin(G.t * 5), txt = '\u{1F446} Tap to start floating'; c.save(); c.translate(cw / 2, y); c.scale(s2, s2); c.font = '800 20px "Bricolage Grotesque",sans-serif'; const tw = c.measureText(txt).width + 34;
+        c.fillStyle = '#f6efe0'; c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.roundRect(-tw / 2, -22, tw, 44, 22); c.fill(); c.stroke(); c.fillStyle = INK; c.textAlign = 'center'; c.fillText(txt, 0, 7);
+        c.font = '700 13px "Instrument Sans",sans-serif'; c.fillStyle = '#fff'; c.strokeStyle = INK; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeText('Keep tapping to stay up', 0, 44); c.fillText('Keep tapping to stay up', 0, 44); c.restore(); }
     }
     let lastT = performance.now();
     function loop(now) { const dt = Math.min(0.04, (now - lastT) / 1000); lastT = now; try { update(dt); c.save(); if (G.shake) c.translate((R() - 0.5) * 12 * G.shake, (R() - 0.5) * 6 * G.shake); render(); c.restore(); } catch (e) { console.error(e); } requestAnimationFrame(loop); }

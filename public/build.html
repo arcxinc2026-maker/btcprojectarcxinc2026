@@ -3443,7 +3443,7 @@ const EXPL = (() => {
     }
     function spawn() {
       const top = G.floors[G.floors.length - 1], n = G.floors.length, from = n % 2 ? -1 : 1;
-      const speed = Math.min(390, 135 + n * 4.5 + (n > 60 ? (n - 60) * 1.5 : 0));
+      const speed = n <= 3 ? 100 : Math.min(390, 135 + n * 4.5 + (n > 60 ? (n - 60) * 1.5 : 0));   // the first three floors slide slowly so you find the rhythm
       const balc = n % 5 === 0 && top.w < BASE + 10, w = balc ? Math.min(BASE + 10, top.w + 26) : top.w;
       const f = newFloor(n, 0, w); if (balc) { f.balcony = true; f.wide = true; }
       if (n > 2 && R() < 0.3) f.slice = { u: 0.15 + R() * 0.7, gold: n % 25 === 0 };   // a pizza slice sits on some floors; keep that part to win it
@@ -3461,7 +3461,7 @@ const EXPL = (() => {
       if (f.wide && Math.abs(d) <= 12) {                                       // a balcony floor landed close: it keeps its extra width
         f.x = top.x + top.w / 2 - m.w / 2; f.w = m.w; G.floors.push(f); G.combo++; SFX.grow(); G.rings.push({ f, t: G.t }); sparkle(f);
         G.pops.push({ txt: 'BALCONY! WIDER!', t: G.t, y: m.i + 1, col: '#9ff0b0' }); afterDrop(m, f); return; }
-      if (!f.wide && Math.abs(d) <= 6) {                                                   // perfect: snaps on; a streak rings higher, and three in a row widen the floor
+      if (!f.wide && Math.abs(d) <= (m.i <= 3 ? 11 : 6)) {                                                   // perfect: snaps on; a streak rings higher, and three in a row widen the floor
         G.combo++; f.x = top.x; f.w = top.w;
         if (G.combo >= 3 && f.w < BASE) { const g = Math.min(BASE - f.w, G.combo >= 5 ? 22 : 12); f.w += g; f.x -= g / 2; setTimeout(SFX.grow, 120); G.pops.push({ txt: 'WIDER!', t: G.t, y: m.i + 1, col: '#ffe27a' }); }
         G.floors.push(f); SFX.perfect(G.combo); G.flash = G.t; G.rings.push({ f, t: G.t }); sparkle(f);

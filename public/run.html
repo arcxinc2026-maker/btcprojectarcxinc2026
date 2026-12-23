@@ -3540,8 +3540,8 @@ const EXPL = (() => {
         for (let l = 0; l < 3; l++) addObs('barrier', l, wz); return 'Swipe \u2193 to slide under';
       }
       let kinds;
-      if (r < 0.1 + d * 0.15) { const k = R() < 0.5 ? 'barrier' : R() < 0.5 ? 'hydrant' : 'cellar'; kinds = [k, k, k]; }   // a whole row: jump it or slide it
-      else { kinds = [null, null, null]; const nb = R() < 0.55 - d * 0.25 ? 1 : 2, lanes = [0, 1, 2].sort(() => R() - 0.5).slice(0, nb);
+      if (wz > 140 && r < 0.1 + d * 0.15) { const k = R() < 0.5 ? 'barrier' : R() < 0.5 ? 'hydrant' : 'cellar'; kinds = [k, k, k]; }   // a whole row: jump it or slide it
+      else { kinds = [null, null, null]; const nb = wz < 140 || R() < 0.55 - d * 0.25 ? 1 : 2, lanes = [0, 1, 2].sort(() => R() - 0.5).slice(0, nb);
         for (const l of lanes) { const q = R(); kinds[l] = q < 0.22 ? 'cart' : q < 0.36 ? 'boxes' : q < 0.5 && wz > 150 ? 'walker' : q < 0.66 ? 'hydrant' : q < 0.8 ? 'cellar' : 'barrier'; } }
       kinds.forEach((k, l) => k && addObs(k, l, k === 'walker' ? wz + 6 : wz));
       // slices: a trail down a free lane, or an arc over something to jump
