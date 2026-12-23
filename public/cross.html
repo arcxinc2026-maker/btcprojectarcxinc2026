@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook small{font:600 13px var(--body);opacity:.7}
 #jrClose{margin-top:8px;width:100%}
 </style>
-<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot){display:none!important}</style>
+<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot):not(#rRoot){display:none!important}</style>
 </head>
 <body>
 
@@ -2246,6 +2246,13 @@ const HOMEPG = (() => {
         CROWD.walker(c, o); c.restore(); }
       c.save(); c.translate(36, 74); c.scale(0.5, 0.5); gus(c, 0, 0, 'stand', { fit: 'everyday' }); c.restore();
       c.strokeStyle = '#e5484d'; c.lineWidth = 3; c.beginPath(); c.arc(38, 44, 13, 0, TAU); c.stroke();
+    } else if (kind === 'run') {                    // Gus from behind, running down the sidewalk after the bus
+      c.fillStyle = '#9fd3f0'; c.fillRect(0, 0, S, S); c.fillStyle = '#d9d2c3'; c.beginPath(); c.moveTo(14, S); c.lineTo(32, 28); c.lineTo(42, 28); c.lineTo(S, S); c.fill();
+      c.fillStyle = '#a65f45'; c.beginPath(); c.moveTo(S, 0); c.lineTo(46, 12); c.lineTo(46, 30); c.lineTo(S, S); c.fill(); c.fillStyle = '#5b606e'; c.beginPath(); c.moveTo(0, 32); c.lineTo(32, 28); c.lineTo(14, S); c.lineTo(0, S); c.fill();
+      c.fillStyle = '#2f6fde'; c.strokeStyle = '#252A29'; c.lineWidth = 1.5; c.beginPath(); c.roundRect(20, 18, 16, 10, 2); c.fill(); c.stroke(); c.fillStyle = '#bfe3f2'; c.fillRect(22, 20, 12, 3);
+      c.fillStyle = '#CDBE9F'; c.fillRect(33, 56, 4, 12); c.fillRect(39, 56, 4, 9); c.strokeRect(33, 56, 4, 12); c.strokeRect(39, 56, 4, 9);
+      c.fillStyle = '#2B3A55'; c.beginPath(); c.roundRect(30, 40, 16, 17, 3); c.fill(); c.stroke(); c.fillStyle = '#252A29'; c.beginPath(); c.arc(38, 35, 5.5, 0, TAU); c.fill();
+      c.fillStyle = '#f4f1ea'; c.fillRect(32, 67, 6, 3); c.fillRect(38, 64, 6, 3);
     } else if (kind === 'drop') {                   // a pizza box full of toppings
       c.fillStyle = '#f3d9a4'; c.fillRect(0, 0, S, S); c.fillStyle = '#fbf3e3'; c.strokeStyle = '#252A29'; c.lineWidth = 1.5; c.fillRect(8, 18, 56, 50); c.strokeRect(8, 18, 56, 50);
       const dots = [[24, 52, 13, '#f2b44c', '#c2362c'], [48, 55, 10, '#e5484d', '#ff8f7e'], [44, 36, 8, '#7c3f8f', '#f3e4f7'], [22, 31, 6, '#2b2b2b', '#6b2b3a'], [58, 38, 5, '#3f9f4f', '#7fd36a']];
@@ -2308,6 +2315,8 @@ const HOMEPG = (() => {
       tile('fly', 'Gus Floats Home', 'Float over the rooftops' + (fb ? ' \u00B7 your best: ' + fb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/fly'; else window.open('https://claude.ai/artifact/9RqUiYghjScnrQjEVfTC69', '_blank'); }); }
     { let pb = 0; try { pb = +localStorage.getItem('gus-drop-best') || 0; } catch (e) {}
       tile('drop', 'Gus\u2019s Pizza Drop', 'Match toppings, make a giant pizza' + (pb ? ' \u00B7 your best: ' + pb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pizza'; else window.open('https://claude.ai/artifact/2WptDnZ1FYGE8VEr25Dyff', '_blank'); }); }
+    { let rb = 0; try { rb = +localStorage.getItem('gus-run-best') || 0; } catch (e) {}
+      tile('run', 'Gus Runs for the Bus', 'Swipe, jump and slide down the sidewalk' + (rb ? ' \u00B7 your best: ' + rb + ' m' : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/run'; else window.open('https://claude.ai/artifact/W2Lxmc6M9sBdhkc44LDwGp', '_blank'); }); }
     box.appendChild(ul);
     { const lb = el('button', 'btn leadersBtn', '\u{1F3C6} Leaderboards'); lb.type = 'button'; lb.addEventListener('click', () => leaders()); box.appendChild(lb); }
     $('cardNote').textContent = '';
@@ -2327,7 +2336,7 @@ const HOMEPG = (() => {
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
     $('cardTitle').textContent = 'Leaderboards'; $('cardDate').textContent = 'Today\u2019s puzzles and the arcade';
-    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time']] : []);
+    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time']] : []);
     if (!games.some(g => g[0] === TAB)) TAB = 'b';
     const tabs = el('div', 'atabs lbtabs'); for (const [k, label] of games) { const t = el('button', TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { TAB = k; leaders(); }); tabs.appendChild(t); }
     box.appendChild(tabs);
@@ -2335,7 +2344,7 @@ const HOMEPG = (() => {
     let rows, loading, empty, val;
     if (TAB === 'b' || TAB === 'c') { rows = ((TAB === 'b' ? LB.rows : LB.crowd) || []).filter(r => (r.found | 0) === 5); loading = TAB === 'b' ? LB.loading : LB.crowdLoading; empty = TAB === 'b' ? 'No one has found all five yet today. Be first!' : 'No one has found Gus yet today. Be first!'; val = r => fmt(r.ms);
       if (!LB.rows && !LB.loading) lbLoad(); if (!LB.crowd && !LB.crowdLoading) crowdLoad(); }
-    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points' })[TAB]; }
+    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m' })[TAB]; }
     const ol = el('ol', 'hrows'), me = rows.findIndex(r => r.id === LB.uid), idx = rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) { const r = rows[i], li = el('li', r.id === LB.uid ? 'me' : ''); const p = LB.names && LB.names[r.id];
       li.appendChild(el('span', '', String(i + 1))); li.appendChild(el('span', '', r.id === LB.uid ? 'You' : r.name || (p && p.name) || 'Someone')); li.appendChild(el('span', '', val(r))); ol.appendChild(li); }
