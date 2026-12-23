@@ -179,7 +179,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .card .date{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 #b1{flex:1 1 100%}
 .card{position:relative}
-.backTop{position:absolute;top:10px;right:14px;min-height:32px;padding:4px 2px;font-size:14px}
+.backTop{position:absolute;top:14px;left:18px;min-height:0;padding:7px 14px!important;font:700 14px var(--body,inherit)!important;text-decoration:none!important;background:#fff;border:2px solid var(--ink);border-radius:999px;color:var(--ink)}
+.card.hasBack{padding-top:64px!important}
 .links{display:flex;justify-content:center;gap:22px;margin-top:2px;flex-wrap:wrap}
 .games{display:grid;gap:12px;margin:4px 0 6px}
 .leadersBtn{flex:0 0 auto!important;width:100%;margin-top:8px;min-height:0!important;height:auto!important;padding:13px 16px!important;background:var(--ink)!important;color:#fbf6ea!important;border:2px solid var(--ink)!important;border-radius:14px!important;font:800 17px var(--display)!important;box-shadow:0 3px 0 rgba(0,0,0,.25)}
@@ -2020,7 +2021,7 @@ function pauseCard() {
   for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
   box.textContent = ''; box.hidden = false; $('cardNote').textContent = '';
   const kindName = run.crowdDay ? 'today\u2019s city' : run.ranked ? 'today\u2019s puzzle' : run.archive ? 'this past puzzle' : 'this game';
-  $('cardTitle').textContent = 'Paused'; $('cardDate').textContent = run.cur + ' of 5 found \u00B7 ' + fmt(total());
+  $('card').classList.remove('hasBack'); $('cardTitle').textContent = 'Paused'; $('cardDate').textContent = run.cur + ' of 5 found \u00B7 ' + fmt(total());
   box.appendChild(el('p', '', run.ranked ? 'Your clock is stopped. You can come back to ' + kindName + ' any time today.' : 'Your clock is stopped.'));
   const set = (id, label, a) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = a || ''; };
   set('b1', 'Resume', 'resume');
@@ -2103,6 +2104,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 const MED_CLASS = { Gold: 'mg', Silver: 'ms', Bronze: 'mb' };
 let ARCH_TAB = 'b';
 function panel(which) {
+  $('card').classList.remove('hasBack');
   const st = store(), box = $('panel');
   $('veil').dataset.kind = 'panel'; $('veil').dataset.st = which; $('howto').hidden = true;
   for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
@@ -2259,6 +2261,7 @@ const HOMEPG = (() => {
     return c0;
   }
   function show() {
+    $('card').classList.remove('hasBack');
     G.showResult = false; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true;
     const st = store(), box = $('panel'), day = todaySeed(), run = todayRun(), lv = levelOf(day), cr = crowdRes(day), bd = run && run.done;
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'home'; $('howto').hidden = true;
@@ -2324,7 +2327,7 @@ const HOMEPG = (() => {
     bb('b1', '\u2039 All games', 'dash'); bb('b2'); bb('b3');
     $('veil').hidden = false;
   }
-  const backLink = () => { const b = el('button', 'link backTop', '\u2039 All games'); b.type = 'button'; b.addEventListener('click', () => act('dash')); return b; };
+  const backLink = () => { const b = el('button', 'backTop', '\u2039 All games'); b.type = 'button'; b.addEventListener('click', () => act('dash')); $('card').classList.add('hasBack'); return b; };
   // Gus's apartment: today's puzzle, then every past day. Only today counts for the board and the streak.
   function building() {
     const box = $('panel'), st = store(), day = todaySeed(), run = todayRun(), bd = run && run.done, lv = levelOf(day);
@@ -2394,7 +2397,7 @@ const MODES = (() => {
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
     $('challenge').textContent = ''; $('streak').textContent = '';
     box.textContent = ''; box.hidden = false;
-    $('cardTitle').textContent = 'More games'; $('cardDate').textContent = 'Play as much as you like';
+    $('card').classList.remove('hasBack'); $('cardTitle').textContent = 'More games'; $('cardDate').textContent = 'Play as much as you like';
     const ul = el('ul', 'modes');
     const row = (title, sub, label, onTap) => { const li = el('li'), b = el('button', 'modeBtn'); b.type = 'button';
       const t = el('span', 'mt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', sub)); b.appendChild(t); b.appendChild(el('span', 'res', label)); b.addEventListener('click', onTap); li.appendChild(b); ul.appendChild(li); };
@@ -2494,7 +2497,7 @@ const KEYS = (() => {
     $('challenge').textContent = ''; $('streak').textContent = '';
     box.textContent = ''; box.hidden = false;
     const n = LIST.filter(k => g[k.id]).length;
-    $('cardTitle').textContent = 'Keychains'; $('cardDate').textContent = n + ' of ' + LIST.length + ' collected';
+    $('card').classList.remove('hasBack'); $('cardTitle').textContent = 'Keychains'; $('cardDate').textContent = n + ' of ' + LIST.length + ' collected';
     const grid = el('div', 'keys');
     for (const k of LIST) {
       const have = !!g[k.id], d = el('div', 'key' + (have ? '' : ' off'));
@@ -2591,6 +2594,7 @@ function shareText(run) {
 function untilMidnight() { const n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), mins = Math.max(1, Math.round((m - n) / 60000)); return (mins >= 60 ? Math.floor(mins / 60) + ' h ' : '') + (mins % 60) + ' min'; }
 const isNew = () => { const st = store(); return !Object.keys(st.hist).length && !Object.keys(st.arch).length && !Object.keys(st.sec || {}).length; };
 function card(kind) {
+  $('card').classList.remove('hasBack');
   if (kind === 'today' && !G.showResult) { const r = todayRun(); if (!r || !r.done || !G.justDone) { HOMEPG.show(); return; } }
   const run = kind === 'practice' ? G.run : todayRun();
   const st = !run ? 'fresh' : run.done ? 'done' : 'resume';
