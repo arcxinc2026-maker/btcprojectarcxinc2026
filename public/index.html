@@ -1850,7 +1850,7 @@ const todaySeed = () => seedOf(new Date());
 const CHAL = (() => {
   const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
     { game: 'cross', goal: 25, txt: 'Make it to the Bagel Shop', where: 'Crosses the Street', em: '\u{1F96F}', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
-    { game: 'drop', goal: 600, txt: 'Score 600', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }];
+    { game: 'drop', goal: 600, txt: 'Score 600', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }];
   const PRIZE = 10, day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
   const of = d => LIST[(dn(d) * 3 + 1) % LIST.length], today = () => of(day()), tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
@@ -2284,6 +2284,10 @@ const HOMEPG = (() => {
         CROWD.walker(c, o); c.restore(); }
       c.save(); c.translate(36, 74); c.scale(0.5, 0.5); gus(c, 0, 0, 'stand', { fit: 'everyday' }); c.restore();
       c.strokeStyle = '#e5484d'; c.lineWidth = 3; c.beginPath(); c.arc(38, 44, 13, 0, TAU); c.stroke();
+    } else if (kind === 'pack') {                   // the cream board with a few of Gus's blocks
+      c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.roundRect(8, 8, 56, 56, 8); c.fill(); c.stroke();
+      const bl = [[0, 3, '#D94B38'], [1, 3, '#D94B38'], [2, 3, '#F2C94C'], [3, 3, '#3F8F5A'], [0, 2, '#7CC6EC'], [3, 2, '#3F8F5A'], [1, 1, '#E86AA6'], [2, 1, '#E86AA6'], [2, 2, '#E86AA6']];
+      for (const [x, y, col] of bl) { c.fillStyle = col; c.beginPath(); c.roundRect(12 + x * 12, 12 + y * 12, 11, 11, 3); c.fill(); c.lineWidth = 1.2; c.stroke(); }
     } else if (kind === 'run') {                    // Gus from behind, running down the sidewalk after the bus
       c.fillStyle = '#9fd3f0'; c.fillRect(0, 0, S, S); c.fillStyle = '#d9d2c3'; c.beginPath(); c.moveTo(14, S); c.lineTo(32, 28); c.lineTo(42, 28); c.lineTo(S, S); c.fill();
       c.fillStyle = '#a65f45'; c.beginPath(); c.moveTo(S, 0); c.lineTo(46, 12); c.lineTo(46, 30); c.lineTo(S, S); c.fill(); c.fillStyle = '#5b606e'; c.beginPath(); c.moveTo(0, 32); c.lineTo(32, 28); c.lineTo(14, S); c.lineTo(0, S); c.fill();
@@ -2358,6 +2362,8 @@ const HOMEPG = (() => {
       tile('drop', 'Gus\u2019s Pizza Drop', 'Match toppings, make a giant pizza' + (pb ? ' \u00B7 your best: ' + pb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pizza'; else window.open('https://claude.ai/artifact/2WptDnZ1FYGE8VEr25Dyff', '_blank'); }); }
     { let rb = 0; try { rb = +localStorage.getItem('gus-run-best') || 0; } catch (e) {}
       tile('run', 'Gus Runs for the Bus', 'Swipe, jump and slide down the sidewalk' + (rb ? ' \u00B7 your best: ' + rb + ' m' : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/run'; else window.open('https://claude.ai/artifact/W2Lxmc6M9sBdhkc44LDwGp', '_blank'); }); }
+    { let vb = 0; try { vb = +localStorage.getItem('gus-pack-best') || 0; } catch (e) {}
+      tile('pack', 'Gus Packs the Van', 'Fit his things in, clear the rows' + (vb ? ' \u00B7 your best: ' + vb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pack'; else window.open('https://claude.ai/artifact/Ubws3YZRv9KR5GZCFKVvXP', '_blank'); }); }
     box.appendChild(ul);
     { const lb = el('button', 'btn leadersBtn', '\u{1F3C6} Leaderboards'); lb.type = 'button'; lb.addEventListener('click', () => leaders()); box.appendChild(lb); }
     $('cardNote').textContent = '';
@@ -2377,7 +2383,7 @@ const HOMEPG = (() => {
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
     $('cardTitle').textContent = 'Leaderboards'; $('cardDate').textContent = 'Today\u2019s puzzles and the arcade';
-    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time']] : []);
+    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time'], ['v', 'Packs the Van', 'all time']] : []);
     if (!games.some(g => g[0] === TAB)) TAB = 'b';
     const tabs = el('div', 'atabs lbtabs'); for (const [k, label] of games) { const t = el('button', TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { TAB = k; leaders(); }); tabs.appendChild(t); }
     box.appendChild(tabs);
@@ -2385,7 +2391,7 @@ const HOMEPG = (() => {
     let rows, loading, empty, val;
     if (TAB === 'b' || TAB === 'c') { rows = ((TAB === 'b' ? LB.rows : LB.crowd) || []).filter(r => (r.found | 0) === 5); loading = TAB === 'b' ? LB.loading : LB.crowdLoading; empty = TAB === 'b' ? 'No one has found all five yet today. Be first!' : 'No one has found Gus yet today. Be first!'; val = r => fmt(r.ms);
       if (!LB.rows && !LB.loading) lbLoad(); if (!LB.crowd && !LB.crowdLoading) crowdLoad(); }
-    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m' })[TAB]; }
+    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run', v: 'pack' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m', v: ' points' })[TAB]; }
     const ol = el('ol', 'hrows'), me = rows.findIndex(r => r.id === LB.uid), idx = rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) { const r = rows[i], li = el('li', r.id === LB.uid ? 'me' : ''); const p = LB.names && LB.names[r.id];
       li.appendChild(el('span', '', String(i + 1))); li.appendChild(el('span', '', r.id === LB.uid ? 'You' : r.name || (p && p.name) || 'Someone')); li.appendChild(el('span', '', val(r))); ol.appendChild(li); }
@@ -2541,6 +2547,7 @@ const KEYS = (() => {
     { id: 'architect', name: 'Architect Gus', fit: 'gardener', bg: '#F2C94C', prop: '\u{1F3D7}\uFE0F', rule: 'Build 25 floors in Builds the Building', ok: s => !!s.arc.architect },
     { id: 'pilot', name: 'Pilot Gus', fit: 'wintercoat', bg: '#BFE3F2', prop: '\u2602\uFE0F', rule: 'Float past 20 rooftops in Floats Home', ok: s => !!s.arc.pilot },
     { id: 'chef', name: 'Chef Gus', fit: 'summer', bg: '#F7C9A0', prop: '\u{1F355}', rule: 'Score 1,000 in Pizza Drop', ok: s => !!s.arc.chef },
+    { id: 'mover', name: 'Mover Gus', fit: 'weekend', bg: '#D9B48A', prop: '\u{1F4E6}', rule: 'Clear 3 lines at once in Packs the Van', ok: s => !!s.arc.mover },
     { id: 'commuter', name: 'Commuter Gus', fit: 'raincoat', bg: '#9FC3F0', prop: '\u{1F68C}', rule: 'Catch the bus in Runs for the Bus', ok: s => !!s.arc.commuter }
   ];
   const got = () => store().keys || (store().keys = {});
