@@ -72,7 +72,7 @@ async function statsPage(res, req, key) {
     q("select substr(seed, 2) as day, count(*)::int n from scores where seed like 'c%' and seed >= 'c' || $1 and player not in (select player from owners) group by seed", [since])]);   // Gus in the City, kept on the same board table as 'c' + date
   const map = rows => Object.fromEntries(rows.map(r => [r.day, r.n]));
   const V = map(views), U = map(uniq), N = map(newp), D = map(daily), P = map(past), S = map(secret), B = map(back), C = map(city);
-  const ev = name => Object.fromEntries(evs.filter(r => r.name === name).map(r => [r.day, r.n])), ST = ev('start'), SH = ev('share'), XR = ev('cross'), BR = ev('stack'), FR = ev('fly');
+  const ev = name => Object.fromEntries(evs.filter(r => r.name === name).map(r => [r.day, r.n])), ST = ev('start'), SH = ev('share'), XR = ev('cross'), BR = ev('stack'), FR = ev('fly'), PR = ev('drop');
   const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, ''));
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const fmtDay = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -84,8 +84,8 @@ table{border-collapse:collapse;width:100%;background:#fff8dc;margin-bottom:18px}
 <h1>What's Gus Up To? traffic</h1><p>Days are New York time. Visitors are counted once per device per day; bots are left out. Updated when you reload.</p>
 <p style="background:#fff8dc;border:1.5px solid #151a2e;border-radius:4px;padding:10px;color:#151a2e">${isOwner(req) ? '<b>This device is marked as yours.</b> Your visits and games here are left out.' : '<b>This device isn\u2019t marked as yours yet.</b> <a href="/stats?key=' + encodeURIComponent(key) + '&mine=1">Mark it as mine</a> so your own visits and games don\u2019t count.'}<br>${own[0].n} of your players left out so far. Open this link once on every phone and browser you use, including inside Instagram.</p>
 <div class="k"><div><b>${U[days[0]] || 0}</b>visitors today</div><div><b>${sum(U, wk)}</b>visitors, last 7 days</div><div><b>${D[days[0]] || 0} + ${C[days[0]] || 0}</b>finished today: building + city</div><div><b>${sum(N, wk)}</b>new players, last 7 days</div><div><b>${(backAll[0] && backAll[0].n) || 0}</b>players who came back a second day</div><div><b>${sum(SH, wk)}</b>results shared, last 7 days</div></div>
-<table><tr><th>Day</th><th>Visitors</th><th>Page loads</th><th>New players</th><th>Daily started</th><th>Building finished</th><th>City finished</th><th>Came back</th><th>Shared</th><th>Past puzzles</th><th>Secret puzzles</th><th>Crossing runs</th><th>Tower runs</th><th>Float runs</th></tr>
-${days.map(d => `<tr><td>${fmtDay(d)}</td><td>${U[d] || 0}</td><td>${V[d] || 0}</td><td>${N[d] || 0}</td><td>${ST[d] || 0}</td><td>${D[d] || 0}</td><td>${C[d] || 0}</td><td>${B[d] || 0}</td><td>${SH[d] || 0}</td><td>${P[d] || 0}</td><td>${S[d] || 0}</td><td>${XR[d] || 0}</td><td>${BR[d] || 0}</td><td>${FR[d] || 0}</td></tr>`).join('')}</table>
+<table><tr><th>Day</th><th>Visitors</th><th>Page loads</th><th>New players</th><th>Daily started</th><th>Building finished</th><th>City finished</th><th>Came back</th><th>Shared</th><th>Past puzzles</th><th>Secret puzzles</th><th>Crossing runs</th><th>Tower runs</th><th>Float runs</th><th>Pizza runs</th></tr>
+${days.map(d => `<tr><td>${fmtDay(d)}</td><td>${U[d] || 0}</td><td>${V[d] || 0}</td><td>${N[d] || 0}</td><td>${ST[d] || 0}</td><td>${D[d] || 0}</td><td>${C[d] || 0}</td><td>${B[d] || 0}</td><td>${SH[d] || 0}</td><td>${P[d] || 0}</td><td>${S[d] || 0}</td><td>${XR[d] || 0}</td><td>${BR[d] || 0}</td><td>${FR[d] || 0}</td><td>${PR[d] || 0}</td></tr>`).join('')}</table>
 <table><tr><th>Where visitors came from (last 20 days)</th><th>Visitors</th></tr>${srcs.map(r => `<tr><td>${esc(r.src)}</td><td>${r.n}</td></tr>`).join('') || '<tr><td>No visits counted yet</td><td>0</td></tr>'}</table>
 <p>Visitor counting started on Dec 19, so earlier days only show players and puzzles. "Came back" is players who finished that day's puzzle and had finished an earlier one. Starts and shares are counted from Dec 19; a visitor who arrives from a shared result shows as "share" below.</p></body></html>`;
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(html);
@@ -94,7 +94,7 @@ const send = (res, code, body, type) => { res.writeHead(code, { 'content-type': 
 const readBody = req => new Promise((ok, bad) => { let d = ''; req.on('data', c => { d += c; if (d.length > 20000) { bad(new Error('too big')); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { bad(e); } }); });
 const int = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null;
 const seedOk = s => /^\d{8}$/.test(s);
-const ARCADE = new Set(['cross', 'stack', 'fly']);
+const ARCADE = new Set(['cross', 'stack', 'fly', 'drop']);
 const boardOk = s => /^c?\d{8}$/.test(s);          // 'c' + date is the Gus in the City board for that day
 const nearToday = s => { const now = Date.now(); for (const k of [-1, 0, 1]) { const d = new Date(now + k * 86400000); if (s === d.toISOString().slice(0, 10).replace(/-/g, '')) return true; } return false; };   // any player's local "today"
 
@@ -160,7 +160,7 @@ async function api(req, res, url) {
     return send(res, 200, { rows: r.rows });
   }
   let m;
-  if ((m = /^\/api\/event\/(start|share|cross|stack|fly)$/.exec(p)) && method === 'POST') {            // growth counts only: a ranked run begun, a result shared
+  if ((m = /^\/api\/event\/(start|share|cross|stack|fly|drop)$/.exec(p)) && method === 'POST') {            // growth counts only: a ranked run begun, a result shared
     if (!isOwner(req)) await pool.query('insert into events values ($1,$2,1) on conflict (day, name) do update set n = events.n + 1', [nyDay(), m[1]]);
     return send(res, 200, { ok: true });
   }
@@ -205,7 +205,7 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true });
   }
   if ((m = /^\/api\/arcade\/([a-z]+)$/.exec(p)) && method === 'POST' && ARCADE.has(m[1])) {
-    const b = await readBody(req), best = int(b.best, 1, 20000);
+    const b = await readBody(req), best = int(b.best, 1, 1000000);
     if (best === null) return send(res, 400, { error: 'values' });
     await pool.query('insert into arcade values ($1,$2,$3,$4) on conflict (game, player) do update set best = excluded.best, at = excluded.at where excluded.best > arcade.best', [m[1], me, best, Date.now()]);
     boardCache.delete('a:' + m[1]);
@@ -237,12 +237,12 @@ http.createServer(async (req, res) => {
       return await statsPage(res, req, key);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
-    const file = url.pathname === '/' ? 'index.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname.slice(1);
+    const file = url.pathname === '/' ? 'index.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname.slice(1);
     const home = () => { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); res.end(); };   // a mistyped or mangled link still lands on the game
     if (!/^[a-z0-9_.-]+$/i.test(file)) return home();
     const f = fileFor(file);
     if (!f) return home();
-    if ((file === 'index.html' || file === 'cross.html' || file === 'build.html' || file === 'fly.html') && req.method === 'GET') countVisit(req, url);
+    if ((file === 'index.html' || file === 'cross.html' || file === 'build.html' || file === 'fly.html' || file === 'pizza.html') && req.method === 'GET') countVisit(req, url);
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, { etag: f.etag }); return res.end(); }
     const ae = req.headers['accept-encoding'] || '', enc = /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null;
     const h = { 'content-type': f.type, 'cache-control': /\.html$/.test(file) ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff', etag: f.etag, vary: 'accept-encoding' };
