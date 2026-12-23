@@ -271,6 +271,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .sq{width:28px;height:28px;border-radius:3px;box-shadow:0 0 0 1.5px var(--ink) inset;display:flex;align-items:center;justify-content:center;font:700 12px var(--body);color:var(--ink)}
 .sq.x{background:#cfc8b0;color:var(--muted)}
 #sharePic{display:flex;flex-direction:column;align-items:center;gap:10px;margin:10px 0 2px}#sharePic img{width:min(220px,62vw);border:2px solid var(--ink);border-radius:12px;display:block}#sharePic .btn{flex:0 0 auto;width:100%}
+#tomorrow{background:#fff8e6;border:2px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.4;text-align:left}#tomorrow b{font-size:15px}
+.chalBtn{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:10px 12px;border:2px dashed var(--ink);border-radius:12px;background:#fdf0b4;color:var(--ink);text-align:left;font:inherit}.chalBtn b{display:block;font-size:15px}.chalBtn small{font-size:13px;opacity:.8}.chalBtn .em{font-size:26px}.chalBtn.done{background:#dff2e2;border-style:solid}
 .sq.g{background:#4fbf74}.sq.y{background:var(--lamp)}.sq.o{background:#f08a24}.sq.r{background:var(--alarm);color:#fff}
 #streak{font-weight:600}
 #challenge{font-weight:600;background:#fff3b0;border-radius:3px;padding:8px 10px;margin:0}
@@ -308,6 +310,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
     </div>
     <p id="challenge"></p>
     <p id="streak"></p>
+    <div id="tomorrow" hidden></div>
     <div id="panel" hidden></div>
     <p class="fine" id="cardNote"></p>
     <textarea id="copyOut" rows="3" readonly hidden aria-label="Your result"></textarea>
@@ -1844,6 +1847,17 @@ const sfx = {
 };
 const seedOf = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 const todaySeed = () => seedOf(new Date());
+/* one arcade challenge a day: beat it for bonus slices */
+const CHAL = (() => {
+  const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
+    { game: 'cross', goal: 25, txt: 'Make it to the Bagel Shop', where: 'Crosses the Street', em: '\u{1F96F}', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
+    { game: 'drop', goal: 600, txt: 'Score 600', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }];
+  const PRIZE = 10, day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
+  const of = d => LIST[(dn(d) * 3 + 1) % LIST.length], today = () => of(day()), tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
+  const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
+  function check(game, v) { const t = today(); if (t.game !== game || v < t.goal || done()) return false; try { localStorage.setItem('gus-chal-' + day(), 1); } catch (e) {} return true; }   // the game adds the slices itself
+  return { today, tomorrow, done, check, PRIZE, LIST };
+})();
 const labelOf = seed => { try { return new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(seed); } };
 const fmt = ms => { const t = Math.floor(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
 const medalOf = (ms, found, seed) => { if (found !== undefined && found < 5) return ''; const k = seed ? levelOf(seed).k : 1; for (const [t, n] of MEDALS) if (ms <= t * k) return n; return ''; };
@@ -2061,7 +2075,7 @@ $('stop').addEventListener('click', () => { if (G.phase === 'play') pauseCard();
 function pauseCard() {
   const run = G.run; awayStart(); G.phase = 'paused'; audioWake();
   const box = $('panel'); $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'pause'; $('howto').hidden = true;
-  for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+  for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
   box.textContent = ''; box.hidden = false; $('cardNote').textContent = '';
   const kindName = run.crowdDay ? 'today\u2019s city' : run.ranked ? 'today\u2019s puzzle' : run.archive ? 'this past puzzle' : 'this game';
   $('card').classList.remove('hasBack', 'arcadeLook'); $('cardTitle').textContent = 'Paused'; $('cardDate').textContent = run.cur + ' of 5 found \u00B7 ' + fmt(total());
@@ -2150,7 +2164,7 @@ function panel(which) {
   $('card').classList.remove('hasBack', 'arcadeLook');
   const st = store(), box = $('panel');
   $('veil').dataset.kind = 'panel'; $('veil').dataset.st = which; $('howto').hidden = true;
-  for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+  for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
   $('challenge').textContent = ''; $('streak').textContent = ''; $('cardNote').textContent = '';
   box.textContent = ''; box.hidden = false;
   const set = (id, label, a) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = a || ''; };
@@ -2315,7 +2329,7 @@ const HOMEPG = (() => {
     G.showResult = false; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true;
     const st = store(), box = $('panel'), day = todaySeed(), run = todayRun(), lv = levelOf(day), cr = crowdRes(day), bd = run && run.done;
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'home'; $('howto').hidden = true;
-    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     $('challenge').textContent = ''; box.textContent = ''; box.hidden = false;
     $('cardTitle').textContent = 'What\u2019s Gus Up To?'; $('cardDate').textContent = lv.day + ' ' + labelOf(day).replace(/ \d{4}$/, '');
     // streak and keychains on one line
@@ -2323,6 +2337,9 @@ const HOMEPG = (() => {
     top.appendChild(el('span', 'stk', n ? '\u{1F525} ' + n + '-day streak' : 'Play today to start a streak'));
     const kb = el('button', 'keysBtn', '\u{1F511} ' + KEYS.LIST.filter(k => (store().keys || {})[k.id]).length + '/' + KEYS.LIST.length); kb.type = 'button'; kb.addEventListener('click', () => act('keys')); top.appendChild(kb);
     box.appendChild(top);
+    { const ch = CHAL.today(), dn = CHAL.done(), cb = el('button', 'chalBtn' + (dn ? ' done' : '')); cb.type = 'button';
+      cb.appendChild(el('span', 'em', dn ? '\u2705' : ch.em)); const tx = el('span'); tx.appendChild(el('b', '', dn ? 'Today\u2019s challenge done!' : '\u{1F3AF} Today\u2019s challenge: ' + ch.txt)); tx.appendChild(el('small', '', dn ? 'New one tomorrow \u00B7 ' + CHAL.tomorrow().where : ch.where + ' \u00B7 +' + CHAL.PRIZE + ' \u{1F355}')); cb.appendChild(tx);
+      cb.addEventListener('click', () => { const t = document.querySelector('button.game.' + ch.tile); if (t) t.click(); }); box.appendChild(cb); }
     const ul = el('div', 'games');
     const tile = (cls, title, sub, badge, done, onTap) => { const b = el('button', 'game ' + cls + (done ? ' done' : '')); b.type = 'button';
       const t = el('span', 'gt'); t.appendChild(el('b', '', title)); t.appendChild(el('small', '', sub)); b.appendChild(art(cls)); b.appendChild(t); b.appendChild(el('span', 'badge', badge));
@@ -2358,7 +2375,7 @@ const HOMEPG = (() => {
   function leaders() {
     const box = $('panel'), site = typeof API !== 'undefined';
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'leaders'; $('howto').hidden = true;
-    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
     $('cardTitle').textContent = 'Leaderboards'; $('cardDate').textContent = 'Today\u2019s puzzles and the arcade';
     const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time']] : []);
@@ -2385,7 +2402,7 @@ const HOMEPG = (() => {
     const box = $('panel'), st = store(), day = todaySeed(), run = todayRun(), bd = run && run.done, lv = levelOf(day);
     G.showResult = false; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true;
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'bdays'; $('howto').hidden = true;
-    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink('\u2039 Gus\u2019s apartment', 'bhome'));
     $('cardTitle').textContent = 'Past days'; $('cardDate').textContent = 'Gus\u2019s apartment \u00B7 play any day again';
     const row = (label, lvl, res, cls, go, seed) => { const li = el('li'), b = el('button', 'archBtn'); b.type = 'button'; if (go) b.dataset.go = go; if (seed) b.dataset.seed = seed;
@@ -2410,7 +2427,7 @@ const HOMEPG = (() => {
   function arcHome(st, sign, title, pic, howto, sub, goLabel, goFn, side, rows, empty) {
     const box = $('panel');
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = st; $('howto').hidden = true; G.showResult = false; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true;
-    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink()); $('card').classList.add('arcadeLook');
     const w = el('div', 'arcHome'); w.appendChild(el('div', 'arcSign', sign)); w.appendChild(el('h1', 'arcTitle', title));
     pic.classList.add('arcPic'); w.appendChild(pic);
@@ -2449,7 +2466,7 @@ const HOMEPG = (() => {
   function cities() {
     const box = $('panel'), day = todaySeed(), todayKey = CROWD.sceneFor(crowdSeed(day)), cr = crowdRes(day);
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'cities';
-    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').classList.remove('newkey'); box.appendChild(backLink('\u2039 Gus in the City', 'chome'));
     $('cardTitle').textContent = 'Pick a city'; $('cardDate').textContent = 'Gus in the City';
     const ul = el('div', 'games');
@@ -2485,7 +2502,7 @@ const MODES = (() => {
   function panel() {
     const box = $('panel');
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'modes'; $('howto').hidden = true;
-    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     $('challenge').textContent = ''; $('streak').textContent = '';
     box.textContent = ''; box.hidden = false;
     $('card').classList.remove('hasBack', 'arcadeLook'); $('cardTitle').textContent = 'More games'; $('cardDate').textContent = 'Play as much as you like';
@@ -2592,7 +2609,7 @@ const KEYS = (() => {
     check(true);
     const st = store(), g = got(), box = $('panel'), seen = st.keysSeen || (st.keysSeen = {});
     $('veil').dataset.kind = 'panel'; $('veil').dataset.st = 'keys'; $('howto').hidden = true;
-    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'board', 'copyOut', 'more']) $(id).hidden = true;
+    for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     $('challenge').textContent = ''; $('streak').textContent = '';
     box.textContent = ''; box.hidden = false;
     const n = LIST.filter(k => g[k.id]).length;
@@ -2757,6 +2774,11 @@ function card(kind) {
   } else $('sharePic').hidden = true;
   $('challenge').textContent = practice ? '' : challengeLine(run);
   const n = streak(), best = store().bestStreak | 0;
+  { const tm = $('tomorrow'), cityRes = practice && done && W && W.twist === 'gus' && run.crowdDay, aptRes = !practice && done;
+    if (cityRes || aptRes) { const t = new Date(); t.setDate(t.getDate() + 1); const ts = seedOf(t), tl = levelOf(ts), st2 = KEYS.stats(), d2 = st2.days, nk = d2 < 3 ? ['Artist Gus', 3] : d2 < 7 ? ['Gardener Gus', 7] : null, ns = streak();
+      tm.innerHTML = '<b>\u{1F5D3}\uFE0F Tomorrow, in ' + untilMidnight() + '</b><br>Gus\u2019s apartment: ' + tl.day + ', ' + tl.word + '<br>Gus in the City: ' + cityOf(ts) + '<br>\u{1F3AF} Arcade challenge: ' + CHAL.tomorrow().txt + ' (' + CHAL.tomorrow().where + ')'
+        + (ns ? '<br>\u{1F525} Come back to make your streak ' + (ns + 1) + ' days' : '') + (nk ? '<br>\u{1F511} Play ' + (nk[1] - d2) + ' more day' + (nk[1] - d2 === 1 ? '' : 's') + ' to unlock ' + nk[0] : '');
+      tm.hidden = false; } else { tm.hidden = true; tm.textContent = ''; } }
   $('streak').textContent = practice || !n ? '' : '\u{1F525} ' + n + '-day streak' + (done ? '' : ', play today to keep it') + (best > n ? ' (best ' + best + ')' : '');
   $('cardNote').textContent = practice && W && W.twist === 'gus' ? (run.crowdDay ? 'A new crowd every day.' : 'Just for fun: this one isn\u2019t saved.') : practice ? (run && run.archive ? 'Past puzzles aren\'t ranked. Your best time is saved.' : '') : done ? 'Next puzzle in ' + untilMidnight() + '.' : '';
   const set = (id, label, act) => { const b = $(id); b.hidden = !label; b.textContent = label || ''; b.dataset.act = act || ''; };
@@ -3631,7 +3653,13 @@ const EXPL = (() => {
           for (const t of [String(i + 1), r.id === ARC.me ? 'You' : r.name, String(r.best)]) { const sp = document.createElement('span'); sp.textContent = t; li.appendChild(sp); } box.appendChild(li); } } };
 
     /* ---------- screens ---------- */
-    function card(html) { $p('pCard').innerHTML = html; $p('pVeil').hidden = false; $p('pHome').hidden = typeof API === 'undefined'; ARC.paint(); }
+    /* ---------- today's arcade challenge, shared across the games ---------- */
+    function chalCheck(v) { G.chalWon = false; if (typeof CHAL === 'undefined') return; if (CHAL.check('drop', v)) { G.chalWon = true; G.coins += CHAL.PRIZE; G.runCoins += CHAL.PRIZE; try { localStorage.setItem('gus-cross-coins', G.coins); } catch (e) {} } }
+    function chalShow() { if (typeof CHAL === 'undefined') return; const cd = document.getElementById('pCard'); if (!cd || !cd.querySelector('#pAgain, #pPlay')) return;
+      const t = CHAL.today(), txt = G.chalWon && cd.querySelector('#pAgain') ? '\u{1F3AF} Today\u2019s challenge done! +' + CHAL.PRIZE + ' \u{1F355}' : t.game === 'drop' && !CHAL.done() ? '\u{1F3AF} Today\u2019s challenge: ' + t.txt + ' \u00B7 +' + CHAL.PRIZE + ' \u{1F355}' : '';
+      if (!txt) return; const d = document.createElement('div'); d.textContent = txt; d.style.cssText = 'display:inline-block;margin:6px auto 2px;padding:6px 12px;border:2px ' + (G.chalWon ? 'solid' : 'dashed') + ' #161b2b;border-radius:999px;background:' + (G.chalWon ? '#dff2e2' : '#fdf0b4') + ';font:800 14px "Instrument Sans",sans-serif';
+      const at = cd.querySelector('.big') || cd.querySelector('h1'); if (at) at.after(d); }
+    function card(html) { $p('pCard').innerHTML = html; $p('pVeil').hidden = false; $p('pHome').hidden = typeof API === 'undefined'; ARC.paint(); chalShow(); }
     function ladder() { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;margin:8px 0';
       T.forEach((t, i) => { const s = Math.round(12 + i * 2.4), cc = document.createElement('canvas'); cc.width = s * 4 + 4; cc.height = s * 4 + 4; cc.style.width = (s * 2 + 2) + 'px'; cc.style.height = (s * 2 + 2) + 'px'; const keep = c; c = cc.getContext('2d'); c.scale(2, 2); topping(i, s + 1, s + 1, s, 0); c = keep; d.appendChild(cc);
         if (i < T.length - 1) { const a = document.createElement('span'); a.textContent = '\u203A'; a.style.cssText = 'font:800 14px sans-serif;opacity:.5'; d.appendChild(a); } }); return d; }
@@ -3676,7 +3704,7 @@ const EXPL = (() => {
     }
     const award = ids => { try { if (typeof KEYS !== 'undefined' && KEYS.arcade) setTimeout(() => KEYS.arcade(ids), 900); } catch (e) {} };   // keychains on the main page's keyring
     function over(again) {
-      const n = G.score, news = n >= G.best && n > 0; if (!again) { G.phase = 'over'; if (news) ARC.post(n); award(['player'].concat(n >= 1000 ? ['chef'] : [])); }
+      const n = G.score, news = n >= G.best && n > 0; if (!again) { G.phase = 'over'; if (news) ARC.post(n); chalCheck(n); award(['player'].concat(n >= 1000 ? ['chef'] : [])); }
       const share = `\u{1F355} I made a ${T[G.biggest].name.toLowerCase()} in Gus's Pizza Drop: ${n} points${news ? ' (new best!)' : ''}\nCan you make a GIANT PIZZA? whatsgusupto.com`;
       card(`<div class="sign">BOX IS FULL!</div><div class="big">${n}</div><p style="margin:4px 0"><b>${news ? 'New best!' : 'Your best: ' + G.best}</b>${G.runCoins ? ' \u00B7 \u{1F355} +' + G.runCoins : ''}</p>
         <p style="font-size:15px">Biggest: <b>${T[G.biggest].name}</b></p><div id="pLad"></div><pre id="pSh"></pre><div class="row"><button class="go" id="pAgain">Play again</button><button id="pCopy">Share</button></div><div id="pBoard" hidden></div>
