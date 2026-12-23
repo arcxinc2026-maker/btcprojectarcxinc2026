@@ -292,7 +292,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
     <p id="cardBody"></p>
     <details id="howto" hidden><summary>How to play</summary><ul>
       <li>Each find shows its picture and a clue. Tap a day to zoom in, then tap the thing itself.</li>
-      <li>A wrong tap adds 10 seconds. Dark days light up when you tap them, free.</li>
+      <li>A wrong tap adds 3 seconds. Dark days light up when you tap them, free.</li>
       <li>Stuck? Hints narrow it down to fewer weeks, for a few seconds each.</li>
       <li>Monday is the easiest puzzle, Sunday the hardest. One ranked try a day; the clock pauses if you leave.</li>
     </ul></details>
@@ -876,7 +876,7 @@ const WEEK = [
 ];
 const dowOf = seed => seed > 19000000 ? new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100).getDay() : seed % 7;
 const levelOf = seed => WEEK[dowOf(seed)];
-const tiersFor = seed => levelOf(seed).tiers;
+const tiersFor = seed => { const t = levelOf(seed).tiers; return seed >= 20261224 && seed < 30000000 && t[0] !== 'easy' ? ['easy'].concat(t.slice(1)) : t; };   // from Dec 24 every puzzle opens with an easy find
 
 /* ================= Where's Gus?: Gus is out, somewhere in a famous, busy place ================= */
 const CROWD = (() => {
@@ -1806,7 +1806,7 @@ function challengeLine(run) {
   const mine = foundOf(run), win = mine > CH.found || (mine === CH.found && run.ms < CH.ms), tie = mine === CH.found && Math.abs(run.ms - CH.ms) < 1000;
   return tie ? 'Dead heat with your friend at ' + theirs + '.' : win ? 'You beat your friend (' + theirs + ').' : 'Your friend wins this one with ' + theirs + '.';
 }
-const WRONG_MS = 10000;
+const WRONG_MS = 3000;
 const HINT_STEPS = [[5, 10000], [2, 10000], [1, 15000]];   // floors shown, time added
 const MEDALS = [[240000, 'Gold'], [420000, 'Silver'], [720000, 'Bronze']];       // total time, penalties included
 const GEN = 6;                                    // bumps whenever the way towers are generated changes
@@ -2004,7 +2004,8 @@ function tap(cx, cy) {
     dirty = true; return;
   }
   if (!here) return;                                           // taps outside the rooms are free
-  run.penalty += WRONG_MS; run.wrong++; marks.push({ x: wx, y: wy, t: performance.now() }); flashPen('+10 s'); sfx.wrong(); saveRun(); dirty = true;
+  const nowT = performance.now(); if (nowT - (G.lastWrong || 0) < 700) return; G.lastWrong = nowT;   // a quick second tap is a slip, not a guess
+  run.penalty += WRONG_MS; run.wrong++; marks.push({ x: wx, y: wy, t: nowT }); flashPen('+3 s'); sfx.wrong(); saveRun(); dirty = true;
 }
 $('hint').addEventListener('click', () => {
   if (G.phase !== 'play') return;
@@ -2403,7 +2404,7 @@ const HOMEPG = (() => {
     const day = todaySeed(), run = todayRun(), bd = run && run.done, lv = levelOf(day);
     if (!LB.rows && !LB.loading) lbLoad();
     const label = !run ? 'Play today' : !bd ? 'Continue \u00B7 ' + run.cur + '/5' : foundOf(run) < 5 ? 'Today: ' + foundOf(run) + '/5' : 'Today \u2713 ' + fmt(run.ms);
-    arcHome('bhome', 'DAILY PUZZLE', 'Gus\u2019s apartment', art('building'), '<b>Find 5 hidden things.</b> Read the clue, zoom into the right day and tap the thing. A wrong tap adds 10 seconds.',
+    arcHome('bhome', 'DAILY PUZZLE', 'Gus\u2019s apartment', art('building'), '<b>Find 5 hidden things.</b> Read the clue, zoom into the right day and tap the thing. A wrong tap adds 3 seconds.',
       'Today is ' + lv.word + ' \u00B7 2 secret puzzles hide inside' + (streak() ? ' \u00B7 \u{1F525} ' + streak() + '-day streak' : ''), label, () => bd ? act('result') : act('ranked'), [['\u{1F4C5} Past days', () => days()]],
       ((LB.rows || []).filter(r => (r.found | 0) === 5)), LB.loading ? 'Loading\u2026' : 'No one has found all five yet today. Be first!');
     if (bd) { const row = el('div', 'arcRow arcRow2'); const again = el('button', 'arcBtn', 'Play again for fun'); again.type = 'button'; again.addEventListener('click', () => act('again')); row.appendChild(again);
