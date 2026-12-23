@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook small{font:600 13px var(--body);opacity:.7}
 #jrClose{margin-top:8px;width:100%}
 </style>
-<style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot){display:none!important}</style>
+<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot){display:none!important}</style>
 </head>
 <body>
 
@@ -2895,7 +2895,7 @@ function start(saved) {
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ run: G.run && G.phase === 'play' ? G.run : null, view: { x: view.x, y: view.y, s: view.s } }));
-if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+if (!window.ARCADE_PAGE) { if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {}); }   // arcade pages only borrow Gus and the fonts: no puzzle to build
 // ======== Explore Mode secret PUZZLES (lab): paintings, switches, fridge. Generated from a seed, unique answers, Mon-Sun difficulty.
 const PZ = (() => {
   const el = $('ex'), panel = $('exPanel'), cv = $('exCv'), c = cv.getContext('2d');
@@ -3321,7 +3321,7 @@ const EXPL = (() => {
       o.type = type || 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(30, f1), t + dur); g.gain.setValueAtTime(vol || 0.08, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} }
     const NOTES = [392, 440, 494, 523, 587, 659, 698, 784, 880, 988, 1047, 1175];
     const SFX = { drop: () => tone(300, 180, 0.08, 'triangle', 0.05), merge: lv => { const f = NOTES[Math.min(11, lv)]; tone(f, f * 1.02, 0.16, 'triangle', 0.09); tone(f * 1.5, f * 1.5, 0.12, 'sine', 0.04, 0.04); },
-      big: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.08, i * 0.09)); }, coin: () => { tone(988, 988, 0.07, 'square', 0.05); tone(1319, 1319, 0.18, 'square', 0.05, 0.07); }, over: () => { tone(400, 80, 0.9, 'sawtooth', 0.06); } };
+      big: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.08, i * 0.09)); }, coin: () => { tone(988, 988, 0.07, 'square', 0.05); tone(1319, 1319, 0.18, 'square', 0.05, 0.07); }, fanfare: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.22, 'triangle', 0.08, i * 0.11)); }, over: () => { tone(400, 80, 0.9, 'sawtooth', 0.06); } };
     $p('pSnd').onclick = e => { e.stopPropagation(); soundOn = !soundOn; unmute(); $p('pSnd').textContent = soundOn ? 'Sound on' : 'Sound off'; };
 
     /* ---------- the toppings: two the same make the next one ---------- */
@@ -3330,9 +3330,15 @@ const EXPL = (() => {
       { name: 'Pepperoni', r: 27, col: '#c9453a', in: '#e06a5a' }, { name: 'Tomato', r: 33, col: '#e5484d', in: '#ff8a8a' }, { name: 'Onion', r: 39, col: '#b083c9', in: '#e8d3f0' },
       { name: 'Green pepper', r: 46, col: '#4fa356', in: '#9ad49a' }, { name: 'Cheese wheel', r: 54, col: '#f2c94c', in: '#ffe58a' }, { name: 'Mini pizza', r: 63, col: '#f2b44c', in: '#e5484d' },
       { name: 'Pizza', r: 73, col: '#f2b44c', in: '#e5484d' }, { name: 'GIANT PIZZA', r: 85, col: '#f2b44c', in: '#e5484d' }];
+    const OUTFITS = { everyday: 'Peacoat', breton: 'Stripes', artist: 'Artist', weekend: 'Cardigan', raincoat: 'Raincoat', summer: 'Holiday shirt', gardener: 'Overalls', gentleman: 'Red suit', pyjamas: 'Pyjamas', jumper: 'Christmas jumper', velvet: 'Velvet jacket', wintercoat: 'Winter coat' };
+    const PRICE = 15;
+    const saveOwn = () => { try { localStorage.setItem('gus-cross-owned', JSON.stringify(G.owned)); localStorage.setItem('gus-cross-fit', G.fit); localStorage.setItem('gus-cross-coins', G.coins); } catch (e) {} };
+    function gusPic(fit, w, h, k, pose) { const cv2 = document.createElement('canvas'); cv2.width = w * 2; cv2.height = h * 2; cv2.style.width = w + 'px'; cv2.style.height = h + 'px'; const gc = cv2.getContext('2d'); gc.scale(2 * k, 2 * k); try { gus(gc, w / 2 / k - 2, h / k - 4, pose || 'stand', { fit }); } catch (e) {} return cv2; }
+
     const BW = 340, BH = 520, TOPLINE = 78;                                     // the box, in world units; things must stay below the dashed line
     const G = { phase: 'title', balls: [], next: 0, hold: 0, x: BW / 2, cool: 0, score: 0, best: 0, coins: 0, runCoins: 0, t: 0, pops: [], over: 0, fit: 'everyday', biggest: 0, shake: 0 };
-    try { G.best = +localStorage.getItem('gus-drop-best') || 0; G.coins = +localStorage.getItem('gus-cross-coins') || 0; G.fit = localStorage.getItem('gus-cross-fit') || 'everyday'; } catch (e) {}
+    G.owned = ['everyday']; try { G.best = +localStorage.getItem('gus-drop-best') || 0; G.coins = +localStorage.getItem('gus-cross-coins') || 0; G.fit = localStorage.getItem('gus-cross-fit') || 'everyday'; G.owned = JSON.parse(localStorage.getItem('gus-cross-owned') || '["everyday"]'); } catch (e) {}
+    if (!G.owned.includes(G.fit)) G.fit = G.owned[0] || 'everyday';
     const pick = () => (R() * Math.min(5, 1 + Math.floor(G.biggest / 2) + 2)) | 0;   // only small ones drop
     let K = 1, OX = 0, OY = 0; const SX = x => OX + x * K, SY = y => OY + y * K;
     function reset() { Object.assign(G, { phase: 'play', balls: [], hold: (R() * 3) | 0, next: (R() * 3) | 0, x: BW / 2, cool: 0, score: 0, runCoins: 0, t: 0, pops: [], over: 0, biggest: 0, shake: 0 }); $p('pHome').hidden = true; ARC.ping(); }
@@ -3486,19 +3492,54 @@ const EXPL = (() => {
     function ladder() { const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;margin:8px 0';
       T.forEach((t, i) => { const s = Math.round(12 + i * 2.4), cc = document.createElement('canvas'); cc.width = s * 4 + 4; cc.height = s * 4 + 4; cc.style.width = (s * 2 + 2) + 'px'; cc.style.height = (s * 2 + 2) + 'px'; const keep = c; c = cc.getContext('2d'); c.scale(2, 2); topping(i, s + 1, s + 1, s, 0); c = keep; d.appendChild(cc);
         if (i < T.length - 1) { const a = document.createElement('span'); a.textContent = '\u203A'; a.style.cssText = 'font:800 14px sans-serif;opacity:.5'; d.appendChild(a); } }); return d; }
+    function wardrobe() {
+      const all = Object.keys(OUTFITS), left = all.filter(f => !G.owned.includes(f)).length;
+      card(`<div class="sign">GUS'S WARDROBE</div><h1 style="font-size:32px">${G.owned.length} of ${all.length} outfits</h1><p style="font-size:14px;margin:4px 0 8px">Tap one you own to wear it. Win the rest in the prize machine: ${PRICE}\u{1F355} a go.</p><div id="pWard" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div>
+        <div class="row">${left ? `<button id="pSpinB"${G.coins < PRICE ? ' disabled style="opacity:.5"' : ''}>\u{1F3B0} Spin \u00B7 ${PRICE}\u{1F355} (you have ${G.coins})</button>` : ''}<button class="go" id="pBack">Done</button></div>`);
+      const box = $p('pWard');
+      for (const f of all) { const own = G.owned.includes(f), b = document.createElement('button');
+        b.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;font:700 12px/1.15 "Instrument Sans",sans-serif;' + (f === G.fit ? 'background:#f2c94c;' : own ? '' : 'background:#e7e1d3;');
+        const pic = gusPic(f, 56, 64, 0.7); if (!own) pic.style.filter = 'grayscale(1) brightness(.75) opacity(.55)'; b.appendChild(pic);
+        const t = document.createElement('span'); t.textContent = own ? OUTFITS[f] : '\u{1F512} ' + OUTFITS[f]; b.appendChild(t);
+        b.onclick = e => { e.stopPropagation(); if (!own) { t.textContent = 'Win it: ' + PRICE + '\u{1F355}'; return; } G.fit = f; saveOwn(); wardrobe(); };
+        box.appendChild(b); }
+      if ($p('pSpinB')) $p('pSpinB').onclick = e => { e.stopPropagation(); spin(); };
+      $p('pBack').onclick = e => { e.stopPropagation(); G.phase === 'over' ? over(true) : title(); };
+    }
+    function spin() {
+      const left = Object.keys(OUTFITS).filter(f => !G.owned.includes(f));
+      if (!left.length || G.coins < PRICE) return;
+      G.coins -= PRICE; const win = left[(R() * left.length) | 0]; G.owned.push(win); G.fit = win; saveOwn();
+      const names = Object.keys(OUTFITS); let i = 0; const t0 = performance.now();
+      card(`<div class="sign">PRIZE MACHINE</div><div id="pSpin" style="height:130px;display:flex;align-items:center;justify-content:center"></div><h1 id="pWon" style="font-size:28px">&nbsp;</h1><div class="row"><button class="go" id="pWear" disabled>Wear it</button></div>`);
+      const box = $p('pSpin'), tick = () => { const el = performance.now() - t0; if (el < 1800) { box.textContent = ''; box.appendChild(gusPic(names[i++ % names.length], 110, 120, 1.2)); tone(600 + (i % 5) * 80, 600 + (i % 5) * 80, 0.04, 'square', 0.04); setTimeout(tick, 60 + el / 20); }
+        else { box.textContent = ''; box.appendChild(gusPic(win, 110, 120, 1.2, 'dance')); $p('pWon').textContent = 'New outfit: ' + OUTFITS[win] + '!'; SFX.fanfare(); $p('pWear').disabled = false; } };
+      tick(); $p('pWear').onclick = e => { e.stopPropagation(); G.phase === 'over' ? over(true) : title(); };
+    }
     function title() {
       G.phase = 'title'; G.balls = []; G.hold = 2;
-      card(`<div class="sign">GUS'S ARCADE</div><h1>Gus's Pizza Drop</h1><p><b>Drop the toppings into the box.</b> Two the same squish into a bigger one. Olives become basil, become mushrooms\u2026 all the way to a GIANT PIZZA.</p><div id="pLad"></div>
-        <p style="font-size:14px;opacity:.8">Don't let it pile above the dashed line.</p><div class="row"><button class="go" id="pPlay">Play</button></div>
+      card(`<div class="sign">GUS'S ARCADE</div><h1>Gus's Pizza Drop</h1><div style="display:flex;align-items:center;justify-content:center;gap:10px"><button id="pPrev" style="padding:6px 12px">\u2039</button><div id="pG"></div><button id="pNext" style="padding:6px 12px">\u203A</button></div>
+        <p style="margin:2px 0 0;font-size:14px"><b id="pFitName"></b></p>
+        <p><b>Drag, then let go to drop.</b> Two toppings the same squish into a bigger one, all the way to a GIANT PIZZA.</p><div id="pLad"></div>
+        <p style="font-size:14px;opacity:.8">Don't let it pile above the dashed line.</p>
+        <div class="row"><button class="go" id="pPlay">Drop</button><button id="pWardB" style="font-size:15px">\u{1F455} Outfits ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>
         <p style="font-size:14px;opacity:.75">${G.best ? 'Best: ' + G.best + ' \u00B7 ' : ''}\u{1F355} ${G.coins}</p><div id="pBoard" hidden></div>`);
+      const show = () => { const g = $p('pG'); g.textContent = ''; g.appendChild(gusPic(G.fit, 80, 90, 0.95)); $p('pFitName').textContent = OUTFITS[G.fit]; };
+      const step = d => { const i = G.owned.indexOf(G.fit); G.fit = G.owned[(i + d + G.owned.length) % G.owned.length]; saveOwn(); show(); };
+      show(); $p('pPrev').onclick = e => { e.stopPropagation(); step(-1); }; $p('pNext').onclick = e => { e.stopPropagation(); step(1); };
+      $p('pWardB').onclick = e => { e.stopPropagation(); wardrobe(); };
       $p('pLad').appendChild(ladder());
       $p('pPlay').onclick = e => { e.stopPropagation(); unmute(); $p('pVeil').hidden = true; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume && AC.resume(); } catch (er) {} reset(); };
     }
-    function over() {
-      G.phase = 'over'; const n = G.score, news = n >= G.best && n > 0; if (news) ARC.post(n);
+    function over(again) {
+      const n = G.score, news = n >= G.best && n > 0; if (!again) { G.phase = 'over'; if (news) ARC.post(n); }
       const share = `\u{1F355} I made a ${T[G.biggest].name.toLowerCase()} in Gus's Pizza Drop: ${n} points${news ? ' (new best!)' : ''}\nCan you make a GIANT PIZZA? whatsgusupto.com`;
       card(`<div class="sign">BOX IS FULL!</div><div class="big">${n}</div><p style="margin:4px 0"><b>${news ? 'New best!' : 'Your best: ' + G.best}</b>${G.runCoins ? ' \u00B7 \u{1F355} +' + G.runCoins : ''}</p>
-        <p style="font-size:15px">Biggest: <b>${T[G.biggest].name}</b></p><div id="pLad"></div><pre id="pSh"></pre><div class="row"><button class="go" id="pAgain">Play again</button><button id="pCopy">Share</button></div><div id="pBoard" hidden></div>`);
+        <p style="font-size:15px">Biggest: <b>${T[G.biggest].name}</b></p><div id="pLad"></div><pre id="pSh"></pre><div class="row"><button class="go" id="pAgain">Play again</button><button id="pCopy">Share</button></div><div id="pBoard" hidden></div>
+        ${G.coins >= PRICE && Object.keys(OUTFITS).some(f => !G.owned.includes(f)) ? `<div class="row"><button id="pSpinB">\u{1F3B0} You have ${G.coins}\u{1F355}: win a new outfit!</button></div>` : `<p style="font-size:14px;opacity:.75">\u{1F355} ${G.coins} of ${PRICE} for a new outfit</p>`}
+        <div class="row" style="margin-top:4px"><button id="pWardB" style="font-size:14px;padding:6px 14px">\u{1F455} All outfits \u00B7 ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>`);
+      if ($p('pSpinB')) $p('pSpinB').onclick = e => { e.stopPropagation(); spin(); };
+      $p('pWardB').onclick = e => { e.stopPropagation(); wardrobe(); };
       const lad = ladder(); [...lad.querySelectorAll('canvas')].forEach((cc, i) => { if (i > G.biggest) cc.style.opacity = 0.25; }); $p('pLad').appendChild(lad);
       $p('pSh').textContent = share;
       $p('pAgain').onclick = e => { e.stopPropagation(); $p('pVeil').hidden = true; reset(); };
@@ -3520,7 +3561,7 @@ const EXPL = (() => {
     title(); ARC.load(); requestAnimationFrame(loop);
     window.PG = { G, dropNow, reset, T };
   }
-  if (document.readyState === 'complete') setTimeout(boot, 300); else addEventListener('load', () => setTimeout(boot, 300));
+  if (document.readyState !== 'loading') boot(); else addEventListener('DOMContentLoaded', boot);
 })();
 
 </script>

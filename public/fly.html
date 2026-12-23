@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook small{font:600 13px var(--body);opacity:.7}
 #jrClose{margin-top:8px;width:100%}
 </style>
-<style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot){display:none!important}</style>
+<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot){display:none!important}</style>
 </head>
 <body>
 
@@ -2895,7 +2895,7 @@ function start(saved) {
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ run: G.run && G.phase === 'play' ? G.run : null, view: { x: view.x, y: view.y, s: view.s } }));
-if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+if (!window.ARCADE_PAGE) { if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {}); }   // arcade pages only borrow Gus and the fonts: no puzzle to build
 // ======== Explore Mode secret PUZZLES (lab): paintings, switches, fridge. Generated from a seed, unique answers, Mon-Sun difficulty.
 const PZ = (() => {
   const el = $('ex'), panel = $('exPanel'), cv = $('exCv'), c = cv.getContext('2d');
@@ -3601,7 +3601,7 @@ const EXPL = (() => {
     title(); ARC.load(); requestAnimationFrame(loop);
     window.FG = { G, flap, reset, over, title, obsGap, hitbox };
   }
-  if (document.readyState === 'complete') setTimeout(boot, 300); else addEventListener('load', () => setTimeout(boot, 300));
+  if (document.readyState !== 'loading') boot(); else addEventListener('DOMContentLoaded', boot);
 })();
 
 </script>

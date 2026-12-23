@@ -2894,7 +2894,7 @@ function start(saved) {
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ run: G.run && G.phase === 'play' ? G.run : null, view: { x: view.x, y: view.y, s: view.s } }));
-if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+if (!window.ARCADE_PAGE) { if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {}); }   // arcade pages only borrow Gus and the fonts: no puzzle to build
 // ======== Explore Mode secret PUZZLES (lab): paintings, switches, fridge. Generated from a seed, unique answers, Mon-Sun difficulty.
 const PZ = (() => {
   const el = $('ex'), panel = $('exPanel'), cv = $('exCv'), c = cv.getContext('2d');
