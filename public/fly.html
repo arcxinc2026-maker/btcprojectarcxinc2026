@@ -60,7 +60,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook small{font:600 13px var(--body);opacity:.7}
 #jrClose{margin-top:8px;width:100%}
 </style>
-<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot):not(#rRoot){display:none!important}</style>
+<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot):not(#rRoot):not(#keyDrop){display:none!important}</style>
 </head>
 <body>
 
@@ -104,6 +104,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #toast[hidden]{display:none}
 #keyDrop{position:fixed;inset:0;z-index:20;background:rgba(12,18,38,.94);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;color:var(--window)}
 #keyDrop[hidden]{display:none}
+#keyDrop .kd-close{background:none!important;border:0!important;color:rgba(255,255,255,.75)!important;font:600 14px inherit;text-decoration:underline;margin-top:10px;padding:4px 10px}
 #keyDrop .kd-hang{width:220px;height:286px;transform-origin:50% 4%;animation:kdDrop .75s cubic-bezier(.3,1.5,.5,1) both,kdSwing 2.4s .7s ease-in-out both}
 #keyDrop canvas{width:220px;height:286px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.45))}
 #keyDrop .kd-top{font:700 14px inherit;letter-spacing:.08em;text-transform:uppercase;color:var(--lamp);animation:kdFade .4s .5s both}
@@ -2515,12 +2516,19 @@ const KEYS = (() => {
     { id: 'holiday', name: 'Holiday Gus', fit: 'summer', bg: '#7FD1D8', rule: 'Solve all three kinds of secret puzzle', ok: s => s.kinds >= 3 },
     { id: 'festive', name: 'Festive Gus', fit: 'jumper', santa: true, bg: '#2F6B47', rule: 'Play on a day in December', ok: s => s.dec >= 1 },
     { id: 'snow', name: 'Snow Day Gus', fit: 'wintercoat', bg: '#DCE8F2', rule: 'Finish 25 games', ok: s => s.full >= 25 },
-    { id: 'golden', name: 'Golden Week Gus', fit: 'velvet', bg: '#E8B931', rule: 'Gold every day for a whole week, Monday to Sunday', ok: s => s.weeks >= 1 }
+    { id: 'golden', name: 'Golden Week Gus', fit: 'velvet', bg: '#E8B931', rule: 'Gold every day for a whole week, Monday to Sunday', ok: s => s.weeks >= 1 },
+    // earned in the arcade games
+    { id: 'player', name: 'Player One Gus', fit: 'breton', bg: '#F6A5C0', prop: '\u{1F579}\uFE0F', rule: 'Finish your first arcade game', ok: s => !!s.arc.player },
+    { id: 'navigator', name: 'Street-Smart Gus', fit: 'artist', bg: '#CFE3A8', prop: '\u{1F695}', rule: 'Make it to the Subway in Crosses the Street', ok: s => !!s.arc.navigator },
+    { id: 'architect', name: 'Architect Gus', fit: 'gardener', bg: '#F2C94C', prop: '\u{1F3D7}\uFE0F', rule: 'Build 25 floors in Builds the Building', ok: s => !!s.arc.architect },
+    { id: 'pilot', name: 'Pilot Gus', fit: 'wintercoat', bg: '#BFE3F2', prop: '\u2602\uFE0F', rule: 'Float past 20 rooftops in Floats Home', ok: s => !!s.arc.pilot },
+    { id: 'chef', name: 'Chef Gus', fit: 'summer', bg: '#F7C9A0', prop: '\u{1F355}', rule: 'Score 1,000 in Pizza Drop', ok: s => !!s.arc.chef },
+    { id: 'commuter', name: 'Commuter Gus', fit: 'raincoat', bg: '#9FC3F0', prop: '\u{1F68C}', rule: 'Catch the bus in Runs for the Bus', ok: s => !!s.arc.commuter }
   ];
   const got = () => store().keys || (store().keys = {});
   function stats() {
     const st = store(), recs = Object.entries(st.hist).concat(Object.entries(st.arch));
-    const s = { full: 0, gold: 0, clean: 0, dec: 0, best: Math.max(st.bestStreak | 0, streak()), weeks: 0, secrets: 0, kinds: 0, days: 0 };
+    const s = { full: 0, gold: 0, clean: 0, dec: 0, best: Math.max(st.bestStreak | 0, streak()), weeks: 0, secrets: 0, kinds: 0, days: 0, arc: st.arcKeys || {} };
     const days = new Set();                           // days you finished either daily game: missing a day never takes one away
     for (const [sd, h] of Object.entries(st.hist)) if (foundIn(h) === 5) days.add(sd);
     for (const [sd, h] of Object.entries(st.crowd || {})) if (foundIn(h) === 5) { days.add(sd); s.full++; if (Math.floor(sd / 100) % 100 === 12) s.dec++; }
@@ -2532,12 +2540,12 @@ const KEYS = (() => {
     if (s.gold >= 7) s.weeks = perfectWeeks();
     return s;
   }
-  function check(quiet) {
+  function check(quiet, opt) {
     const s = stats(), g = got(), fresh = [];
     for (const k of LIST) if (!g[k.id] && k.ok(s)) { g[k.id] = Date.now(); fresh.push(k); }
     if (!fresh.length) return [];
     persist();
-    if (!quiet) drop(fresh);
+    if (!quiet) drop(fresh, opt);
 
     return fresh;
   }
@@ -2570,6 +2578,7 @@ const KEYS = (() => {
     CUR_FIT = keepF; CUR_SANTA = keepS;
     if (locked) { gc.setTransform(1, 0, 0, 1, 0, 0); gc.globalCompositeOperation = 'source-atop'; gc.fillStyle = '#5A606B'; gc.fillRect(0, 0, g.width, g.height); }
     c.drawImage(g, 0, 0, 100, 130);
+    if (k.prop && !locked) { c.save(); c.beginPath(); c.arc(74, 48, 11, 0, TAU); c.fillStyle = '#FFFFFF'; c.fill(); c.font = '15px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(k.prop, 74, 49); c.restore(); }   // what he earned it doing
     if (locked) { c.save(); c.fillStyle = '#FFFFFF'; c.font = '800 22px "Instrument Sans", Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 50, 80); c.restore(); }
   }
   function tile(k, locked) {
@@ -2602,10 +2611,10 @@ const KEYS = (() => {
     $('veil').hidden = false; $('b1').focus({ preventScroll: true });
   }
   // the unlock moment: the keychain drops in on its ring and swings, with its name and how you earned it
-  function drop(list) {
-    list = list.slice(); if (!list.length) return;
+  function drop(list, opt) {
+    opt = opt || {}; list = list.slice(); if (!list.length) return;
     let box = $('keyDrop'); if (!box) { box = el('div'); box.id = 'keyDrop'; box.hidden = true; document.body.appendChild(box); }
-    const k = list.shift(), n = Object.keys(got()).filter(id => LIST.some(q => q.id === id)).length;
+    const k = list.shift(), n = Object.keys(got()).filter(id => LIST.some(q => q.id === id)).length - list.length;
     box.textContent = '';
     box.appendChild(el('div', 'kd-top', '\u{1F511} New keychain'));
     const hang = el('div', 'kd-hang'), cv = document.createElement('canvas'), dpr = Math.min(3, window.devicePixelRatio || 1);
@@ -2613,7 +2622,7 @@ const KEYS = (() => {
     hang.appendChild(cv); box.appendChild(hang);
     box.appendChild(el('h2', '', k.name)); box.appendChild(el('p', '', k.rule));
     box.appendChild(el('div', 'kd-n', n + ' of ' + LIST.length + ' collected'));
-    const btns = el('div', 'kd-btns'), share = el('button', 'kd-share', 'Share'), ok = el('button', '', list.length ? 'Next' : 'Nice!');
+    const btns = el('div', 'kd-btns'), share = el('button', 'kd-share', 'Share'), ok = el('button', '', list.length ? 'Next' : opt.okLabel || 'Back to results');
     share.type = ok.type = 'button'; btns.appendChild(share); btns.appendChild(ok); box.appendChild(btns);
     const cols = ['#f6c945', '#e5484d', '#7FD1D8', '#CFE3A8', '#ffffff', k.bg];
     for (let i = 0; i < 22; i++) { const sp = el('i', 'kd-spark'), a = Math.random() * TAU, r = 90 + Math.random() * 120;
@@ -2621,7 +2630,8 @@ const KEYS = (() => {
       sp.style.setProperty('--dx', Math.cos(a) * r + 'px'); sp.style.setProperty('--dy', Math.sin(a) * r + 'px'); sp.style.animationDelay = (0.55 + Math.random() * 0.2) + 's'; box.appendChild(sp); }
     const shown = Date.now();
     share.addEventListener('click', e => { e.stopPropagation(); shareKey(k, n); });
-    ok.addEventListener('click', e => { e.stopPropagation(); if (Date.now() - shown < 700) return; box.hidden = true; if (list.length) drop(list); });
+    ok.addEventListener('click', e => { e.stopPropagation(); if (Date.now() - shown < 700) return; box.hidden = true; if (list.length) drop(list, opt); else if (opt.onOk) opt.onOk(); });
+    if (!list.length && opt.onOk) { const cl = el('button', 'kd-close', 'Close'); cl.type = 'button'; cl.addEventListener('click', e => { e.stopPropagation(); box.hidden = true; }); box.appendChild(cl); }
     box.hidden = false; try { sfx.done(); } catch (e) {}
     const st = store(); (st.keysSeen || (st.keysSeen = {}))[k.id] = 1; persist();
   }
@@ -2641,7 +2651,8 @@ const KEYS = (() => {
       if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: 'I unlocked ' + k.name + ' on What\u2019s Gus Up To? whatsgusupto.com' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Saved the picture', 2000);
   }
-  return { LIST, check, panel, label, art, stats, drop, shareKey };
+  function arcade(ids) { const st = store(), a = st.arcKeys || (st.arcKeys = {}); let n = 0; for (const id of [].concat(ids)) if (!a[id]) { a[id] = Date.now(); n++; } if (n) persist(); return check(false, { okLabel: 'Play again', onOk: () => { const b = document.querySelector('#xAgain, #sAgain, #fAgain, #pAgain, #rAgain'); if (b) b.click(); } }); }   // the arcade games report what you did
+  return { LIST, check, panel, label, art, stats, drop, shareKey, arcade };
 })();
 function calendar() {
   const h = store().hist, ar = store().arch, wrap = el('div', 'cal'), now = new Date(), today = todaySeed();
@@ -3668,9 +3679,10 @@ const EXPL = (() => {
         else { box.textContent = ''; box.appendChild(gearPic(win, 110, 120, 1.08)); $f('fWon').textContent = 'New gear: ' + GEAR[win] + '!'; SFX.fanfare(); $f('fWear').disabled = false; } };
       tick(); $f('fWear').onclick = e => { e.stopPropagation(); G.phase === 'over' ? over(true) : title(); };
     }
+    const award = ids => { try { if (typeof KEYS !== 'undefined' && KEYS.arcade) setTimeout(() => KEYS.arcade(ids), 900); } catch (e) {} };   // keychains on the main page's keyring
     function over(again) {
       const n = G.score, news = n >= G.best && n > 0, city = cityOf(n);
-      if (!again) { G.phase = 'over'; if (news) ARC.post(n); }
+      if (!again) { G.phase = 'over'; if (news) ARC.post(n); award(['player'].concat(n >= 20 ? ['pilot'] : [])); }
       const share = `\u2602\uFE0F Gus floated past ${n} rooftop${n === 1 ? '' : 's'}${n >= 20 ? ' and made it to ' + city.name + ' ' + city.flag : ''}${news ? ' (new best!)' : ''}\nCan you get him further? whatsgusupto.com`;
       card(`<div class="sign">${G.dead && G.dead.why === 'street' ? 'SPLASH!' : 'BONK!'}</div><div class="big">${n}</div><p class="sub">rooftops \u00B7 made it to ${city.name} ${city.flag}</p>
         <p style="margin:6px 0 0"><b>${news ? 'New best!' : 'Your best: ' + G.best}</b>${G.runCoins ? ' \u00B7 \u{1F355} +' + G.runCoins : ''}</p>
