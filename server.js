@@ -16,7 +16,8 @@ async function migrate() {
     create table if not exists events (day text not null, name text not null, n integer not null default 0, primary key (day, name));
     create table if not exists owners (player text primary key);
     create table if not exists arcade (game text not null, player text not null, best integer not null, at bigint not null, primary key (game, player));
-    create index if not exists arcade_best on arcade (game, best desc);`);
+    create index if not exists arcade_best on arcade (game, best desc);
+    create table if not exists plays (day text not null, game text not null, player text not null, first bigint not null, primary key (day, game, player));`);
 }
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 // everyone gets a nickname of their own, so nobody has to type a name to be on the board
@@ -35,6 +36,7 @@ const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|whatsapp
 function sourceOf(req, url) {
   const ua = req.headers['user-agent'] || '', ref = req.headers['referer'] || '', utm = (url.searchParams.get('utm_source') || '').toLowerCase();
   if (utm) return utm.slice(0, 20);
+  const sp = (url.searchParams.get('src') || '').toLowerCase().replace(/[^a-z0-9_-]/g, ''); if (sp) return sp.slice(0, 20);   // short tags for our own links, e.g. ?src=bio
   if (/Instagram/.test(ua) || /instagram\.com/.test(ref)) return 'instagram';
   if (/FBAN|FBAV/.test(ua) || /facebook\.com/.test(ref)) return 'facebook';
   if (/musical_ly|TikTok|BytedanceWebview/i.test(ua) || /tiktok\.com/.test(ref)) return 'tiktok';
@@ -57,7 +59,7 @@ function countVisit(req, url) {
 async function statsPage(res, req, key) {
   const q = async (sql, a) => (await pool.query(sql, a)).rows;
   const since = new Date(Date.now() - 20 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
-  const [views, uniq, srcs, newp, daily, past, secret, evs, back, backAll, own, city] = await Promise.all([
+  const [views, uniq, srcs, newp, daily, past, secret, evs, back, backAll, own, city, pls] = await Promise.all([
     q('select day, sum(n)::int as n from visits where day >= $1 group by day', [since]),
     q('select day, count(*)::int n from visitors where day >= $1 group by day', [since]),
     q('select src, count(*)::int n from visitors where day >= $1 group by src order by n desc limit 12', [since]),
@@ -69,10 +71,12 @@ async function statsPage(res, req, key) {
     q("select d.day, count(distinct d.player)::int n from (select regexp_replace(seed, '^c', '') as day, player from scores) d where d.day >= $1 and d.player not in (select player from owners) and exists (select 1 from scores o where o.player = d.player and regexp_replace(o.seed, '^c', '') < d.day) group by d.day", [since]),
     q("select count(*)::int n from (select player from scores where player not in (select player from owners) group by player having count(distinct regexp_replace(seed, '^c', '')) >= 2) t", []),
     q('select count(*)::int n from owners', []),
-    q("select substr(seed, 2) as day, count(*)::int n from scores where seed like 'c%' and seed >= 'c' || $1 and player not in (select player from owners) group by seed", [since])]);   // Gus in the City, kept on the same board table as 'c' + date
+    q("select substr(seed, 2) as day, count(*)::int n from scores where seed like 'c%' and seed >= 'c' || $1 and player not in (select player from owners) group by seed", [since]),
+    q('select day, game, count(*)::int n from plays where day >= $1 and player not in (select player from owners) group by day, game', [since])]);   // Gus in the City, kept on the same board table as 'c' + date
   const map = rows => Object.fromEntries(rows.map(r => [r.day, r.n]));
   const V = map(views), U = map(uniq), N = map(newp), D = map(daily), P = map(past), S = map(secret), B = map(back), C = map(city);
   const ev = name => Object.fromEntries(evs.filter(r => r.name === name).map(r => [r.day, r.n])), ST = ev('start'), SH = ev('share'), XR = ev('cross'), BR = ev('stack'), FR = ev('fly'), PR = ev('drop'), RR = ev('run'), VR = ev('pack'), OR = ev('pop');
+  const pg = g => Object.fromEntries(pls.filter(r => r.game === g).map(r => [r.day, r.n])), RS = pg('seen'), RT = pg('tap'), PD = pg('daily'), PA = {}; for (const r of pls) if (ARCADE.has(r.game)) PA[r.day] = (PA[r.day] || 0) + r.n;
   const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, ''));
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
   const fmtDay = d => new Date(Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
@@ -84,6 +88,9 @@ table{border-collapse:collapse;width:100%;background:#fff8dc;margin-bottom:18px}
 <h1>What's Gus Up To? traffic</h1><p>Days are New York time. Visitors are counted once per device per day; bots are left out. Updated when you reload.</p>
 <p style="background:#fff8dc;border:1.5px solid #151a2e;border-radius:4px;padding:10px;color:#151a2e">${isOwner(req) ? '<b>This device is marked as yours.</b> Your visits and games here are left out.' : '<b>This device isn\u2019t marked as yours yet.</b> <a href="/stats?key=' + encodeURIComponent(key) + '&mine=1">Mark it as mine</a> so your own visits and games don\u2019t count.'}<br>${own[0].n} of your players left out so far. Open this link once on every phone and browser you use, including inside Instagram.</p>
 <div class="k"><div><b>${U[days[0]] || 0}</b>visitors today</div><div><b>${sum(U, wk)}</b>visitors, last 7 days</div><div><b>${D[days[0]] || 0} + ${C[days[0]] || 0}</b>finished today: building + city</div><div><b>${sum(N, wk)}</b>new players, last 7 days</div><div><b>${(backAll[0] && backAll[0].n) || 0}</b>players who came back a second day</div><div><b>${sum(SH, wk)}</b>results shared, last 7 days</div></div>
+<h2 style="font-size:18px">Real people (counted from Dec 24)</h2><table><tr><th>Day</th><th>Page ran</th><th>Tapped</th><th>Played a daily</th><th>Arcade players</th></tr>
+${days.slice(0, 7).map(d => `<tr><td>${fmtDay(d)}</td><td>${RS[d] || 0}</td><td>${RT[d] || 0}</td><td>${PD[d] || 0}</td><td>${PA[d] || 0}</td></tr>`).join('')}</table>
+<p>Page ran = a real browser opened the site (bots and link previews don't run it). Tapped = they touched the screen. Players are counted once a day per game; arcade players add up across games.</p>
 <table><tr><th>Day</th><th>Visitors</th><th>Page loads</th><th>New players</th><th>Daily started</th><th>Building finished</th><th>City finished</th><th>Came back</th><th>Shared</th><th>Past puzzles</th><th>Secret puzzles</th><th>Crossing runs</th><th>Tower runs</th><th>Float runs</th><th>Pizza runs</th><th>Bus runs</th><th>Van runs</th><th>Balloon runs</th></tr>
 ${days.map(d => `<tr><td>${fmtDay(d)}</td><td>${U[d] || 0}</td><td>${V[d] || 0}</td><td>${N[d] || 0}</td><td>${ST[d] || 0}</td><td>${D[d] || 0}</td><td>${C[d] || 0}</td><td>${B[d] || 0}</td><td>${SH[d] || 0}</td><td>${P[d] || 0}</td><td>${S[d] || 0}</td><td>${XR[d] || 0}</td><td>${BR[d] || 0}</td><td>${FR[d] || 0}</td><td>${PR[d] || 0}</td><td>${RR[d] || 0}</td><td>${VR[d] || 0}</td><td>${OR[d] || 0}</td></tr>`).join('')}</table>
 <table><tr><th>Where visitors came from (last 20 days)</th><th>Visitors</th></tr>${srcs.map(r => `<tr><td>${esc(r.src)}</td><td>${r.n}</td></tr>`).join('') || '<tr><td>No visits counted yet</td><td>0</td></tr>'}</table>
@@ -98,10 +105,15 @@ const ARCADE = new Set(['cross', 'stack', 'fly', 'drop', 'run', 'pack', 'pop']);
 const boardOk = s => /^c?\d{8}$/.test(s);          // 'c' + date is the Gus in the City board for that day
 const nearToday = s => { const now = Date.now(); for (const k of [-1, 0, 1]) { const d = new Date(now + k * 86400000); if (s === d.toISOString().slice(0, 10).replace(/-/g, '')) return true; } return false; };   // any player's local "today"
 
+// fair play: a score only counts if a run of that game was really begun long enough ago to earn it
+const RUNS = new Map();                            // run token -> { p: player, g: game, t: when it began }
+const RATE = { cross: [8, 10, 1500], stack: [4, 5, 500], fly: [3, 5, 500], run: [30, 20, 20000], drop: [200, 500, 100000], pack: [300, 500, 50000], pop: [800, 200, 50000] };   // [points a second, head start, ceiling]
+const plausible = (g, best, ms) => { const r = RATE[g]; return !!r && ms < 3 * 3600000 && best <= r[2] && best <= r[1] + r[0] * ms / 1000; };   // a score is posted at game over, so a run token is never hours old
+const BADNAME = /n[i1!]gg|f[a@]gg?[o0]?t|c[u\*]nt|wh[o0]re|sl[u\*]t|r[a@]pe|nazi|hitler|k[i1]ke|sp[i1]c\b|chink|retard|pedo|f[u\*]ck|sh[i1]t|b[i1]tch|d[i1]ck|c[o0]ck|p[u\*]ssy|penis|vagina|porn|s[e3]x/i;
 const boardCache = new Map();                     // the board is read by everyone; 15 s old is fine
 const hits = new Map();                           // light rate limit per address
-function limited(req, bucket, max) {
-  const ip = (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), k = bucket + ip, now = Date.now();
+function limited(req, bucket, max, id) {
+  const ip = id || (req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), k = bucket + ip, now = Date.now();
   const h = (hits.get(k) || []).filter(t => now - t < 3600000); h.push(now); hits.set(k, h);
   if (hits.size > 50000) hits.clear();
   return h.length > max;
@@ -128,7 +140,7 @@ async function api(req, res, url) {
     const c = boardCache.get(seed);
     if (c && Date.now() - c.at < 15000) return send(res, 200, c.body);
     const r = await pool.query('select s.player as id, s.ms, s.found, p.name from scores s join players p on p.id = s.player where s.seed = $1 order by s.found desc, s.ms asc limit 200', [seed]);
-    for (const row of r.rows) row.name = row.name || nick(row.id);
+    for (const row of r.rows) row.name = row.name && !BADNAME.test(row.name.replace(/[\s._-]/g, '')) ? row.name : nick(row.id);
     if (boardCache.size > 500) boardCache.clear();
     boardCache.set(seed, { at: Date.now(), body: { rows: r.rows } });
     return send(res, 200, { rows: r.rows });
@@ -137,13 +149,13 @@ async function api(req, res, url) {
     const game = url.searchParams.get('game') || ''; if (!ARCADE.has(game)) return send(res, 400, { error: 'game' });
     const c = boardCache.get('a:' + game); if (c && Date.now() - c.at < 15000) return send(res, 200, c.body);
     const r = await pool.query('select a.player as id, a.best, p.name from arcade a join players p on p.id = a.player where a.game = $1 order by a.best desc, a.at asc limit 100', [game]);
-    for (const row of r.rows) row.name = row.name || nick(row.id);
+    for (const row of r.rows) row.name = row.name && !BADNAME.test(row.name.replace(/[\s._-]/g, '')) ? row.name : nick(row.id);
     const body = { rows: r.rows }; boardCache.set('a:' + game, { at: Date.now(), body }); return send(res, 200, body);
   }
   if (p === '/api/top' && method === 'GET') {                                        // which arcade games people are playing today (and this week, to break ties)
     const c = boardCache.get('top'); if (c && Date.now() - c.at < 60000) return send(res, 200, c.body);
     const today = nyDay(), wk = new Date(Date.now() - 7 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
-    const r = await pool.query('select name, sum(case when day = $1 then n else 0 end)::int as today, sum(n)::int as week from events where day >= $2 and name = any($3) group by name', [today, wk, [...ARCADE]]);
+    const r = await pool.query('select game as name, (count(*) filter (where day = $1))::int as today, count(*)::int as week from plays where day >= $2 and game = any($3) and player not in (select player from owners) group by game', [today, wk, [...ARCADE]]);
     const body = { rows: r.rows }; boardCache.set('top', { at: Date.now(), body }); return send(res, 200, body);
   }
   const me = await who(req);
@@ -154,10 +166,10 @@ async function api(req, res, url) {
     return send(res, 200, { id: me, name: (r.rows[0] && r.rows[0].name) || nick(me) });
   }
   if (!me) return send(res, 401, { error: 'who' });
-  if (limited(req, 'w', 3000)) return send(res, 429, { error: 'slow down' });
+  if (limited(req, 'w', 1500, me)) return send(res, 429, { error: 'slow down' });
   if (p === '/api/name' && method === 'PUT') {
     const b = await readBody(req), name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
-    if (!name) return send(res, 400, { error: 'name' });
+    if (!name || BADNAME.test(name.replace(/[\s._-]/g, ''))) return send(res, 400, { error: 'name' });
     await pool.query('update players set name = $2 where id = $1', [me, name]);
     return send(res, 200, { name });
   }
@@ -166,8 +178,11 @@ async function api(req, res, url) {
     return send(res, 200, { rows: r.rows });
   }
   let m;
-  if ((m = /^\/api\/event\/(start|share|cross|stack|fly|drop|run|pack|pop)$/.exec(p)) && method === 'POST') {            // growth counts only: a ranked run begun, a result shared
-    if (!isOwner(req)) await pool.query('insert into events values ($1,$2,1) on conflict (day, name) do update set n = events.n + 1', [nyDay(), m[1]]);
+  if ((m = /^\/api\/event\/(start|share|daily|seen|tap|cross|stack|fly|drop|run|pack|pop)$/.exec(p)) && method === 'POST') {            // growth counts: a ranked run begun, a result shared
+    const ev = m[1], game = ev === 'start' || ev === 'daily' ? 'daily' : ev;
+    if (ev !== 'share') await pool.query('insert into plays values ($1,$2,$3,$4) on conflict do nothing', [nyDay(), game, me, Date.now()]);
+    if (ev !== 'daily' && ev !== 'seen' && ev !== 'tap' && !isOwner(req)) await pool.query('insert into events values ($1,$2,1) on conflict (day, name) do update set n = events.n + 1', [nyDay(), ev]);
+    if (ARCADE.has(ev)) { const run = crypto.randomBytes(9).toString('hex'); RUNS.set(run, { p: me, g: ev, t: Date.now() }); if (RUNS.size > 100000) { const old = Date.now() - 6 * 3600000; for (const [k, v] of RUNS) if (v.t < old) RUNS.delete(k); } return send(res, 200, { ok: true, run }); }
     return send(res, 200, { ok: true });
   }
   if ((m = /^\/api\/results\/(daily|archive)-(\d{8})$/.exec(p)) && method === 'PUT') {
@@ -203,6 +218,9 @@ async function api(req, res, url) {
     if (!nearToday(m[1].replace(/^c/, ''))) return send(res, 400, { error: 'only today' });
     const b = await readBody(req), ms = int(b.ms, 20000, 864e5), found = int(b.found, 0, 5);
     if (ms === null || found === null) return send(res, 400, { error: 'values' });
+    const pl = await pool.query("select min(first)::bigint as f from plays where player = $1 and game = 'daily' and first > $2", [me, Date.now() - 36 * 3600000]);   // the run must have been begun at least that long ago
+    const began = pl.rows[0] && pl.rows[0].f ? +pl.rows[0].f : 0;
+    if (!began || Date.now() - began < ms - 15000) return send(res, 403, { error: 'run' });
     const arr = (v, n) => Array.isArray(v) ? v.slice(0, n).map(x => int(x, 0, 1e6) || 0) : [];
     await pool.query(`insert into scores values ($1,$2,$3,$4,$5,$6,$7,$8,$9) on conflict (seed, player) do update set ms = excluded.ms, found = excluded.found, wrong = excluded.wrong, hints = excluded.hints, splits = excluded.splits, steps = excluded.steps, at = excluded.at
       where scores.found = 0 and excluded.found > 0`,
@@ -211,8 +229,9 @@ async function api(req, res, url) {
     return send(res, 200, { ok: true });
   }
   if ((m = /^\/api\/arcade\/([a-z]+)$/.exec(p)) && method === 'POST' && ARCADE.has(m[1])) {
-    const b = await readBody(req), best = int(b.best, 1, 1000000);
+    const b = await readBody(req), best = int(b.best, 1, 1000000), run = RUNS.get(String(b.run || ''));
     if (best === null) return send(res, 400, { error: 'values' });
+    if (!run || run.p !== me || run.g !== m[1] || !plausible(m[1], best, Date.now() - run.t)) return send(res, 403, { error: 'run' });
     await pool.query('insert into arcade values ($1,$2,$3,$4) on conflict (game, player) do update set best = excluded.best, at = excluded.at where excluded.best > arcade.best', [m[1], me, best, Date.now()]);
     boardCache.delete('a:' + m[1]);
     return send(res, 200, { ok: true });
@@ -225,10 +244,10 @@ function fileFor(file) {
   if (files.has(file)) return files.get(file);
   let raw; try { raw = fs.readFileSync(path.join(PUB, file)); } catch (e) { return null; }
   const f = { raw, type: TYPES[path.extname(file)] || 'application/octet-stream', etag: '"' + hash(raw.toString('base64')).slice(0, 16) + '"',
-    gz: zlib.gzipSync(raw, { level: 9 }), br: zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }) };
+    gz: /\.woff2$/.test(file) ? null : zlib.gzipSync(raw, { level: 9 }), br: /\.woff2$/.test(file) ? null : zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }) };
   files.set(file, f); return f;
 }
-const TYPES = { '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml' };
+const TYPES = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml' };
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
@@ -243,20 +262,20 @@ http.createServer(async (req, res) => {
       return await statsPage(res, req, key);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
-    const file = url.pathname === '/' ? 'index.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname.slice(1);
+    const file = url.pathname === '/' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname.slice(1);
     const home = () => { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); res.end(); };   // a mistyped or mangled link still lands on the game
     if (!/^[a-z0-9_.-]+$/i.test(file)) return home();
     const f = fileFor(file);
-    if (!f) return home();
+    if (!f) { if (/\.(ico|png|svg|woff2|txt|xml)$/i.test(file)) return send(res, 404, 'Not found', 'text/plain'); return home(); }   // a missing icon must not re-send the whole home page
     if ((file === 'index.html' || file === 'cross.html' || file === 'build.html' || file === 'fly.html' || file === 'pizza.html' || file === 'run.html' || file === 'pack.html' || file === 'pop.html') && req.method === 'GET') countVisit(req, url);
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, { etag: f.etag }); return res.end(); }
-    const ae = req.headers['accept-encoding'] || '', enc = /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null;
-    const h = { 'content-type': f.type, 'cache-control': /\.html$/.test(file) ? 'no-cache' : 'public, max-age=86400', 'x-content-type-options': 'nosniff', etag: f.etag, vary: 'accept-encoding' };
+    const ae = req.headers['accept-encoding'] || '', enc = !f.br ? null : /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null;
+    const h = { 'content-type': f.type, 'cache-control': /\.html$/.test(file) ? 'no-cache' : /\.woff2$/.test(file) ? 'public, max-age=31536000, immutable' : 'public, max-age=86400', 'x-content-type-options': 'nosniff', etag: f.etag, vary: 'accept-encoding' };
     if (enc) h['content-encoding'] = enc;
     res.writeHead(200, h);
     res.end(req.method === 'HEAD' ? undefined : enc === 'br' ? f.br : enc === 'gzip' ? f.gz : f.raw);
   } catch (e) { console.error(e); send(res, 500, { error: 'server' }); }
-}).listen(process.env.PORT || 3000, () => console.log('listening'));
+}).listen(process.env.PORT || 3000, () => { console.log('listening'); setTimeout(() => { try { for (const f of fs.readdirSync(PUB)) fileFor(f); console.log('pages ready'); } catch (e) {} }, 50); });   // compress every page once at start, not on the first visitor's request
 let ready = false;
 (async function boot() {                          // the database can still be starting when the server comes up
   for (let i = 0; !ready; i++) {

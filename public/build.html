@@ -6,20 +6,21 @@
 <title>Gus Builds the Building · What’s Gus Up To?</title>
 <link rel="canonical" href="https://whatsgusupto.com/build">
 <meta property="og:title" content="Gus Builds the Building">
-<meta property="og:description" content="A daily seek-and-find puzzle in the life of Gus. Same puzzle for everyone, new one every midnight.">
+<meta property="og:description" content="Stack the floors as high as you can. One tap a floor. Free, no download.">
 <meta property="og:url" content="https://whatsgusupto.com/build">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
-<meta property="og:image" content="https://whatsgusupto.com/gus-preview.jpg">
+<meta property="og:image" content="https://whatsgusupto.com/gus-arcade.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Gus in a Christmas jumper and Santa hat beside his tree">
+<meta property="og:image:alt" content="Gus's Arcade: What's Gus Up To? 9 free games">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://whatsgusupto.com/gus-preview.jpg">
-<meta name="description" content="A daily seek-and-find puzzle in the life of Gus. Same puzzle for everyone, new one every midnight.">
+<meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
+<meta name="description" content="Stack the floors as high as you can. One tap a floor. Free, no download.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/bg-800.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/is-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:600;font-display:swap;src:url(/bg-600.woff2) format('woff2')}@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:800;font-display:swap;src:url(/bg-800.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/is-400.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/is-500.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(/is-600.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:700;font-display:swap;src:url(/is-700.woff2) format('woff2')}</style>
 <style>
 :root{
   /* Layout idea: the tower fills the screen like a night view from across the street; controls float on it as lit cream windows. Single theme by choice. */
@@ -1850,8 +1851,8 @@ const todaySeed = () => seedOf(new Date());
 /* one arcade challenge a day: beat it for bonus slices */
 const CHAL = (() => {
   const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
-    { game: 'cross', goal: 25, txt: 'Make it to the Bagel Shop', where: 'Crosses the Street', em: '\u{1F96F}', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
-    { game: 'drop', goal: 600, txt: 'Score 600', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
+    { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
+    { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
   const PRIZE = 10, day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
   const of = d => LIST[(dn(d) * 3 + 1) % LIST.length], today = () => of(day()), tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
@@ -1891,8 +1892,8 @@ function saveRun() {
   const st = store(); for (const k of Object.keys(st.days)) if (+k !== r.seed) delete st.days[k];
   st.days[r.seed] = r; persist();
 }
-function streak() {                                   // a day counts if you finished either daily game
-  const h = store().hist, c = store().crowd || {}, d = new Date(), on = k => h[k] || c[k];
+function streak() {                                   // a day counts if you finished either daily game or played any arcade game to the end
+  const h = store().hist, c = store().crowd || {}, p = store().playDays || {}, d = new Date(), on = k => h[k] || c[k] || p[k];
   if (!on(seedOf(d))) d.setDate(d.getDate() - 1);
   let n = 0; while (on(seedOf(d))) { n++; d.setDate(d.getDate() - 1); }
   return n;
@@ -1993,6 +1994,7 @@ function cityIntro() {
 }
 function begin(run, keepView) {
   applyRun(run);
+  if ((run.ranked && run.seed === todaySeed()) || run.crowdDay === todaySeed()) { try { ping('daily'); } catch (e) {} }   // the server only puts a time on today's board if it saw the run begin
   G.phase = 'play'; G.last = performance.now();
   if (run.hiddenAt) { run.pausedMs = (run.pausedMs || 0) + Date.now() - run.hiddenAt; run.hiddenAt = null; }
   $('veil').hidden = true; $('hint').hidden = !!run.hintUsed; $('peek').hidden = W.twist !== 'changed'; $('stop').hidden = false; $('menu').hidden = true;
@@ -2694,7 +2696,7 @@ const KEYS = (() => {
       if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: 'I unlocked ' + k.name + ' on What\u2019s Gus Up To? whatsgusupto.com' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Saved the picture', 2000);
   }
-  function arcade(ids) { const st = store(), a = st.arcKeys || (st.arcKeys = {}); let n = 0; for (const id of [].concat(ids)) if (!a[id]) { a[id] = Date.now(); n++; } if (n) persist(); return check(false, { okLabel: 'Play again', onOk: () => { const b = document.querySelector('#xAgain, #sAgain, #fAgain, #pAgain, #rAgain, #vAgain, #tAgain'); if (b) b.click(); } }); }   // the arcade games report what you did
+  function arcade(ids) { const st = store(), a = st.arcKeys || (st.arcKeys = {}); let n = 0; const pd = st.playDays || (st.playDays = {}), today = seedOf(new Date()); if (!pd[today]) { pd[today] = 1; persist(); } for (const id of [].concat(ids)) if (!a[id]) { a[id] = Date.now(); n++; } if (n) persist(); return check(false, { okLabel: 'Play again', onOk: () => { const b = document.querySelector('#xAgain, #sAgain, #fAgain, #pAgain, #rAgain, #vAgain, #tAgain'); if (b) b.click(); } }); }   // the arcade games report what you did
   return { LIST, check, panel, label, art, stats, drop, shareKey, arcade };
 })();
 function calendar() {
@@ -2829,7 +2831,7 @@ function showToday() {
   else { W.targets.forEach(t => { t.found = false; t.band = null; t.lvl = 0; }); setOpened([]); G.run = null; G.phase = 'intro'; $('findChip').hidden = true; $('timeChip').hidden = true; $('menu').hidden = true; }
   $('hint').hidden = true; $('peek').hidden = true; PEEK = false; $('stop').hidden = true; fitView(); card('today'); lbLoad();
 }
-const ping = (n, tries) => { try { if (API.key) fetch('/api/event/' + n, { method: 'POST', headers: { 'x-player': API.key } }).catch(() => {}); else if ((tries | 0) < 10) setTimeout(() => ping(n, (tries | 0) + 1), 1500); } catch (e) {} };   // the key may still be on its way on a first visit   // growth counts on the site: a ranked run begun, a result shared
+const ping = (n, tries) => { try { if (!API.key) { try { const k = localStorage.getItem('gus-player'); if (k) API.key = k; } catch (e) {} } if (API.key) fetch('/api/event/' + n, { method: 'POST', headers: { 'x-player': API.key } }).catch(() => {}); else if ((tries | 0) < 10) setTimeout(() => ping(n, (tries | 0) + 1), 1500); } catch (e) {} };   // the key may still be on its way on a first visit   // growth counts on the site: a ranked run begun, a result shared
 function act(name, arg) {
   audioWake();
   if (name === 'archive' || name === 'stats') { panel(name); return; }
@@ -3072,8 +3074,13 @@ function start(saved) {
     const mineNow = s.ranked ? (todayRun() || s) : s;                 // the stored ranked run wins over a stale copy
     if (mineNow.done) showToday(); else { begin(mineNow, true); if (saved.view) { Object.assign(view, saved.view); clampView(); } }
   } else showToday();
+  try { const P = location.pathname, tr = todayRun();                  // whatsgusupto.com/today and /city open straight into today's puzzle
+    if (P === '/today' && !(tr && tr.done) && !(G.run && G.phase === 'play')) act('ranked'); else if (P === '/city' && !(G.run && G.phase === 'play')) act('crowd'); } catch (e) {}
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (W) { renderCache(); dirty = true; } }).catch(() => {});
   dirty = true; requestAnimationFrame(loop); lbInit();
+}
+if (typeof API !== 'undefined') {                                      // counts real people on the site: the page actually ran, and they touched it
+  ping('seen'); const firstTap = () => { ping('tap'); removeEventListener('pointerdown', firstTap, true); }; addEventListener('pointerdown', firstTap, true);
 }
 const hot = window.claude && window.claude.hot;
 if (hot && hot.snapshot) hot.snapshot(() => ({ run: G.run && G.phase === 'play' ? G.run : null, view: { x: view.x, y: view.y, s: view.s } }));
@@ -3564,14 +3571,14 @@ const EXPL = (() => {
       const f = newFloor(n, 0, w); if (balc) { f.balcony = true; f.wide = true; }
       if (n > 2 && R() < 0.3) f.slice = { u: 0.15 + R() * 0.7, gold: n % 25 === 0 };   // a pizza slice sits on some floors; keep that part to win it
       if (n % 25 === 0) f.slice = { u: 0.5, gold: true };
-      G.mover = { i: n, w, x: top.x - (w - top.w) / 2 + from * 250, dir: -from, speed, f };
+      G.mover = { i: n, w, x: top.x - (w - top.w) / 2 + from * (n === 1 ? top.w * 0.55 : 250), dir: -from, speed, f };   // the first floor starts half over the base, so an early tap still lands
     }
     const metres = n => Math.round(n * M_PER);
     function setScore() { const n = G.floors.length - 1; $s('sScore').innerHTML = n + '<small>' + metres(n) + ' m' + (G.best ? ' \u00B7 best ' + G.best : '') + (G.coins ? ' \u00B7 \u{1F355} ' + G.coins : '') + '</small>'; }
     function puff(x, y, n, col) { for (let k = 0; k < n; k++) G.dust.push({ x, y, vx: (R() - 0.5) * 120, vy: R() * 50, r: 3 + R() * 5, t: G.t, life: 0.5 + R() * 0.4, col: col || 'rgba(255,255,255,.85)' }); }
     function sparkle(f) { for (let k = 0; k < 18; k++) G.dust.push({ x: f.x + R() * f.w, y: (f.i + 1) * FH, vx: (R() - 0.5) * 160, vy: 80 + R() * 140, r: 2 + R() * 3, t: G.t, life: 0.7, col: ['#ffe27a', '#fff', '#ffb3c7'][k % 3], star: 1 }); }
     function drop() {
-      if (G.phase !== 'play' || !G.mover) return;
+      if (G.phase !== 'play' || !G.mover || (G.floors.length === 1 && G.t < 0.35)) return;   // the tap that pressed Play doesn't drop the first floor
       const m = G.mover, top = G.floors[G.floors.length - 1], f = m.f, d = (m.x + m.w / 2) - (top.x + top.w / 2);
       G.hop = G.t;
       if (f.wide && Math.abs(d) <= 12) {                                       // a balcony floor landed close: it keeps its extra width
@@ -3746,8 +3753,8 @@ const EXPL = (() => {
       async key() { if (typeof API === 'undefined') return null; for (let i = 0; i < 20 && !API.key; i++) await new Promise(r => setTimeout(r, 500)); if (!API.key) { try { await API.init(); } catch (e) { return null; } } return API.key; },
       async load() { try { const r = await fetch('/api/arcade?game=stack'); if (!r.ok) return; ARC.rows = (await r.json()).rows || []; const k = await ARC.key(); ARC.me = k && k.split(':')[0];
           const mine = ARC.rows.find(x => x.id === ARC.me); if (ARC.me && G.best > 0 && (!mine || mine.best < G.best)) return ARC.post(G.best); ARC.paint(); } catch (e) {} },
-      async post(best) { const k = await ARC.key(); if (!k) return; try { await fetch('/api/arcade/stack', { method: 'POST', headers: { 'x-player': k, 'content-type': 'application/json' }, body: JSON.stringify({ best }) }); } catch (e) {} setTimeout(() => ARC.load(), 300); },
-      ping() { ARC.key().then(k => { if (k) fetch('/api/event/stack', { method: 'POST', headers: { 'x-player': k } }).catch(() => {}); }); },
+      async post(best) { const k = await ARC.key(); if (!k) return; try { await fetch('/api/arcade/stack', { method: 'POST', headers: { 'x-player': k, 'content-type': 'application/json' }, body: JSON.stringify({ best, run: ARC.run }) }); } catch (e) {} setTimeout(() => ARC.load(), 300); },
+      ping() { ARC.run = null; ARC.key().then(k => { if (k) fetch('/api/event/stack', { method: 'POST', headers: { 'x-player': k } }).then(r => r.json()).then(j => { ARC.run = j.run || null; }).catch(() => {}); }); },   // the run token lets the server check the score was earned
       paint() { const box = $s('sBoard'); if (!box || !ARC.rows || !ARC.rows.length) { if (box) box.hidden = true; return; } box.hidden = false; box.textContent = '';
         const h = document.createElement('div'); h.className = 'bh'; h.textContent = '\u{1F3C6} Top builders, all time'; box.appendChild(h);
         const me = ARC.rows.findIndex(x => x.id === ARC.me), idx = [0, 1, 2, 3, 4].filter(i => i < ARC.rows.length); if (me >= 5) idx.push(me);
@@ -3830,7 +3837,7 @@ const EXPL = (() => {
       const n = G.floors.length - 1, news = n >= G.best && n > 0;
       if (!again) { G.phase = 'over'; if (news) ARC.post(n); chalCheck(n); award(['player'].concat(n >= 25 ? ['architect'] : [])); }
       const lm = [...LANDMARKS].reverse().find(l => l[0] <= n), next = LANDMARKS.find(l => l[0] > n);
-      const share = `\u{1F3D7}\uFE0F Gus built ${n} floor${n === 1 ? '' : 's'} (${metres(n)} m)${lm ? ', taller than ' + lm[1] + ' ' + lm[2] : ''}${news ? '\nNew best!' : ''}\nCan you build higher? whatsgusupto.com`;
+      const share = `\u{1F3D7}\uFE0F Gus built ${n} floor${n === 1 ? '' : 's'} (${metres(n)} m)${lm ? ', taller than ' + lm[1] + ' ' + lm[2] : ''}${news ? '\nNew best!' : ''}\nCan you build higher? whatsgusupto.com/build`;
       lastShare = share;
       card(`<div class="sign">CRASH!</div><div class="big">${n}</div><p class="sub">floors \u00B7 ${metres(n)} m</p>${lm ? `<div class="won">${lm[2]} Taller than ${lm[1]}!</div>` : ''}
         <p style="margin:6px 0 0"><b>${news ? 'New best!' : 'Your best: ' + G.best + ' floors'}</b>${G.runCoins ? ' \u00B7 \u{1F355} +' + G.runCoins : ''}</p>${next ? `<p style="font-size:14px;opacity:.75;margin:2px 0 0">${next[0] - n} more floor${next[0] - n === 1 ? '' : 's'} to beat ${next[1]}</p>` : ''}
