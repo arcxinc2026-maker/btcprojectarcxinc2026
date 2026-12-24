@@ -146,7 +146,7 @@ async function api(req, res, url) {
     return send(res, 200, { rows: r.rows });
   }
   if (p === '/api/arcade' && method === 'GET') {                                      // Gus's Arcade: all-time best per player
-    const game = url.searchParams.get('game') || ''; if (!ARCADE.has(game)) return send(res, 400, { error: 'game' });
+    const game = url.searchParams.get('game') || ''; if (!ARCADE.has(game) && !/^d\d{8}$/.test(game)) return send(res, 400, { error: 'game' });   // 'd' + date: that day's Daily Run
     const c = boardCache.get('a:' + game); if (c && Date.now() - c.at < 15000) return send(res, 200, c.body);
     const r = await pool.query('select a.player as id, a.best, p.name from arcade a join players p on p.id = a.player where a.game = $1 order by a.best desc, a.at asc limit 100', [game]);
     for (const row of r.rows) row.name = row.name && !BADNAME.test(row.name.replace(/[\s._-]/g, '')) ? row.name : nick(row.id);
@@ -228,10 +228,11 @@ async function api(req, res, url) {
     boardCache.delete(m[1]); weekCache.clear();
     return send(res, 200, { ok: true });
   }
-  if ((m = /^\/api\/arcade\/([a-z]+)$/.exec(p)) && method === 'POST' && ARCADE.has(m[1])) {
+  if ((m = /^\/api\/arcade\/([a-z]+|d\d{8})$/.exec(p)) && method === 'POST' && (ARCADE.has(m[1]) || (m[1][0] === 'd' && nearToday(m[1].slice(1))))) {
+    const g = m[1][0] === 'd' && /\d/.test(m[1]) ? 'stack' : m[1];          // the Daily Run is a Builds the Building run
     const b = await readBody(req), best = int(b.best, 1, 1000000), run = RUNS.get(String(b.run || ''));
     if (best === null) return send(res, 400, { error: 'values' });
-    if (!run || run.p !== me || run.g !== m[1] || !plausible(m[1], best, Date.now() - run.t)) return send(res, 403, { error: 'run' });
+    if (!run || run.p !== me || run.g !== g || !plausible(g, best, Date.now() - run.t)) return send(res, 403, { error: 'run' });
     await pool.query('insert into arcade values ($1,$2,$3,$4) on conflict (game, player) do update set best = excluded.best, at = excluded.at where excluded.best > arcade.best', [m[1], me, best, Date.now()]);
     boardCache.delete('a:' + m[1]);
     return send(res, 200, { ok: true });
@@ -262,7 +263,7 @@ http.createServer(async (req, res) => {
       return await statsPage(res, req, key);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
-    const file = url.pathname === '/' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname.slice(1);
+    const file = url.pathname === '/' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' || url.pathname === '/daily' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname.slice(1);
     const home = () => { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); res.end(); };   // a mistyped or mangled link still lands on the game
     if (!/^[a-z0-9_.-]+$/i.test(file)) return home();
     const f = fileFor(file);

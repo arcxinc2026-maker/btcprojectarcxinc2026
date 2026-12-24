@@ -210,6 +210,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .game.building .art{background:linear-gradient(#1e2638,#1e2638) padding-box;background-image:repeating-linear-gradient(0deg,transparent 0 13px,#1e2638 13px 16px),repeating-linear-gradient(90deg,#f2c24c 0 10px,#3a4560 10px 12px,#f6e7a1 12px 20px,#1e2638 20px 23px)}
 .game.crowd .art{background:#e9dcc0;background-image:radial-gradient(circle at 20% 30%,#e5484d 0 4px,transparent 5px),radial-gradient(circle at 55% 25%,#2f6fde 0 4px,transparent 5px),radial-gradient(circle at 80% 45%,#2aa876 0 4px,transparent 5px),radial-gradient(circle at 35% 65%,#f08a24 0 4px,transparent 5px),radial-gradient(circle at 70% 75%,#7a4fd0 0 4px,transparent 5px),radial-gradient(circle at 50% 50%,#f6f1e6 0 6px,#2b3a55 6px 7px,transparent 8px)}
 #cardNote.newkey{color:var(--ink);font-weight:700;background:#fdf0b4;padding:6px 10px;border-radius:8px}
+.dailyRun{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 12px;padding:14px 14px;border:3px solid var(--ink);border-radius:16px;background:#f2c94c;color:var(--ink);text-align:left;font:inherit;box-shadow:0 4px 0 var(--ink)}.dailyRun .dEm{font-size:34px;line-height:1}.dailyRun > span:nth-child(2){flex:1}.dailyRun small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;opacity:.85}.dailyRun b{display:block;font:800 21px/1.15 var(--display);margin:2px 0}.dailyRun .dGo{font:800 17px var(--display);background:var(--ink);color:#f6efe0;border-radius:999px;padding:9px 16px}.dailyRun:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .homeTop{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px;font-weight:700}
 .keysBtn{border:1.5px solid var(--ink);border-radius:16px;background:#fff8e6;padding:4px 10px;font:700 14px inherit;color:var(--ink)}
 .otherCities{justify-self:end;margin-top:-4px;border:0;background:none;color:var(--ink);font:600 14px inherit;text-decoration:underline;padding:2px 4px}
@@ -2345,6 +2346,13 @@ const HOMEPG = (() => {
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     $('challenge').textContent = ''; box.textContent = ''; box.hidden = false;
     $('cardTitle').textContent = 'What\u2019s Gus Up To?'; $('cardDate').textContent = lv.day + ' ' + labelOf(day).replace(/ \d{4}$/, '');
+    { let dv = null; try { dv = JSON.parse(localStorage.getItem('gus-daily') || 'null'); } catch (e) {}       // Gus's Daily Run: the front door
+      const dt = dv && dv.seed === seedOf(new Date()) ? dv.tries || [] : [], done = dt.length >= 3, best = dt.length ? Math.max(...dt) : 0;
+      const db = el('button', 'dailyRun'); db.type = 'button';
+      db.appendChild(el('span', 'dEm', '\u{1F3D7}\uFE0F')); const tx = el('span'); tx.appendChild(el('small', '', 'GUS\u2019S DAILY RUN \u00B7 ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })));
+      tx.appendChild(el('b', '', done ? 'Done today: ' + best + ' floors' : dt.length ? 'Your best: ' + best + ' \u00B7 ' + (3 - dt.length) + ' tr' + (3 - dt.length === 1 ? 'y' : 'ies') + ' left' : 'Today\u2019s building'));
+      tx.appendChild(el('small', '', done ? 'See the board \u00B7 new building tomorrow' : 'Same for everyone \u00B7 3 tries, best counts')); db.appendChild(tx); db.appendChild(el('span', 'dGo', done ? 'Board' : 'Play'));
+      db.addEventListener('click', () => { if (typeof API !== 'undefined') location.href = '/daily'; else window.open('https://claude.ai/artifact/' + 'e76d262f-1970-4627-a016-4015ff949ded' + '#daily', '_blank'); }); box.appendChild(db); }
     // streak and keychains on one line
     const top = el('div', 'homeTop'), n = streak();
     top.appendChild(el('span', 'stk', n ? '\u{1F525} ' + n + '-day streak' : 'Play today to start a streak'));

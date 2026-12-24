@@ -6,7 +6,7 @@
 <title>Gus Builds the Building · What’s Gus Up To?</title>
 <link rel="canonical" href="https://whatsgusupto.com/build">
 <meta property="og:title" content="Gus Builds the Building">
-<meta property="og:description" content="Stack the floors as high as you can. One tap a floor. Free, no download.">
+<meta property="og:description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
 <meta property="og:url" content="https://whatsgusupto.com/build">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Gus's Arcade: What's Gus Up To? 9 free games">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
-<meta name="description" content="Stack the floors as high as you can. One tap a floor. Free, no download.">
+<meta name="description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/bg-800.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/is-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -211,6 +211,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 .game.building .art{background:linear-gradient(#1e2638,#1e2638) padding-box;background-image:repeating-linear-gradient(0deg,transparent 0 13px,#1e2638 13px 16px),repeating-linear-gradient(90deg,#f2c24c 0 10px,#3a4560 10px 12px,#f6e7a1 12px 20px,#1e2638 20px 23px)}
 .game.crowd .art{background:#e9dcc0;background-image:radial-gradient(circle at 20% 30%,#e5484d 0 4px,transparent 5px),radial-gradient(circle at 55% 25%,#2f6fde 0 4px,transparent 5px),radial-gradient(circle at 80% 45%,#2aa876 0 4px,transparent 5px),radial-gradient(circle at 35% 65%,#f08a24 0 4px,transparent 5px),radial-gradient(circle at 70% 75%,#7a4fd0 0 4px,transparent 5px),radial-gradient(circle at 50% 50%,#f6f1e6 0 6px,#2b3a55 6px 7px,transparent 8px)}
 #cardNote.newkey{color:var(--ink);font-weight:700;background:#fdf0b4;padding:6px 10px;border-radius:8px}
+.dailyRun{display:flex;align-items:center;gap:12px;width:100%;margin:2px 0 12px;padding:14px 14px;border:3px solid var(--ink);border-radius:16px;background:#f2c94c;color:var(--ink);text-align:left;font:inherit;box-shadow:0 4px 0 var(--ink)}.dailyRun .dEm{font-size:34px;line-height:1}.dailyRun > span:nth-child(2){flex:1}.dailyRun small{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;opacity:.85}.dailyRun b{display:block;font:800 21px/1.15 var(--display);margin:2px 0}.dailyRun .dGo{font:800 17px var(--display);background:var(--ink);color:#f6efe0;border-radius:999px;padding:9px 16px}.dailyRun:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
 .homeTop{display:flex;justify-content:space-between;align-items:center;margin:2px 0 10px;font-weight:700}
 .keysBtn{border:1.5px solid var(--ink);border-radius:16px;background:#fff8e6;padding:4px 10px;font:700 14px inherit;color:var(--ink)}
 .otherCities{justify-self:end;margin-top:-4px;border:0;background:none;color:var(--ink);font:600 14px inherit;text-decoration:underline;padding:2px 4px}
@@ -2346,6 +2347,13 @@ const HOMEPG = (() => {
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     $('challenge').textContent = ''; box.textContent = ''; box.hidden = false;
     $('cardTitle').textContent = 'What\u2019s Gus Up To?'; $('cardDate').textContent = lv.day + ' ' + labelOf(day).replace(/ \d{4}$/, '');
+    { let dv = null; try { dv = JSON.parse(localStorage.getItem('gus-daily') || 'null'); } catch (e) {}       // Gus's Daily Run: the front door
+      const dt = dv && dv.seed === seedOf(new Date()) ? dv.tries || [] : [], done = dt.length >= 3, best = dt.length ? Math.max(...dt) : 0;
+      const db = el('button', 'dailyRun'); db.type = 'button';
+      db.appendChild(el('span', 'dEm', '\u{1F3D7}\uFE0F')); const tx = el('span'); tx.appendChild(el('small', '', 'GUS\u2019S DAILY RUN \u00B7 ' + new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' })));
+      tx.appendChild(el('b', '', done ? 'Done today: ' + best + ' floors' : dt.length ? 'Your best: ' + best + ' \u00B7 ' + (3 - dt.length) + ' tr' + (3 - dt.length === 1 ? 'y' : 'ies') + ' left' : 'Today\u2019s building'));
+      tx.appendChild(el('small', '', done ? 'See the board \u00B7 new building tomorrow' : 'Same for everyone \u00B7 3 tries, best counts')); db.appendChild(tx); db.appendChild(el('span', 'dGo', done ? 'Board' : 'Play'));
+      db.addEventListener('click', () => { if (typeof API !== 'undefined') location.href = '/daily'; else window.open('https://claude.ai/artifact/' + 'e76d262f-1970-4627-a016-4015ff949ded' + '#daily', '_blank'); }); box.appendChild(db); }
     // streak and keychains on one line
     const top = el('div', 'homeTop'), n = streak();
     top.appendChild(el('span', 'stk', n ? '\u{1F525} ' + n + '-day streak' : 'Play today to start a streak'));
@@ -3495,17 +3503,27 @@ const EXPL = (() => {
       #sCard button{font:800 18px "Bricolage Grotesque",sans-serif;border:3px solid ${INK};border-radius:14px;padding:10px 18px;background:#fff;color:${INK};box-shadow:0 4px 0 ${INK}}
       #sCard button.go{background:#f2c94c;font-size:22px;padding:12px 28px}
       #sCard canvas{display:block;margin:0 auto}
-      #sBoard{background:#fff;border:2px solid ${INK};border-radius:12px;padding:8px 10px;margin:12px 0 2px;text-align:left;font:600 14px/1.3 "Instrument Sans",system-ui,sans-serif}
-      #sBoard .bh{font:800 14px "Bricolage Grotesque",sans-serif;margin-bottom:4px}
-      #sBoard .br{display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:3px 4px;border-radius:6px}#sBoard .br span:last-child{font-weight:800}
-      #sBoard .br.me{background:#f2c94c}#sBoard .bn{font-size:13px;opacity:.7;margin-top:4px}
+      #sBoard,#sBoardD{background:#fff;border:2px solid ${INK};border-radius:12px;padding:8px 10px;margin:12px 0 2px;text-align:left;font:600 14px/1.3 "Instrument Sans",system-ui,sans-serif}
+      #sBoard .bh,#sBoardD .bh{font:800 14px "Bricolage Grotesque",sans-serif;margin-bottom:4px}
+      #sBoard .br,#sBoardD .br{display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:3px 4px;border-radius:6px}#sBoard .br span:last-child,#sBoardD .br span:last-child{font-weight:800}
+      #sBoard .br.me,#sBoardD .br.me{background:#f2c94c}#sBoard .bn{font-size:13px;opacity:.7;margin-top:4px}
       </style><canvas id="sCv"></canvas><div id="sScore" hidden>0</div><a id="sHome" href="/" hidden>\u2039 All games</a><button id="sSnd">Sound on</button><div id="sVeil"><div id="sCard"></div></div>`;
     document.body.appendChild(root);
     const $s = id => document.getElementById(id), cv = $s('sCv'); let c = cv.getContext('2d');
     let cw = 0, ch = 0, DPR = 1;
     function size() { DPR = Math.min(2, devicePixelRatio || 1); cw = innerWidth; ch = innerHeight; cv.width = cw * DPR; cv.height = ch * DPR; c.setTransform(DPR, 0, 0, DPR, 0, 0); }
     addEventListener('resize', size); size();
-    const R = Math.random;
+    const R = Math.random; let RC = Math.random;
+    /* ---------- Gus's Daily Run: one building a day, the same for everyone, 3 tries and the best counts ---------- */
+    const DAILY = location.pathname === '/daily' || location.hash === '#daily';
+    const dseed = () => { const d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
+    const seeded = n => { let a = n >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+    const TRIES = 3;
+    const dget = () => { try { const v = JSON.parse(localStorage.getItem('gus-daily') || 'null'); if (v && v.seed === dseed()) return v; } catch (e) {} return { seed: dseed(), tries: [] }; };
+    const dsave = v => { try { localStorage.setItem('gus-daily', JSON.stringify(v)); } catch (e) {} };
+    const dbest = v => v.tries.length ? Math.max(...v.tries) : 0;
+    const ddate = () => new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const dpace = () => 0.92 + seeded(dseed() * 7)() * 0.2;                          // each day's building slides a little faster or slower
 
     /* ---------- sound ---------- */
     function unmute() {                       // iPhones mute web game sound on silent mode; playing like a video lets it through
@@ -3561,15 +3579,16 @@ const EXPL = (() => {
     const CURT = ['#e5484d', '#2f6fde', '#2aa876', '#f08a24', '#7a4fd0', '#e86aa6', '#f2c94c'];
     function newFloor(i, x, w) { const wins = []; for (let k = 0; k < 14; k++) wins.push({ life: LIFE[(R() * LIFE.length) | 0], col: CURT[(R() * CURT.length) | 0], on: R() }); return { i, x, w, wins, balcony: R() < 0.3, land: 0 }; }
     function reset() {
+      RC = DAILY ? seeded(dseed()) : Math.random;                                 // the daily building is the same for everyone today (effects stay random)
       G.floors = [newFloor(0, -BASE / 2, BASE)]; Object.assign(G, { bits: [], dust: [], pops: [], rings: [], combo: 0, cam: 0, camX: 0, t: 0, phase: 'play', runCoins: 0, bestShown: 0, banner: null, beat: '', dead: null, hop: 0, flash: 0 });
       $s('sHome').hidden = true; spawn(); $s('sScore').hidden = false; setScore(); ARC.ping();
     }
     function spawn() {
       const top = G.floors[G.floors.length - 1], n = G.floors.length, from = n % 2 ? -1 : 1;
-      const speed = n <= 3 ? 100 : Math.min(390, 135 + n * 4.5 + (n > 60 ? (n - 60) * 1.5 : 0));   // the first three floors slide slowly so you find the rhythm
+      const speed = (n <= 3 ? 100 : Math.min(390, 135 + n * 4.5 + (n > 60 ? (n - 60) * 1.5 : 0))) * (DAILY ? dpace() : 1);   // the first three floors slide slowly so you find the rhythm
       const balc = n % 5 === 0 && top.w < BASE + 10, w = balc ? Math.min(BASE + 10, top.w + 26) : top.w;
       const f = newFloor(n, 0, w); if (balc) { f.balcony = true; f.wide = true; }
-      if (n > 2 && R() < 0.3) f.slice = { u: 0.15 + R() * 0.7, gold: n % 25 === 0 };   // a pizza slice sits on some floors; keep that part to win it
+      if (n > 2 && RC() < 0.3) f.slice = { u: 0.15 + RC() * 0.7, gold: n % 25 === 0 };   // a pizza slice sits on some floors; keep that part to win it
       if (n % 25 === 0) f.slice = { u: 0.5, gold: true };
       G.mover = { i: n, w, x: top.x - (w - top.w) / 2 + from * (n === 1 ? top.w * 0.55 : 250), dir: -from, speed, f };   // the first floor starts half over the base, so an early tap still lands
     }
@@ -3772,6 +3791,7 @@ const EXPL = (() => {
     function demoTower() { G.floors = [newFloor(0, -BASE / 2, BASE)]; for (let i = 1; i < 8; i++) G.floors.push(newFloor(i, -BASE / 2 + [0, 6, 3, -4, 2, 8, 5, 1][i], BASE - 12 - i * 3)); G.mover = null; G.cam = 0; G.camX = 0; G.dead = null; }
     function title() {
       G.phase = 'title'; demoTower(); $s('sScore').hidden = true;
+      if (DAILY) return dailyTitle();
       card(`<div class="sign">GUS'S ARCADE</div><h1>Gus Builds the Building</h1><div style="display:flex;align-items:center;justify-content:center;gap:10px"><button id="sPrev" style="padding:6px 12px">\u2039</button><div id="sG"></div><button id="sNext" style="padding:6px 12px">\u203A</button></div>
         <p style="margin:2px 0 0;font-size:14px"><b id="sFitName"></b></p>
         <p><b>Tap to drop each floor.</b> Whatever hangs over the edge falls off. Land it perfectly to keep it wide, and grab the \u{1F355}.</p>
@@ -3783,6 +3803,58 @@ const EXPL = (() => {
       show(); $s('sPrev').onclick = e => { e.stopPropagation(); step(-1); }; $s('sNext').onclick = e => { e.stopPropagation(); step(1); };
       $s('sWardB').onclick = e => { e.stopPropagation(); wardrobe(); };
       $s('sPlay').onclick = e => { e.stopPropagation(); unmute(); $s('sVeil').hidden = true; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume && AC.resume(); } catch (er) {} reset(); };
+    }
+    const dots = v => [...Array(TRIES)].map((_, i) => i < v.tries.length ? '\u25CF' : '\u25CB').join(' ');
+    function dailyTitle() {
+      const v = dget(); if (v.tries.length >= TRIES) return dailyDone(v);
+      card(`<div class="sign">GUS'S DAILY RUN</div><h1>Today's Building</h1><p class="sub" style="margin:0">${ddate()} \u00B7 the same building for everyone</p>
+        <div id="sG" style="margin:6px auto 0;width:80px"></div>
+        <p><b>Tap to drop each floor.</b> You get ${TRIES} tries today and your best one counts. Tomorrow there's a new building.</p>
+        <p style="font-size:22px;letter-spacing:4px;margin:4px 0">${dots(v)}</p>${v.tries.length ? `<p style="margin:0;font-size:14px">Best so far: <b>${dbest(v)} floors</b></p>` : ''}
+        <div class="row"><button class="go" id="sPlay">${v.tries.length ? 'Try ' + (v.tries.length + 1) + ' of ' + TRIES : 'Start'}</button></div><div id="sDBoard"></div>`);
+      $s('sG').appendChild(gusPic(G.fit, 80, 90, 0.95));
+      $s('sPlay').onclick = e => { e.stopPropagation(); unmute(); $s('sVeil').hidden = true; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume && AC.resume(); } catch (er) {} reset(); };
+      dailyBoard();
+    }
+    async function dailyBoard() {                                                  // today's top builders on the Daily Run
+      const box = $s('sDBoard'); if (!box || typeof API === 'undefined') return;
+      try { if (G.dpost) await G.dpost;                                            // show the board after this try's score is in const r = await fetch('/api/arcade?game=d' + dseed()); if (!r.ok) return; const rows = (await r.json()).rows || []; if (!rows.length || !$s('sDBoard')) return;
+        const k = await ARC.key(), me = k && k.split(':')[0], i0 = rows.findIndex(x => x.id === me);
+        box.innerHTML = '<div id="sBoardD" style="margin-top:10px"></div>'; const b = $s('sBoardD'); b.style.cssText = 'margin-top:10px;text-align:left';
+        const h = document.createElement('div'); h.className = 'bh'; h.textContent = '\u{1F3C6} Today\u2019s top builders' + (i0 >= 0 ? ' \u00B7 you\u2019re #' + (i0 + 1) + ' of ' + rows.length : ''); b.appendChild(h);
+        const idx = [0, 1, 2, 3, 4].filter(i => i < rows.length); if (i0 >= 5) idx.push(i0);
+        for (const i of idx) { const r = rows[i], li = document.createElement('div'); li.className = 'br' + (r.id === me ? ' me' : ''); for (const t of [String(i + 1), r.id === me ? 'You' : r.name, r.best + ' floors']) { const sp = document.createElement('span'); sp.textContent = t; li.appendChild(sp); } b.appendChild(li); }
+      } catch (e) {}
+    }
+    async function dailyPost(best) { const k = await ARC.key(); if (!k) return; try { await fetch('/api/arcade/d' + dseed(), { method: 'POST', headers: { 'x-player': k, 'content-type': 'application/json' }, body: JSON.stringify({ best, run: ARC.run }) }); } catch (e) {} }
+    function untilTomorrow() { const n = new Date(), t = new Date(n); t.setHours(24, 0, 0, 0); const m = Math.round((t - n) / 60000); return Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; }
+    function dailyShare(v) {
+      const b = dbest(v), blocks = '\u{1F7E8}'.repeat(Math.min(10, Math.floor(b / 5))) + (b % 5 ? '\u{1F7E7}' : '');
+      return `\u{1F3D7}\uFE0F Gus's Daily Run \u00B7 ${ddate()}\n${blocks || '\u2B1C'} ${b} floor${b === 1 ? '' : 's'}\nTries: ${v.tries.join(' \u00B7 ')}\nwhatsgusupto.com/daily`;
+    }
+    function dailyDone(v) {
+      const b = dbest(v), share = dailyShare(v);
+      card(`<div class="sign">DAILY RUN DONE</div><div class="big">${b}</div><p class="sub">floors \u00B7 your best of ${TRIES} today</p>
+        <p style="font-size:15px;margin:4px 0">Tries: <b>${v.tries.join(' \u00B7 ')}</b></p><pre id="sSh" style="white-space:pre-wrap;font:600 15px/1.4 'Instrument Sans',sans-serif;background:#fff8dc;border:2px solid #161b2b;border-radius:12px;padding:8px 10px;text-align:left;margin:8px 0"></pre>
+        <div class="row"><button class="go" id="sCopy">Share</button></div><div id="sDBoard"></div>
+        <p style="font-size:14px;margin:10px 0 2px">\u23F3 Tomorrow's building opens in <b>${untilTomorrow()}</b></p>
+        <div class="row"><button id="sFree" style="font-size:15px">Keep building (practice)</button>${typeof API !== 'undefined' ? '<button id="sAll" style="font-size:15px">All games</button>' : ''}</div>`);
+      $s('sSh').textContent = share; dailyBoard();
+      $s('sCopy').onclick = async e => { e.stopPropagation(); if (navigator.share) { try { await navigator.share({ text: share }); return; } catch (er) { if (er && er.name === 'AbortError') return; } }
+        try { await navigator.clipboard.writeText(share); $s('sCopy').textContent = 'Copied!'; } catch (er) { const r = document.createRange(); r.selectNodeContents($s('sSh')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $s('sCopy').textContent = 'Hold the text to copy'; } };
+      $s('sFree').onclick = e => { e.stopPropagation(); location.href = typeof API !== 'undefined' ? '/build' : location.href.replace('#daily', ''); };
+      if ($s('sAll')) $s('sAll').onclick = e => { e.stopPropagation(); location.href = '/'; };
+    }
+    function dailyOver() {
+      const n = G.floors.length - 1, v = dget(); v.tries.push(n); dsave(v); G.phase = 'over';
+      if (n >= G.best && n > 0) { G.best = n; try { localStorage.setItem('gus-stack-best', n); } catch (e) {} ARC.post(n); }
+      G.dpost = n >= dbest(v) ? dailyPost(n) : null; chalCheck(n); award(['player'].concat(n >= 25 ? ['architect'] : []));
+      if (v.tries.length >= TRIES) return dailyDone(v);
+      card(`<div class="sign">TRY ${v.tries.length} OF ${TRIES}</div><div class="big">${n}</div><p class="sub">floors${n >= dbest(v) && v.tries.length > 1 ? ' \u00B7 your best today!' : ' \u00B7 best today: ' + dbest(v)}</p>
+        <p style="font-size:22px;letter-spacing:4px;margin:4px 0">${dots(v)}</p>
+        <div class="row"><button class="go" id="sAgain">Try ${v.tries.length + 1} of ${TRIES}</button></div><div id="sDBoard"></div>`);
+      $s('sAgain').onclick = e => { e.stopPropagation(); $s('sVeil').hidden = true; reset(); };
+      dailyBoard();
     }
     function wardrobe() {
       const all = Object.keys(OUTFITS), left = all.filter(f => !G.owned.includes(f)).length;
@@ -3834,6 +3906,7 @@ const EXPL = (() => {
     let lastShare = '';
     const award = ids => { try { if (typeof KEYS !== 'undefined' && KEYS.arcade) setTimeout(() => KEYS.arcade(ids), 900); } catch (e) {} };   // keychains on the main page's keyring
     function over(again) {
+      if (DAILY && !again) return dailyOver();
       const n = G.floors.length - 1, news = n >= G.best && n > 0;
       if (!again) { G.phase = 'over'; if (news) ARC.post(n); chalCheck(n); award(['player'].concat(n >= 25 ? ['architect'] : [])); }
       const lm = [...LANDMARKS].reverse().find(l => l[0] <= n), next = LANDMARKS.find(l => l[0] > n);
