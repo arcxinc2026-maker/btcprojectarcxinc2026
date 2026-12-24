@@ -6,7 +6,7 @@
 <title>Gus Floats Home · What’s Gus Up To?</title>
 <link rel="canonical" href="https://whatsgusupto.com/fly">
 <meta property="og:title" content="Gus Floats Home">
-<meta property="og:description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
+<meta property="og:description" content="Float Gus home under his umbrella, between the rooftops. Free, no download.">
 <meta property="og:url" content="https://whatsgusupto.com/fly">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Gus's Arcade: What's Gus Up To? 9 free games">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
-<meta name="description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
+<meta name="description" content="Float Gus home under his umbrella, between the rooftops. Free, no download.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/bg-800.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/is-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook small{font:600 13px var(--body);opacity:.7}
 #jrClose{margin-top:8px;width:100%}
 </style>
-<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot):not(#rRoot):not(#vRoot):not(#tRoot):not(#keyDrop){display:none!important}</style>
+<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot):not(#rRoot):not(#vRoot):not(#tRoot):not(#hRoot):not(#keyDrop){display:none!important}</style>
 </head>
 <body>
 
@@ -1853,7 +1853,7 @@ const todaySeed = () => seedOf(new Date());
 const CHAL = (() => {
   const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
     { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
-    { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
+    { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
   const PRIZE = 10, day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
   const of = d => LIST[(dn(d) * 3 + 1) % LIST.length], today = () => of(day()), tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
@@ -2295,6 +2295,11 @@ const HOMEPG = (() => {
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.roundRect(8, 8, 56, 56, 8); c.fill(); c.stroke();
       const bl = [[0, 3, '#D94B38'], [1, 3, '#D94B38'], [2, 3, '#F2C94C'], [3, 3, '#3F8F5A'], [0, 2, '#7CC6EC'], [3, 2, '#3F8F5A'], [1, 1, '#E86AA6'], [2, 1, '#E86AA6'], [2, 2, '#E86AA6']];
       for (const [x, y, col] of bl) { c.fillStyle = col; c.beginPath(); c.roundRect(12 + x * 12, 12 + y * 12, 11, 11, 3); c.fill(); c.lineWidth = 1.2; c.stroke(); }
+    } else if (kind === 'hoop') {                   // a hoop on the rooftop court
+      c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S * 0.55); c.fillStyle = '#4f86a8'; c.fillRect(0, S * 0.55, S, S * 0.45); c.fillStyle = '#c96b4a'; c.fillRect(0, S * 0.52, S, 4);
+      c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 1.5; c.fillRect(20, 8, 32, 22); c.strokeRect(20, 8, 32, 22); c.strokeStyle = '#e5484d'; c.lineWidth = 1.5; c.strokeRect(29, 15, 14, 10);
+      c.strokeStyle = '#e5484d'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(36, 31, 8, 2.5, 0, 0, TAU); c.stroke(); c.strokeStyle = 'rgba(246,239,224,.9)'; c.lineWidth = 1; for (let i = -6; i <= 6; i += 4) { c.beginPath(); c.moveTo(36 + i, 32); c.lineTo(36 + i * 0.6, 40); c.stroke(); }
+      c.fillStyle = '#e8743b'; c.strokeStyle = '#252A29'; c.lineWidth = 1.5; c.beginPath(); c.arc(52, 56, 9, 0, TAU); c.fill(); c.stroke(); c.beginPath(); c.moveTo(43, 56); c.lineTo(61, 56); c.moveTo(52, 47); c.lineTo(52, 65); c.stroke();
     } else if (kind === 'pop') {                    // a bunch of balloons over the city
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#22304a'; c.strokeStyle = '#252A29'; c.lineWidth = 1.5; for (const [x, w, h] of [[0, 18, 22], [20, 16, 30], [38, 20, 18], [60, 14, 26]]) { c.fillRect(x, S - h, w, h); c.strokeRect(x, S - h, w, h); }
       c.fillStyle = '#f2d27a'; for (const [x, y] of [[4, 56], [10, 62], [24, 48], [30, 56], [42, 60], [64, 52]]) c.fillRect(x, y, 3, 4);
@@ -2384,6 +2389,8 @@ const HOMEPG = (() => {
     { let vb = 0; try { vb = +localStorage.getItem('gus-pack-best') || 0; } catch (e) {}
       tile('pack', 'Gus Packs the Van', 'Fit his things in, clear the rows' + (vb ? ' \u00B7 your best: ' + vb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pack'; else window.open('https://claude.ai/artifact/Ubws3YZRv9KR5GZCFKVvXP', '_blank'); }); }
     { let ob = 0; try { ob = +localStorage.getItem('gus-pop-best') || 0; } catch (e) {}
+      { let hb = 0; try { hb = +localStorage.getItem('gus-hoop-best') || 0; } catch (e) {}
+        tile('hoop', 'Gus Shoots Hoops', 'Flick the ball through the hoop' + (hb ? ' \u00B7 your best: ' + hb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/hoops'; else window.open('https://claude.ai/artifact/8GXHbo29xfWCNTBte5JJnk', '_blank'); }); }
       tile('pop', 'Gus Pops the Balloons', 'Tap to pop chains of colours' + (ob ? ' \u00B7 your best: ' + ob : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pop'; else window.open('https://claude.ai/artifact/QqQjiXUgxvopqZyTUCVbRZ', '_blank'); }); }
     if (HOT.rows) {                                                 // arcade games in order of what people are playing today
       const by = {}; for (const r of HOT.rows) by[r.name] = r; const arc = [...ul.children].slice(2), sc = t => { const k = [...t.classList].find(c => by[c]); return k ? by[k] : { today: 0, week: 0 }; };
@@ -2410,7 +2417,7 @@ const HOMEPG = (() => {
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
     $('cardTitle').textContent = 'Leaderboards'; $('cardDate').textContent = 'Today\u2019s puzzles and the arcade';
-    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time'], ['v', 'Packs the Van', 'all time'], ['o', 'Pops the Balloons', 'all time']] : []);
+    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time'], ['v', 'Packs the Van', 'all time'], ['o', 'Pops the Balloons', 'all time'], ['h', 'Shoots Hoops', 'all time']] : []);
     if (!games.some(g => g[0] === TAB)) TAB = 'b';
     const tabs = el('div', 'atabs lbtabs'); for (const [k, label] of games) { const t = el('button', TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { TAB = k; leaders(); }); tabs.appendChild(t); }
     box.appendChild(tabs);
@@ -2418,7 +2425,7 @@ const HOMEPG = (() => {
     let rows, loading, empty, val;
     if (TAB === 'b' || TAB === 'c') { rows = ((TAB === 'b' ? LB.rows : LB.crowd) || []).filter(r => (r.found | 0) === 5); loading = TAB === 'b' ? LB.loading : LB.crowdLoading; empty = TAB === 'b' ? 'No one has found all five yet today. Be first!' : 'No one has found Gus yet today. Be first!'; val = r => fmt(r.ms);
       if (!LB.rows && !LB.loading) lbLoad(); if (!LB.crowd && !LB.crowdLoading) crowdLoad(); }
-    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run', v: 'pack', o: 'pop' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m', v: ' points', o: ' points' })[TAB]; }
+    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run', v: 'pack', o: 'pop', h: 'hoop' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m', v: ' points', o: ' points', h: ' points' })[TAB]; }
     const ol = el('ol', 'hrows'), me = rows.findIndex(r => r.id === LB.uid), idx = rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) { const r = rows[i], li = el('li', r.id === LB.uid ? 'me' : ''); const p = LB.names && LB.names[r.id];
       li.appendChild(el('span', '', String(i + 1))); li.appendChild(el('span', '', r.id === LB.uid ? 'You' : r.name || (p && p.name) || 'Someone')); li.appendChild(el('span', '', val(r))); ol.appendChild(li); }
@@ -2574,6 +2581,7 @@ const KEYS = (() => {
     { id: 'architect', name: 'Architect Gus', fit: 'gardener', bg: '#F2C94C', prop: '\u{1F3D7}\uFE0F', rule: 'Build 25 floors in Builds the Building', ok: s => !!s.arc.architect },
     { id: 'pilot', name: 'Pilot Gus', fit: 'wintercoat', bg: '#BFE3F2', prop: '\u2602\uFE0F', rule: 'Float past 20 rooftops in Floats Home', ok: s => !!s.arc.pilot },
     { id: 'chef', name: 'Chef Gus', fit: 'summer', bg: '#F7C9A0', prop: '\u{1F355}', rule: 'Score 1,000 in Pizza Drop', ok: s => !!s.arc.chef },
+    { id: 'baller', name: 'Baller Gus', fit: 'breton', bg: '#F9C79A', prop: '\u{1F3C0}', rule: 'Make 10 baskets in a row in Shoots Hoops', ok: s => !!s.arc.baller },
     { id: 'popper', name: 'Party Gus', fit: 'summer', bg: '#F6C1D9', prop: '\u{1F388}', rule: 'Pop 6 balloons in one tap in Pops the Balloons', ok: s => !!s.arc.popper },
     { id: 'mover', name: 'Mover Gus', fit: 'weekend', bg: '#D9B48A', prop: '\u{1F4E6}', rule: 'Clear 3 lines at once in Packs the Van', ok: s => !!s.arc.mover },
     { id: 'commuter', name: 'Commuter Gus', fit: 'raincoat', bg: '#9FC3F0', prop: '\u{1F68C}', rule: 'Catch the bus in Runs for the Bus', ok: s => !!s.arc.commuter }
@@ -2704,7 +2712,7 @@ const KEYS = (() => {
       if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text: 'I unlocked ' + k.name + ' on What\u2019s Gus Up To? whatsgusupto.com' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Saved the picture', 2000);
   }
-  function arcade(ids) { const st = store(), a = st.arcKeys || (st.arcKeys = {}); let n = 0; const pd = st.playDays || (st.playDays = {}), today = seedOf(new Date()); if (!pd[today]) { pd[today] = 1; persist(); } for (const id of [].concat(ids)) if (!a[id]) { a[id] = Date.now(); n++; } if (n) persist(); return check(false, { okLabel: 'Play again', onOk: () => { const b = document.querySelector('#xAgain, #sAgain, #fAgain, #pAgain, #rAgain, #vAgain, #tAgain'); if (b) b.click(); } }); }   // the arcade games report what you did
+  function arcade(ids) { const st = store(), a = st.arcKeys || (st.arcKeys = {}); let n = 0; const pd = st.playDays || (st.playDays = {}), today = seedOf(new Date()); if (!pd[today]) { pd[today] = 1; persist(); } for (const id of [].concat(ids)) if (!a[id]) { a[id] = Date.now(); n++; } if (n) persist(); return check(false, { okLabel: 'Play again', onOk: () => { const b = document.querySelector('#xAgain, #sAgain, #fAgain, #pAgain, #rAgain, #vAgain, #tAgain, #hAgain'); if (b) b.click(); } }); }   // the arcade games report what you did
   return { LIST, check, panel, label, art, stats, drop, shareKey, arcade };
 })();
 function calendar() {
