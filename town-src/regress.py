@@ -32,7 +32,7 @@ with sync_playwright() as p:
     g.locator('.x').click(); g.reload(); g.wait_for_timeout(900); ok('kept after refresh',g.evaluate("!!CITY.T.home.seat") and g.evaluate("JSON.parse(localStorage.getItem('gus-acc')).hat")==hat)
     # 3 every game: opens, wears the hat, round finishes, pays, comes home
     WIN="(()=>{for(const k of ['XG','SG','FG','VG','PG','TG','RG','HG','KG','QG'])if(window[k])return window[k]})()"
-    for q in g.evaluate("CITY.P.map(p=>p.id)"):
+    for q in [i for i in g.evaluate("CITY.P.map(p=>p.id)") if i!='fake']:      # Fake Gus talks to the town by itself and has no town copy
         calm(g); c0=coins(g); g.evaluate("i=>{const p=CITY.P.find(q=>q.id===i);CITY.enter(p,p)}",q); g.wait_for_timeout(2600); f=g.frames[-1]
         if q in('building','crowd'): g.evaluate("CITY.finished()")
         else:
