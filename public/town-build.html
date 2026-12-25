@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Gus Builds the Building · What’s Gus Up To?</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Stack the floors as high as you can. One tap a floor. Free, no download.">
+<meta name="description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="icon" href="/gus-icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/gus-icon-180.png">
@@ -3570,7 +3570,7 @@ const EXPL = (() => {
       #sBoard .bh,#sBoardD .bh{font:800 14px "Bricolage Grotesque",sans-serif;margin-bottom:4px}
       #sBoard .br,#sBoardD .br{display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:3px 4px;border-radius:6px}#sBoard .br span:last-child,#sBoardD .br span:last-child{font-weight:800}
       #sBoard .br.me,#sBoardD .br.me{background:#f2c94c}#sBoard .bn{font-size:13px;opacity:.7;margin-top:4px}
-      </style><canvas id="sCv"></canvas><div id="sScore" hidden>0</div><a id="sHome" href="/games" hidden>\u2039 All games</a><button id="sSnd">Sound on</button><div id="sVeil"><div id="sCard"></div></div>`;
+      </style><canvas id="sCv"></canvas><div id="sScore" hidden>0</div><a id="sHome" href="/" hidden>\u2039 All games</a><button id="sSnd">Sound on</button><div id="sVeil"><div id="sCard"></div></div>`;
     document.body.appendChild(root);
     const $s = id => document.getElementById(id), cv = $s('sCv'); let c = cv.getContext('2d');
     let cw = 0, ch = 0, DPR = 1;
@@ -3906,7 +3906,7 @@ const EXPL = (() => {
       $s('sCopy').onclick = async e => { e.stopPropagation(); if (navigator.share) { try { await navigator.share({ text: share }); return; } catch (er) { if (er && er.name === 'AbortError') return; } }
         try { await navigator.clipboard.writeText(share); $s('sCopy').textContent = 'Copied!'; } catch (er) { const r = document.createRange(); r.selectNodeContents($s('sSh')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $s('sCopy').textContent = 'Hold the text to copy'; } };
       $s('sFree').onclick = e => { e.stopPropagation(); location.href = location.href.replace('#daily', ''); };
-      if ($s('sAll')) $s('sAll').onclick = e => { e.stopPropagation(); location.href = '/games'; };
+      if ($s('sAll')) $s('sAll').onclick = e => { e.stopPropagation(); location.href = '/'; };
     }
     function dailyOver() {
       const n = G.floors.length - 1, v = dget(); v.tries.push(n); dsave(v); G.phase = 'over';
@@ -4005,6 +4005,7 @@ const EXPL = (() => {
 })();
 
 </script>
+<script id="autoGo">(()=>{if(location.hash!=="#go")return;const go=()=>{const b=document.querySelector("#xPlay,#sPlay,#fPlay,#pPlay,#rPlay,#vPlay,#tPlay,#hPlay,#kPlay,#qPlay");if(b&&b.offsetParent){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}b.click()}else setTimeout(go,150)};if(document.readyState==="complete")setTimeout(go,120);else addEventListener("load",()=>setTimeout(go,120))})()</script>
 <script>
 /* What Gus is wearing: one hat and one extra, bought in town, drawn on him wherever he is the player */
 const WEAR = (() => {

@@ -51,11 +51,11 @@ q=(O/'pizza.html').read_text(); (O/'pizza.html').write_text(q.replace("My bigges
 for h in O.glob('*.html'): h.write_text(re.sub(r'\b(same|its|New) colour',r'\1 color',h.read_text()))
 
 if LIVE:
-    HEAD="""<link rel="canonical" href="https://whatsgusupto.com/">
+    HEAD="""<link rel="canonical" href="https://whatsgusupto.com/town">
 <meta name="description" content="Walk Gus around town, play 11 free games and spend the pizza slices you win. New puzzles every day. No download, no sign-up.">
 <meta property="og:title" content="What's Gus Up To?">
 <meta property="og:description" content="Walk Gus around town, play 11 free games and spend the pizza slices you win. No download, no sign-up.">
-<meta property="og:url" content="https://whatsgusupto.com/">
+<meta property="og:url" content="https://whatsgusupto.com/town">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
 <meta property="og:image" content="https://whatsgusupto.com/gus-arcade.jpg">

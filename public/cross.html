@@ -6,7 +6,7 @@
 <title>Gus Crosses the Street · What’s Gus Up To?</title>
 <link rel="canonical" href="https://whatsgusupto.com/cross">
 <meta property="og:title" content="Gus Crosses the Street">
-<meta property="og:description" content="Help Gus cross the busy street. Tap to hop, dodge the traffic. Free, no download.">
+<meta property="og:description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
 <meta property="og:url" content="https://whatsgusupto.com/cross">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Gus's Arcade: What's Gus Up To? 9 free games">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
-<meta name="description" content="Help Gus cross the busy street. Tap to hop, dodge the traffic. Free, no download.">
+<meta name="description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="icon" href="/gus-icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/gus-icon-180.png">
@@ -3535,7 +3535,7 @@ const EXPL = (() => {
       #xBoard .br{display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:3px 4px;border-radius:6px}#xBoard .br span:last-child{font-weight:800}
       #xBoard .br.me{background:#f2c94c}#xBoard .bn{font-size:13px;opacity:.7;margin-top:4px}
       #xHome{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;z-index:6;font:700 13px "Instrument Sans",system-ui,sans-serif;color:${INK};background:#f6efe0;border:3px solid ${INK};border-radius:999px;padding:6px 11px;box-shadow:0 3px 0 ${INK};text-decoration:none}
-      </style><canvas id="xCv"></canvas><div id="xScore" hidden>0<small>&nbsp;</small></div><button id="xSnd">Sound on</button><a id="xHome" href="/games" hidden>‹ All games</a><div id="xVeil"><div id="xCard"></div></div>`;
+      </style><canvas id="xCv"></canvas><div id="xScore" hidden>0<small>&nbsp;</small></div><button id="xSnd">Sound on</button><a id="xHome" href="/" hidden>‹ All games</a><div id="xVeil"><div id="xCard"></div></div>`;
     document.body.appendChild(root);
     const $x = id => document.getElementById(id), cv = $x('xCv'), c = cv.getContext('2d');
     let cw = 0, ch = 0, dpr = 1, CELL = 40;
@@ -3883,10 +3883,11 @@ const EXPL = (() => {
 })();
 
 </script>
+<script id="autoGo">(()=>{if(location.hash!=="#go")return;const go=()=>{const b=document.querySelector("#xPlay,#sPlay,#fPlay,#pPlay,#rPlay,#vPlay,#tPlay,#hPlay,#kPlay,#qPlay");if(b&&b.offsetParent){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}b.click()}else setTimeout(go,150)};if(document.readyState==="complete")setTimeout(go,120);else addEventListener("load",()=>setTimeout(go,120))})()</script>
 <script id="townOffer">
 /* after a finished game: one button to Gus's town. The round just played lights that building there. */
 (() => { if (parent !== window) return;
-  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
+  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
   const make = (id, full) => { let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const born = performance.now(), b = document.createElement('button'); b.type = 'button'; b.className = 'townB'; b.textContent = n > 0 ? 'Spend ' + n + ' slice' + (n === 1 ? '' : 's') + ' in Gus\u2019s town \u203A' : 'Visit Gus\u2019s town \u203A';
     b.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;min-height:50px;font:800 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;background:#161b2b;color:#f6efe0;border:3px solid #161b2b;border-radius:14px;box-shadow:none;cursor:pointer';
     b.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - born < 600) return; try { sessionStorage.setItem('gus-walk-at', JSON.stringify({ x: DOOR[id][0], y: DOOR[id][1] })); sessionStorage.setItem('gus-walk-in', JSON.stringify({ id, at: Date.now(), done: 1, full: full ? 1 : 0, d: seedOf(new Date()) })); } catch (er) {} location.href = '/town'; });

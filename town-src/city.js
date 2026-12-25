@@ -674,7 +674,7 @@
       it.sort((a, b) => a.y - b.y); for (const o of it) o.d();
     }
     function size() { DPR = Math.min(2, devicePixelRatio || 1); cw = innerWidth; ch = innerHeight; cv.width = cw * DPR; cv.height = ch * DPR; const was = Z * SQQ; Z = Math.max(0.78, Math.min(1.35, Math.min(cw / 420, ch / 700))); SQQ = DPR; if (Z * SQQ !== was || !CACHE) repaint(); } 
-    function repaint() { SPR.clear(); SQ = Math.min(2.4, Z * DPR * 1.15); const q = Math.min(Z * DPR, 1.6); CACHE = CACHE || document.createElement('canvas'); CACHE.width = WW_ * q; CACHE.height = (Y1 - Y0) * q; const g = CACHE.getContext('2d'); g.setTransform(q, 0, 0, q, 0, -Y0 * q); paintCity(g); }
+    let CQ = 1; function repaint() { SPR.clear(); SQ = Math.min(2.4, Z * DPR * 1.15); const q = CQ = Math.min(Z * DPR, 1.25); CACHE = CACHE || document.createElement('canvas'); CACHE.width = WW_ * q; CACHE.height = (Y1 - Y0) * q; const g = CACHE.getContext('2d'); g.setTransform(q, 0, 0, q, 0, -Y0 * q); paintCity(g); }
     addEventListener('resize', size); size(); if (document.fonts && document.fonts.ready) document.fonts.load('800 19px "Bricolage Grotesque"').then(repaint).catch(() => {});
     const DK = {}; for (const p of LOOP) { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', p.name); try { b.appendChild(HOMEPG.art(p.id)); } catch (e) {} b.appendChild(document.createTextNode(p.lab)); b.onclick = () => { wake(); setMap(false); G.moved = 1; goTo(p); }; $w('wDock').appendChild(b); DK[p.id] = b; }
     if (LIVE) { const a = document.createElement('a'); a.href = '/games'; a.innerHTML = '<b>\u2261</b>All games'; $w('wDock').appendChild(a); }
@@ -794,7 +794,7 @@
     function draw() {
       if (G.room) { drawRoom(G.t); return; }
       const [x, y, z] = camAt(), t = G.t; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.fillStyle = '#1d2947'; c.fillRect(0, 0, cw, ch); c.fillStyle = '#22315a'; c.fillRect(0, (Y1 - y) * z + ch / 2 - 1, cw, ch);
-      c.setTransform(DPR * z, 0, 0, DPR * z, DPR * (cw / 2 - x * z), DPR * (ch / 2 - y * z)); c.drawImage(CACHE, 0, Y0, WW_, Y1 - Y0);
+      c.setTransform(DPR * z, 0, 0, DPR * z, DPR * (cw / 2 - x * z), DPR * (ch / 2 - y * z)); { const vx0 = Math.max(0, x - cw / 2 / z - 4), vx1 = Math.min(WW_, x + cw / 2 / z + 4), vy0 = Math.max(Y0, y - ch / 2 / z - 4), vy1 = Math.min(Y1, y + ch / 2 / z + 4); if (vx1 > vx0 && vy1 > vy0) c.drawImage(CACHE, vx0 * CQ, (vy0 - Y0) * CQ, (vx1 - vx0) * CQ, (vy1 - vy0) * CQ, vx0, vy0, vx1 - vx0, vy1 - vy0); }      // only the part on screen
       const L0 = x - cw / 2 / z - 60, R0 = x + cw / 2 / z + 60, T0 = y - ch / 2 / z - 20, B0 = y + ch / 2 / z + 20, vis = (a, b, h) => a > L0 - 60 && a < R0 + 60 && b > T0 && b - h < B0;
       for (const p of G.prints) { c.globalAlpha = Math.min(0.35, (9 - t + p.t) * 0.08); c.fillStyle = INK; c.beginPath(); c.ellipse(p.x, p.y, 3.5, 2.2, 0, 0, TAU); c.fill(); } c.globalAlpha = 1;
       if (G.path.length) { let a = [G.x, G.y], left = 14; c.fillStyle = 'rgba(255,240,180,.9)'; for (const q of G.path) { const d = Math.hypot(q[0] - a[0], q[1] - a[1]); let u = left; for (; u < d; u += 22) { c.beginPath(); c.ellipse(a[0] + (q[0] - a[0]) * u / d, a[1] + (q[1] - a[1]) * u / d, 3.4, 2.3, 0, 0, TAU); c.fill(); } left = u - d; a = q; } c.strokeStyle = '#ffe066'; c.lineWidth = 3.5; c.beginPath(); c.ellipse(a[0], a[1], 15, 7, 0, 0, TAU); c.stroke(); }
@@ -837,7 +837,7 @@
     const fresh = !T.gift; if (fresh) { T.gift = 1; saveT(); pay(10); } const seen = T.seen; T.seen = DAY; saveT();
     if (DP) try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     addEventListener('popstate', () => { if (!G.playing) return; if (G.busy) try { history.pushState({ g: 1 }, ''); } catch (e) {} else leave(1); });
-    if (came && (!FRAME || came.done) && came.d === DAY) back(came); else if (DP) setTimeout(() => enter(DP, DP), 60); else if (T.first && seen && seen !== DAY) setTimeout(dayCard, 700); else if (!seen && !T.first) hello(); else say(fresh ? 'Tap anywhere and Gus walks there. He has ' + coins(0) + ' slices to spend.' : 'Tap anywhere and Gus walks there.', 5000);
+    if (came && (!FRAME || came.done) && came.d === DAY) back(came); else if (DP) setTimeout(() => enter(DP, DP), 60); else if (T.first && seen && seen !== DAY) setTimeout(dayCard, 700); else if (!seen && !T.first && !/src=front/.test(location.search)) hello(); else say(fresh ? 'Tap anywhere and Gus walks there. He has ' + coins(0) + ' slices to spend.' : 'Tap anywhere and Gus walks there.', 5000);
     if (T.fast > Date.now()) G.fast = G.t + Math.min(120, (T.fast - Date.now()) / 1000);
     const newDay = () => { if (seedOf(new Date()) !== DAY && !G.playing && !G.busy) location.reload(); }; document.addEventListener('visibilitychange', () => { if (!document.hidden) newDay(); }); addEventListener('pageshow', newDay); setInterval(newDay, 30000);
     count('town');

@@ -3567,7 +3567,7 @@ const EXPL = (() => {
       .qList div{display:grid;grid-template-columns:28px 1fr auto;gap:6px;align-items:center;padding:5px 4px;border-radius:7px}
       .qList div.me{background:${YEL}}.qList div.wait{opacity:.45}.qList b{font:800 15px "Bricolage Grotesque",sans-serif}
       .qCode{font:800 30px "Bricolage Grotesque",sans-serif;letter-spacing:.18em;margin:2px 0}
-      </style><canvas id="qCv"></canvas><a id="qHome" href="/games" hidden>\u2039 Town</a><button id="qSnd">Sound on</button><div id="qVeil"><div id="qCard"></div></div>`;
+      </style><canvas id="qCv"></canvas><a id="qHome" href="/town" hidden>\u2039 Town</a><button id="qSnd">Sound on</button><div id="qVeil"><div id="qCard"></div></div>`;
     document.body.appendChild(root);
     const $q = id => document.getElementById(id), cv = $q('qCv'); let c = cv.getContext('2d');
     let cw = 0, ch = 0, DPR = 1;
@@ -3788,6 +3788,7 @@ const EXPL = (() => {
 })();
 
 </script>
+<script id="autoGo">(()=>{if(location.hash!=="#go")return;const go=()=>{const b=document.querySelector("#xPlay,#sPlay,#fPlay,#pPlay,#rPlay,#vPlay,#tPlay,#hPlay,#kPlay,#qPlay");if(b&&b.offsetParent){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}b.click()}else setTimeout(go,150)};if(document.readyState==="complete")setTimeout(go,120);else addEventListener("load",()=>setTimeout(go,120))})()</script>
 <script>
 /* What Gus is wearing: one hat and one extra, bought in town, drawn on him wherever he is the player */
 const WEAR = (() => {

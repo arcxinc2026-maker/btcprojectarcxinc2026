@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Gus’s Pizza Drop · What’s Gus Up To?</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Drop and merge toppings into one giant pizza. Free, no download.">
+<meta name="description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="icon" href="/gus-icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/gus-icon-180.png">
@@ -3566,7 +3566,7 @@ const EXPL = (() => {
       #pBoard .bh{font:800 14px "Bricolage Grotesque",sans-serif;margin-bottom:4px}
       #pBoard .br{display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:3px 4px;border-radius:6px}#pBoard .br span:last-child{font-weight:800}
       #pBoard .br.me{background:#f2c94c}
-      </style><canvas id="pCv"></canvas><a id="pHome" href="/games" hidden>\u2039 All games</a><button id="pSnd">Sound on</button><div id="pVeil"><div id="pCard"></div></div>`;
+      </style><canvas id="pCv"></canvas><a id="pHome" href="/" hidden>\u2039 All games</a><button id="pSnd">Sound on</button><div id="pVeil"><div id="pCard"></div></div>`;
     document.body.appendChild(root);
     const $p = id => document.getElementById(id), cv = $p('pCv'); let c = cv.getContext('2d');
     let cw = 0, ch = 0, DPR = 1;
@@ -3839,6 +3839,7 @@ const EXPL = (() => {
 })();
 
 </script>
+<script id="autoGo">(()=>{if(location.hash!=="#go")return;const go=()=>{const b=document.querySelector("#xPlay,#sPlay,#fPlay,#pPlay,#rPlay,#vPlay,#tPlay,#hPlay,#kPlay,#qPlay");if(b&&b.offsetParent){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}b.click()}else setTimeout(go,150)};if(document.readyState==="complete")setTimeout(go,120);else addEventListener("load",()=>setTimeout(go,120))})()</script>
 <script>
 /* What Gus is wearing: one hat and one extra, bought in town, drawn on him wherever he is the player */
 const WEAR = (() => {
