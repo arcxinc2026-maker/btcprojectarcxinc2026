@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>What's Gus Up To?</title>
 <link rel="canonical" href="https://whatsgusupto.com/">
-<meta name="description" content="Walk Gus around town, play 10 free games and spend the pizza slices you win. New puzzles every day. No download, no sign-up.">
+<meta name="description" content="Walk Gus around town, play 11 free games and spend the pizza slices you win. New puzzles every day. No download, no sign-up.">
 <meta property="og:title" content="What's Gus Up To?">
-<meta property="og:description" content="Walk Gus around town, play 10 free games and spend the pizza slices you win. No download, no sign-up.">
+<meta property="og:description" content="Walk Gus around town, play 11 free games and spend the pizza slices you win. No download, no sign-up.">
 <meta property="og:url" content="https://whatsgusupto.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
@@ -1854,7 +1854,7 @@ const todaySeed = () => seedOf(new Date());
 const CHAL = (() => {
   const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
     { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
-    { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
+    { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 1500, txt: 'Score 1,500', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
   const PRIZE = 10, day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
   const of = d => LIST[(dn(d) * 3 + 1) % LIST.length], today = () => of(day()), tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
@@ -2296,6 +2296,12 @@ const HOMEPG = (() => {
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.roundRect(8, 8, 56, 56, 8); c.fill(); c.stroke();
       const bl = [[0, 3, '#D94B38'], [1, 3, '#D94B38'], [2, 3, '#F2C94C'], [3, 3, '#3F8F5A'], [0, 2, '#7CC6EC'], [3, 2, '#3F8F5A'], [1, 1, '#E86AA6'], [2, 1, '#E86AA6'], [2, 2, '#E86AA6']];
       for (const [x, y, col] of bl) { c.fillStyle = col; c.beginPath(); c.roundRect(12 + x * 12, 12 + y * 12, 11, 11, 3); c.fill(); c.lineWidth = 1.2; c.stroke(); }
+    } else if (kind === 'coaster') {                // a coaster car cresting a red hill at dusk
+      c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#E8743B'; c.fillRect(0, S * 0.62, S, S * 0.38); c.fillStyle = '#4f628f'; c.fillRect(0, S * 0.8, S, S * 0.2);
+      c.strokeStyle = '#f6efe0'; c.lineWidth = 1.4; for (const x of [14, 30, 46, 60]) { c.beginPath(); c.moveTo(x, S); c.lineTo(x, 34 + Math.abs(x - 36) * 0.6); c.stroke(); }
+      c.strokeStyle = '#252A29'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-4, 62); c.bezierCurveTo(16, 60, 22, 22, 36, 22); c.bezierCurveTo(52, 22, 58, 56, 76, 56); c.stroke(); c.strokeStyle = '#e5484d'; c.lineWidth = 3; c.stroke();
+      c.save(); c.translate(34, 18); c.fillStyle = '#F2C94C'; c.strokeStyle = '#252A29'; c.lineWidth = 1.6; c.beginPath(); c.roundRect(-11, -8, 22, 10, 3); c.fill(); c.stroke(); c.fillStyle = '#252A29'; c.beginPath(); c.arc(-6, 3, 2.5, 0, TAU); c.arc(6, 3, 2.5, 0, TAU); c.fill();
+      c.fillStyle = '#E8B48A'; c.beginPath(); c.arc(1, -13, 5.5, 0, TAU); c.fill(); c.stroke(); c.restore();
     } else if (kind === 'hoop') {                   // a hoop on the rooftop court
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S * 0.55); c.fillStyle = '#4f86a8'; c.fillRect(0, S * 0.55, S, S * 0.45); c.fillStyle = '#c96b4a'; c.fillRect(0, S * 0.52, S, 4);
       c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 1.5; c.fillRect(20, 8, 32, 22); c.strokeRect(20, 8, 32, 22); c.strokeStyle = '#e5484d'; c.lineWidth = 1.5; c.strokeRect(29, 15, 14, 10);
@@ -2390,7 +2396,8 @@ const HOMEPG = (() => {
     { let vb = 0; try { vb = +localStorage.getItem('gus-pack-best') || 0; } catch (e) {}
       tile('pack', 'Gus Packs the Van', 'Fit his things in, clear the rows' + (vb ? ' \u00B7 your best: ' + vb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pack'; else window.open('https://claude.ai/artifact/Ubws3YZRv9KR5GZCFKVvXP', '_blank'); }); }
     { let ob = 0; try { ob = +localStorage.getItem('gus-pop-best') || 0; } catch (e) {}
-      { let hb = 0; try { hb = +localStorage.getItem('gus-hoop-best') || 0; } catch (e) {}
+      { let hb = 0, kb = 0; try { hb = +localStorage.getItem('gus-hoop-best') || 0; kb = +localStorage.getItem('gus-coaster-best') || 0; } catch (e) {}
+        tile('coaster', 'Gus Rides the Coaster', 'Tap to jump the gaps, hold to flip' + (kb ? ' \u00B7 your best: ' + kb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/coaster'; else window.open('https://claude.ai/artifact/TZ7SDHHYz68AH4Q8MQCpGS', '_blank'); });
         tile('hoop', 'Gus Shoots Hoops', 'Flick the ball through the hoop' + (hb ? ' \u00B7 your best: ' + hb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/hoops'; else window.open('https://claude.ai/artifact/8GXHbo29xfWCNTBte5JJnk', '_blank'); }); }
       tile('pop', 'Gus Pops the Balloons', 'Tap to pop chains of colours' + (ob ? ' \u00B7 your best: ' + ob : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pop'; else window.open('https://claude.ai/artifact/QqQjiXUgxvopqZyTUCVbRZ', '_blank'); }); }
     if (HOT.rows) {                                                 // arcade games in order of what people are playing today
@@ -2418,7 +2425,7 @@ const HOMEPG = (() => {
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
     $('cardTitle').textContent = 'Leaderboards'; $('cardDate').textContent = 'Today\u2019s puzzles and the arcade';
-    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time'], ['v', 'Packs the Van', 'all time'], ['o', 'Pops the Balloons', 'all time'], ['h', 'Shoots Hoops', 'all time']] : []);
+    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time'], ['v', 'Packs the Van', 'all time'], ['o', 'Pops the Balloons', 'all time'], ['h', 'Shoots Hoops', 'all time'], ['k', 'Rides the Coaster', 'all time']] : []);
     if (!games.some(g => g[0] === TAB)) TAB = 'b';
     const tabs = el('div', 'atabs lbtabs'); for (const [k, label] of games) { const t = el('button', TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { TAB = k; leaders(); }); tabs.appendChild(t); }
     box.appendChild(tabs);
@@ -2426,7 +2433,7 @@ const HOMEPG = (() => {
     let rows, loading, empty, val;
     if (TAB === 'b' || TAB === 'c') { rows = ((TAB === 'b' ? LB.rows : LB.crowd) || []).filter(r => (r.found | 0) === 5); loading = TAB === 'b' ? LB.loading : LB.crowdLoading; empty = TAB === 'b' ? 'No one has found all five yet today. Be first!' : 'No one has found Gus yet today. Be first!'; val = r => fmt(r.ms);
       if (!LB.rows && !LB.loading) lbLoad(); if (!LB.crowd && !LB.crowdLoading) crowdLoad(); }
-    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run', v: 'pack', o: 'pop', h: 'hoop' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m', v: ' points', o: ' points', h: ' points' })[TAB]; }
+    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run', v: 'pack', o: 'pop', h: 'hoop', k: 'coaster' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m', v: ' points', o: ' points', h: ' points', k: ' points' })[TAB]; }
     const ol = el('ol', 'hrows'), me = rows.findIndex(r => r.id === LB.uid), idx = rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) { const r = rows[i], li = el('li', r.id === LB.uid ? 'me' : ''); const p = LB.names && LB.names[r.id];
       li.appendChild(el('span', '', String(i + 1))); li.appendChild(el('span', '', r.id === LB.uid ? 'You' : r.name || (p && p.name) || 'Someone')); li.appendChild(el('span', '', val(r))); ol.appendChild(li); }
@@ -2583,6 +2590,7 @@ const KEYS = (() => {
     { id: 'pilot', name: 'Pilot Gus', fit: 'wintercoat', bg: '#BFE3F2', prop: '\u2602\uFE0F', rule: 'Float past 20 rooftops in Floats Home', ok: s => !!s.arc.pilot },
     { id: 'chef', name: 'Chef Gus', fit: 'summer', bg: '#F7C9A0', prop: '\u{1F355}', rule: 'Score 1,000 in Pizza Drop', ok: s => !!s.arc.chef },
     { id: 'baller', name: 'Baller Gus', fit: 'breton', bg: '#F9C79A', prop: '\u{1F3C0}', rule: 'Make 10 baskets in a row in Shoots Hoops', ok: s => !!s.arc.baller },
+    { id: 'flyer', name: 'Loop-de-Loop Gus', fit: 'jumper', bg: '#F4B6A6', prop: '\u{1F3A2}', rule: 'Land a double flip in Rides the Coaster', ok: s => !!s.arc.flyer },
     { id: 'popper', name: 'Party Gus', fit: 'summer', bg: '#F6C1D9', prop: '\u{1F388}', rule: 'Pop 6 balloons in one tap in Pops the Balloons', ok: s => !!s.arc.popper },
     { id: 'mover', name: 'Mover Gus', fit: 'weekend', bg: '#D9B48A', prop: '\u{1F4E6}', rule: 'Clear 3 lines at once in Packs the Van', ok: s => !!s.arc.mover },
     { id: 'commuter', name: 'Commuter Gus', fit: 'raincoat', bg: '#9FC3F0', prop: '\u{1F68C}', rule: 'Catch the bus in Runs for the Bus', ok: s => !!s.arc.commuter }
@@ -3599,8 +3607,16 @@ const EXPL = (() => {
       { id: 'hoop', lab: 'Hoops', col: '#c0672c', at: 'the basketball court', name: 'Gus Shoots Hoops', sub: 'Flick the ball through the hoop', url: '/hoops', file: 'town-hoops.html', key: ['hoop'], door: [925, 792], hit: [852, 640, 100, 130], pin: [866, 618], mp: [775, 740] },
       { id: 'cross', lab: 'Crosswalk', col: '#39405a', at: 'the crosswalk', name: 'Gus Crosses the Street', sub: 'Hop through traffic', url: '/cross', file: 'town-cross.html', key: ['cross'], door: [600, 1196], hit: [503, 1095, 66, 116], pin: [536, 1062], mp: [690, 1140] },
       { id: 'pack', lab: 'Van', col: '#d9622b', at: 'the moving van', name: 'Gus Packs the Van', sub: 'Fit his things in, clear the rows', url: '/pack', file: 'town-pack.html', key: ['pack'], door: [350, 1604], hit: [255, 1420, 190, 150], pin: [350, 1400] },
-      { id: 'run', lab: 'Bus', col: '#2558b8', at: 'the bus stop', name: 'Gus Runs for the Bus', sub: 'Swipe, jump and slide down the sidewalk', url: '/run', file: 'town-run.html', key: ['run', ' m'], door: [1010, 1604], hit: [870, 1410, 270, 160], pin: [1000, 1390] }];
-    const byId = id => P.find(p => p.id === id), LOOP = ['building', 'stack', 'fly', 'hoop', 'crowd', 'pop', 'drop', 'cross', 'pack', 'run'].map(byId);
+      { id: 'run', lab: 'Bus', col: '#2558b8', at: 'the bus stop', name: 'Gus Runs for the Bus', sub: 'Swipe, jump and slide down the sidewalk', url: '/run', file: 'town-run.html', key: ['run', ' m'], door: [1010, 1604], hit: [870, 1410, 270, 160], pin: [1000, 1390] },
+      { id: 'coaster', lab: 'Coaster', col: '#c63e43', at: 'the coaster on the river', name: 'Gus Rides the Coaster', sub: 'Tap to jump the gaps, hold to flip', url: '/coaster', file: 'town-coaster.html', key: ['coaster'], door: [905, 1664], hit: [792, 1696, 708, 172], pin: [1130, 1688] }];
+    const byId = id => P.find(p => p.id === id), LOOP = ['building', 'stack', 'fly', 'hoop', 'crowd', 'pop', 'drop', 'cross', 'pack', 'run', 'coaster'].map(byId);
+
+    /* ---------- the coaster on the river: one track, sampled once ---------- */
+    const TRACK = (() => { const segs = [[800, 1744, 872, 1744], [930, 1744, 960, 1714], [990, 1690, 1040, 1820], [1080, 1860, 1130, 1722], [1150, 1680, 1215, 1800], [1250, 1846, 1330, 1832], [1410, 1818, 1440, 1730], [1470, 1660, 1520, 1760]], pts = [];
+      let [x0, y0] = [segs[0][0], segs[0][1]]; for (const [cx, cy, x1, y1] of segs.slice(0)) { if (cx === x0 && cy === y0) { x0 = x1; y0 = y1; pts.push([cx, cy]); continue; } for (let i = 1; i <= 24; i++) { const t = i / 24, u = 1 - t; pts.push([u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]); } x0 = x1; y0 = y1; }
+      const len = [0]; for (let i = 1; i < pts.length; i++) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      const at = d => { d = Math.max(0, Math.min(len[len.length - 1], d)); let i = 1; while (i < len.length - 1 && len[i] < d) i++; const k = (d - len[i - 1]) / (len[i] - len[i - 1] || 1), a = pts[i - 1], b = pts[i]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
+      return { pts, len: len[len.length - 1], at }; })();
 
     /* ---------- where he can walk ---------- */
     const WALK = [[712, 1670, 66, 122], [30, 452, 1440, 200], [650, 452, 190, 1230], [30, 1022, 1440, 196], [840, 652, 630, 370], [30, 1570, 1440, 108]];
@@ -3689,7 +3705,7 @@ const EXPL = (() => {
       for (const y of [1712, 1756, 1800]) for (const x of [712, 780]) box(g, x - 5, y, 10, 34, '#6b4a33', 2, 2); box(g, 706, 1660, 80, 142, '#b07a50', 2, 3); for (let y = 1674; y < 1800; y += 14) line(g, 708, y, 784, y, '#80522f', 2);
       // neighbours
       for (const s of SHOPS) { shop(g, s.x, s.base, s.w, s.h, s.c[0], s.sign, s.c[1], s.c[2], s.c[3], s.c[4]); box(g, s.x + s.w - 48, s.base - 3, 40, 9, '#c4c8d6', 2, 2); }
-      site(g, isLit('stack')); apartment(g, isLit('building')); umbrellas(g, isLit('fly')); pizzeria(g, isLit('drop')); van(g, isLit('pack')); busstop(g, isLit('run'));
+      coaster(g, isLit('coaster')); site(g, isLit('stack')); apartment(g, isLit('building')); umbrellas(g, isLit('fly')); pizzeria(g, isLit('drop')); van(g, isLit('pack')); busstop(g, isLit('run'));
     }
     function site(g, lit) { const cols = ['#c96a4a', '#ead8b2', '#6f9cc4', '#6fb39a']; if (lit) glow(g, 190, 330, 230, WARM, 0.7);
       for (let i = 0; i < 4; i++) { const w = 176 - i * 8, x = 92 + (i % 2 ? 9 : 0), y = 400 - (i + 1) * 46; box(g, x, y, w, 46, cols[i], 2, 3); windows(g, x + 4, y + 3, w - 8, 40, 4, 1, lit ? 1 : 0, i + 1, 24, 24); }
@@ -3740,6 +3756,18 @@ const EXPL = (() => {
       for (const [a, b] of BAL) { g.strokeStyle = 'rgba(22,27,43,.7)'; g.lineWidth = 1.3; g.beginPath(); g.moveTo(x + a + Math.sin(t * 1.4 + a) * 3, y + b); g.lineTo(x + 6, y - 40); g.stroke(); } BAL.forEach(([a, b, col]) => { const q = x + a + Math.sin(t * 1.4 + a) * 3, r = y + b + Math.cos(t * 1.2 + a) * 2; g.fillStyle = col; g.strokeStyle = INK; g.lineWidth = 2.2; g.beginPath(); g.ellipse(q, r, 15, 18, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(q - 5, r - 7, 3, 5, 0.4, 0, TAU); g.fill(); });
       box(g, x - 42, y - 46, 84, 34, '#f6efe0', 4, 3); for (let i = 0; i < 4; i++) flat(g, x - 38 + i * 21, y - 18, 11, 5, '#e5484d'); word(g, 'BALLOONS', x, y - 32, 14, '#c63e2c'); for (const a of [-24, 24]) { disc(g, x + a, y - 8, 11, '#8a5a3b', 2.5); disc(g, x + a, y - 8, 3, YEL, 1.5); } }
     function signal(g, t) { const x = 536, y = 1206, lit = isLit('cross'), k = (t / 2.2 | 0) % 3; if (lit) glow(g, x, y - 90, 90, WARM, 0.9); line(g, x, y, x, y - 70, INK, 9); line(g, x, y, x, y - 70, YEL, 4); box(g, x - 15, y - 132, 30, 68, '#2a2f3f', 7, 3); ['#ff5a4f', '#ffd84f', '#5fe08a'].forEach((q, i) => { if (i === k && lit) glow(g, x, y - 118 + i * 20, 26, '255,240,180', 0.8); disc(g, x, y - 118 + i * 20, 7.5, i === k ? q : '#4a5168', 1.5); }); box(g, x - 34, y - 52, 68, 22, '#2f6fde', 4, 2.5); word(g, 'CROSS', x, y - 40.5, 15, '#fff'); }
+    function coaster(g, lit) {      // a little wooden coaster on stilts in the river, beside the pier
+      if (lit) glow(g, 1150, 1760, 260, WARM, 0.7);
+      const P_ = TRACK.pts;
+      for (let i = 0; i < P_.length; i += 5) { const [x, y] = P_[i]; if (x < 876) continue; line(g, x, y + 4, x, 1866, INK, 6); line(g, x, y + 4, x, 1866, '#e8dccb', 3); }
+      for (let i = 10; i < P_.length - 5; i += 10) { const [x, y] = P_[i], [x2, y2] = P_[i + 5]; if (x < 876) continue; line(g, x, Math.max(y, y2) + 22, x2, 1866 - 10, 'rgba(232,220,203,.75)', 2); }
+      const path = () => { g.beginPath(); g.moveTo(...P_[0]); for (const p of P_) g.lineTo(...p); };
+      g.lineCap = 'round'; g.lineJoin = 'round'; path(); g.strokeStyle = INK; g.lineWidth = 10; g.stroke(); path(); g.strokeStyle = '#e5484d'; g.lineWidth = 5; g.stroke();
+      if (lit) for (let i = 2; i < P_.length; i += 6) { glow(g, P_[i][0], P_[i][1] - 6, 14, '255,220,140', 0.8); disc(g, P_[i][0], P_[i][1] - 6, 2.4, ON, 0); }
+      // the station on the end of the walk
+      box(g, 790, 1700, 84, 52, '#f6efe0', [6, 6, 0, 0], 3); for (let i = 0; i < 4; i++) flat(g, 794 + i * 20, 1700, 10, 9, '#e5484d'); line(g, 790, 1709, 874, 1709, INK, 2.5);
+      box(g, 798, 1716, 68, 22, lit ? ON : OFF, 3, 2.5); word(g, 'COASTER', 832, 1727.5, 12, INK);
+    }
     function court(g) { const lit = isLit('hoop'); if (lit) glow(g, 0, -80, 90, WARM, 0.9); line(g, 0, 0, 0, -66, INK, 8); line(g, 0, 0, 0, -66, '#8c93ab', 4); box(g, -27, -112, 54, 40, '#f6efe0', 3, 3); g.strokeStyle = '#e5484d'; g.lineWidth = 2.5; g.strokeRect(-10, -96, 20, 15); line(g, -13, -76, 13, -76, INK, 6); line(g, -13, -76, 13, -76, '#e8743b', 3); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i < 5; i++) { g.moveTo(-11 + i * 5.5, -73); g.lineTo(-6 + i * 3, -56); } g.stroke(); word(g, 'HOOPS', 0, -104, 9, INK); disc(g, 20, -7, 8, '#e8743b', 2); g.beginPath(); g.moveTo(12, -7); g.lineTo(28, -7); g.moveTo(20, -15); g.lineTo(20, 1); g.lineWidth = 1.4; g.strokeStyle = INK; g.stroke(); }
     const STAT = [{ x: 884, y: 766, h: 120, d: g => stamp(g, 'court' + isLit('hoop'), 884, 766, 92, 172, 12, court) }, ...TREES.map((p, i) => ({ y: p[1], x: p[0], h: 110, d: g => { const k = G.shake && G.shake.i === i ? G.t - G.shake.t : 9; g.save(); if (k < 0.6) { g.translate(p[0], p[1]); g.rotate(Math.sin(k * 40) * 0.06 * (1 - k / 0.6)); g.translate(-p[0], -p[1]); } stamp(g, 't' + (i % 3 ? 1 : 0), p[0], p[1], 34, 108, 10, q => tree(q, 0, 0, i)); g.restore(); } })), ...LAMPS.map(p => ({ y: p[1], x: p[0], h: 110, lamp: 1, d: g => stamp(g, 'lamp', p[0], p[1], 14, 106, 6, q => lamp(q, 0, 0)) })), { x: 995, y: 862, h: 230, d: (g, t) => stamp(g, 'big' + isLit('crowd') + (isLit('crowd') || !XMAS ? (t * 4 | 0) % 8 : 0), 995, 862, 180, 270, 90, q => { q.translate(-995, -862); bigTree(q, (t * 4 | 0) % 8 / 4); }) }, { x: 890, y: 940, h: 90, d: g => stamp(g, 'kiosk' + isLit('crowd'), 890, 940, 84, 124, 44, q => { q.translate(-890, -940); kiosk(q); }) }, { x: 1315, y: 890, h: 150, d: cart }, { x: 536, y: 1206, h: 140, d: (g, t) => stamp(g, 'sig' + isLit('cross') + (t / 2.2 | 0) % 3, 536, 1206, 92, 184, 12, q => { q.translate(-536, -1206); signal(q, t); }) }];
 
@@ -3953,6 +3981,7 @@ const EXPL = (() => {
     function snowArt(g, n) { if (!n) { for (const [x, r] of [[-12, 8], [4, 11], [18, 7]]) disc(g, x, -r + 3, r, '#eef3fb'); return; } disc(g, 0, -15, 19, '#fff'); if (n > 1) disc(g, 0, -40, 14, '#fff'); if (n > 2) disc(g, 0, -60, 11, '#fff'); if (n > 3) { oval(g, 9, -58, 7, 5, '#E89C80'); disc(g, 2, -63, 1.6, INK, 0); g.strokeStyle = '#7A4A2A'; g.lineWidth = 1.8; g.beginPath(); g.arc(3, -63, 4, 0, TAU); g.stroke(); box(g, -10, -52, 20, 5, '#c63e2c', 2, 2); box(g, -11, -74, 22, 4, INK, 1, 1); box(g, -7, -86, 14, 13, INK, 1, 1); for (const y of [-42, -35]) disc(g, 1, y, 1.8, INK, 0); } }
     function bench(g, x, y) { box(g, x - 30, y - 28, 60, 9, '#a86b3f', 2); box(g, x - 32, y - 14, 64, 7, '#c08150', 2); for (const a of [-25, 25]) line(g, x + a, y - 26, x + a, y, INK, 4); }
     function post(g, x, y, a, b) { line(g, x, y, x, y - 72, INK, 8); line(g, x, y, x, y - 72, '#a86b3f', 4); poly(g, [[x - 58, y - 63], [x - 48, y - 73], [x + 16, y - 73], [x + 16, y - 53], [x - 48, y - 53]], CREAM); poly(g, [[x + 58, y - 39], [x + 48, y - 49], [x - 16, y - 49], [x - 16, y - 29], [x + 48, y - 29]], CREAM); word(g, a, x - 17, y - 62, 13, INK, 58); word(g, b, x + 17, y - 38, 13, INK, 58); }
+    STAT.push({ x: 1150, y: 1866, h: 190, d: (g, t) => { const L = TRACK.len, d = (t * 120) % (L + 260) - 60; if (d < 0 || d > L) return; const [x, y, a] = TRACK.at(d); g.save(); g.translate(x, y); g.rotate(a); for (let k = 0; k < 2; k++) { g.save(); g.translate(-k * 30, 0); box(g, -13, -16, 26, 12, k ? '#2f6fde' : '#f2c94c', 4, 2.5); disc(g, -7, -4, 3.2, INK, 0); disc(g, 7, -4, 3.2, INK, 0); disc(g, -2, -21, 5.5, k ? '#c68650' : '#f0c4a0', 2); g.restore(); } g.restore(); } });
     STAT.push(...SEATS.map(s => ({ x: s[0], y: s[1], h: 40, d: g => stamp(g, 'bench', s[0], s[1], 38, 34, 6, q => bench(q, 0, 0)) })), { x: 590, y: 640, h: 80, d: g => stamp(g, 'post1', 590, 640, 64, 80, 8, q => post(q, 0, 0, 'PIZZA', 'SQUARE')) }, { x: 868, y: 1212, h: 80, d: g => stamp(g, 'post2', 868, 1212, 64, 80, 8, q => post(q, 0, 0, 'PIER', 'BUS')) });
     if (WINTER) STAT.push({ x: SNOWAT[0], y: SNOWAT[1], h: 90, d: g => { g.save(); g.translate(SNOWAT[0], SNOWAT[1]); snowArt(g, day.snow); g.restore(); } });
 

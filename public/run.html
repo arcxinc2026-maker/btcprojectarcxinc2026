@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
 #jrBook small{font:600 13px var(--body);opacity:.7}
 #jrClose{margin-top:8px;width:100%}
 </style>
-<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot):not(#rRoot):not(#vRoot):not(#tRoot):not(#hRoot):not(#keyDrop){display:none!important}</style>
+<script>window.ARCADE_PAGE = 1</script><style>body>*:not(#xRoot):not(#sRoot):not(#fRoot):not(#pRoot):not(#rRoot):not(#vRoot):not(#tRoot):not(#hRoot):not(#kRoot):not(#keyDrop){display:none!important}</style>
 </head>
 <body>
 
@@ -1853,7 +1853,7 @@ const todaySeed = () => seedOf(new Date());
 const CHAL = (() => {
   const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
     { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
-    { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
+    { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 1500, txt: 'Score 1,500', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
   const PRIZE = 10, day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
   const of = d => LIST[(dn(d) * 3 + 1) % LIST.length], today = () => of(day()), tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
@@ -2295,6 +2295,12 @@ const HOMEPG = (() => {
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.roundRect(8, 8, 56, 56, 8); c.fill(); c.stroke();
       const bl = [[0, 3, '#D94B38'], [1, 3, '#D94B38'], [2, 3, '#F2C94C'], [3, 3, '#3F8F5A'], [0, 2, '#7CC6EC'], [3, 2, '#3F8F5A'], [1, 1, '#E86AA6'], [2, 1, '#E86AA6'], [2, 2, '#E86AA6']];
       for (const [x, y, col] of bl) { c.fillStyle = col; c.beginPath(); c.roundRect(12 + x * 12, 12 + y * 12, 11, 11, 3); c.fill(); c.lineWidth = 1.2; c.stroke(); }
+    } else if (kind === 'coaster') {                // a coaster car cresting a red hill at dusk
+      c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#E8743B'; c.fillRect(0, S * 0.62, S, S * 0.38); c.fillStyle = '#4f628f'; c.fillRect(0, S * 0.8, S, S * 0.2);
+      c.strokeStyle = '#f6efe0'; c.lineWidth = 1.4; for (const x of [14, 30, 46, 60]) { c.beginPath(); c.moveTo(x, S); c.lineTo(x, 34 + Math.abs(x - 36) * 0.6); c.stroke(); }
+      c.strokeStyle = '#252A29'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(-4, 62); c.bezierCurveTo(16, 60, 22, 22, 36, 22); c.bezierCurveTo(52, 22, 58, 56, 76, 56); c.stroke(); c.strokeStyle = '#e5484d'; c.lineWidth = 3; c.stroke();
+      c.save(); c.translate(34, 18); c.fillStyle = '#F2C94C'; c.strokeStyle = '#252A29'; c.lineWidth = 1.6; c.beginPath(); c.roundRect(-11, -8, 22, 10, 3); c.fill(); c.stroke(); c.fillStyle = '#252A29'; c.beginPath(); c.arc(-6, 3, 2.5, 0, TAU); c.arc(6, 3, 2.5, 0, TAU); c.fill();
+      c.fillStyle = '#E8B48A'; c.beginPath(); c.arc(1, -13, 5.5, 0, TAU); c.fill(); c.stroke(); c.restore();
     } else if (kind === 'hoop') {                   // a hoop on the rooftop court
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S * 0.55); c.fillStyle = '#4f86a8'; c.fillRect(0, S * 0.55, S, S * 0.45); c.fillStyle = '#c96b4a'; c.fillRect(0, S * 0.52, S, 4);
       c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 1.5; c.fillRect(20, 8, 32, 22); c.strokeRect(20, 8, 32, 22); c.strokeStyle = '#e5484d'; c.lineWidth = 1.5; c.strokeRect(29, 15, 14, 10);
@@ -2389,7 +2395,8 @@ const HOMEPG = (() => {
     { let vb = 0; try { vb = +localStorage.getItem('gus-pack-best') || 0; } catch (e) {}
       tile('pack', 'Gus Packs the Van', 'Fit his things in, clear the rows' + (vb ? ' \u00B7 your best: ' + vb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pack'; else window.open('https://claude.ai/artifact/Ubws3YZRv9KR5GZCFKVvXP', '_blank'); }); }
     { let ob = 0; try { ob = +localStorage.getItem('gus-pop-best') || 0; } catch (e) {}
-      { let hb = 0; try { hb = +localStorage.getItem('gus-hoop-best') || 0; } catch (e) {}
+      { let hb = 0, kb = 0; try { hb = +localStorage.getItem('gus-hoop-best') || 0; kb = +localStorage.getItem('gus-coaster-best') || 0; } catch (e) {}
+        tile('coaster', 'Gus Rides the Coaster', 'Tap to jump the gaps, hold to flip' + (kb ? ' \u00B7 your best: ' + kb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/coaster'; else window.open('https://claude.ai/artifact/TZ7SDHHYz68AH4Q8MQCpGS', '_blank'); });
         tile('hoop', 'Gus Shoots Hoops', 'Flick the ball through the hoop' + (hb ? ' \u00B7 your best: ' + hb : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/hoops'; else window.open('https://claude.ai/artifact/8GXHbo29xfWCNTBte5JJnk', '_blank'); }); }
       tile('pop', 'Gus Pops the Balloons', 'Tap to pop chains of colours' + (ob ? ' \u00B7 your best: ' + ob : ''), 'Play', false, () => { if (typeof API !== 'undefined') location.href = '/pop'; else window.open('https://claude.ai/artifact/QqQjiXUgxvopqZyTUCVbRZ', '_blank'); }); }
     if (HOT.rows) {                                                 // arcade games in order of what people are playing today
@@ -2417,7 +2424,7 @@ const HOMEPG = (() => {
     for (const id of ['cardBody', 'result', 'challenge', 'streak', 'tomorrow', 'board', 'copyOut', 'more']) $(id).hidden = true;
     box.textContent = ''; box.hidden = false; $('cardNote').textContent = ''; $('cardNote').classList.remove('newkey'); box.appendChild(backLink());
     $('cardTitle').textContent = 'Leaderboards'; $('cardDate').textContent = 'Today\u2019s puzzles and the arcade';
-    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time'], ['v', 'Packs the Van', 'all time'], ['o', 'Pops the Balloons', 'all time'], ['h', 'Shoots Hoops', 'all time']] : []);
+    const games = [['b', 'Gus\u2019s apartment', 'today'], ['c', 'Gus in the City', 'today']].concat(site ? [['x', 'Crosses the Street', 'all time'], ['s', 'Builds the Building', 'all time'], ['f', 'Floats Home', 'all time'], ['p', 'Pizza Drop', 'all time'], ['r', 'Runs for the Bus', 'all time'], ['v', 'Packs the Van', 'all time'], ['o', 'Pops the Balloons', 'all time'], ['h', 'Shoots Hoops', 'all time'], ['k', 'Rides the Coaster', 'all time']] : []);
     if (!games.some(g => g[0] === TAB)) TAB = 'b';
     const tabs = el('div', 'atabs lbtabs'); for (const [k, label] of games) { const t = el('button', TAB === k ? 'on' : '', label); t.type = 'button'; t.addEventListener('click', () => { TAB = k; leaders(); }); tabs.appendChild(t); }
     box.appendChild(tabs);
@@ -2425,7 +2432,7 @@ const HOMEPG = (() => {
     let rows, loading, empty, val;
     if (TAB === 'b' || TAB === 'c') { rows = ((TAB === 'b' ? LB.rows : LB.crowd) || []).filter(r => (r.found | 0) === 5); loading = TAB === 'b' ? LB.loading : LB.crowdLoading; empty = TAB === 'b' ? 'No one has found all five yet today. Be first!' : 'No one has found Gus yet today. Be first!'; val = r => fmt(r.ms);
       if (!LB.rows && !LB.loading) lbLoad(); if (!LB.crowd && !LB.crowdLoading) crowdLoad(); }
-    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run', v: 'pack', o: 'pop', h: 'hoop' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m', v: ' points', o: ' points', h: ' points' })[TAB]; }
+    else { const game = { x: 'cross', s: 'stack', f: 'fly', p: 'drop', r: 'run', v: 'pack', o: 'pop', h: 'hoop', k: 'coaster' }[TAB], a = ARCLB[game]; if (!a || (!a.loading && Date.now() - (a.at || 0) > 20000)) arcLoad(game); rows = (a && a.rows) || []; loading = !a || a.loading; empty = 'No scores yet. Be first!'; val = r => r.best + ({ x: ' streets', s: ' floors', f: ' rooftops', p: ' points', r: ' m', v: ' points', o: ' points', h: ' points', k: ' points' })[TAB]; }
     const ol = el('ol', 'hrows'), me = rows.findIndex(r => r.id === LB.uid), idx = rows.slice(0, 10).map((_, i) => i); if (me >= 10) idx.push(me);
     for (const i of idx) { const r = rows[i], li = el('li', r.id === LB.uid ? 'me' : ''); const p = LB.names && LB.names[r.id];
       li.appendChild(el('span', '', String(i + 1))); li.appendChild(el('span', '', r.id === LB.uid ? 'You' : r.name || (p && p.name) || 'Someone')); li.appendChild(el('span', '', val(r))); ol.appendChild(li); }
@@ -2582,6 +2589,7 @@ const KEYS = (() => {
     { id: 'pilot', name: 'Pilot Gus', fit: 'wintercoat', bg: '#BFE3F2', prop: '\u2602\uFE0F', rule: 'Float past 20 rooftops in Floats Home', ok: s => !!s.arc.pilot },
     { id: 'chef', name: 'Chef Gus', fit: 'summer', bg: '#F7C9A0', prop: '\u{1F355}', rule: 'Score 1,000 in Pizza Drop', ok: s => !!s.arc.chef },
     { id: 'baller', name: 'Baller Gus', fit: 'breton', bg: '#F9C79A', prop: '\u{1F3C0}', rule: 'Make 10 baskets in a row in Shoots Hoops', ok: s => !!s.arc.baller },
+    { id: 'flyer', name: 'Loop-de-Loop Gus', fit: 'jumper', bg: '#F4B6A6', prop: '\u{1F3A2}', rule: 'Land a double flip in Rides the Coaster', ok: s => !!s.arc.flyer },
     { id: 'popper', name: 'Party Gus', fit: 'summer', bg: '#F6C1D9', prop: '\u{1F388}', rule: 'Pop 6 balloons in one tap in Pops the Balloons', ok: s => !!s.arc.popper },
     { id: 'mover', name: 'Mover Gus', fit: 'weekend', bg: '#D9B48A', prop: '\u{1F4E6}', rule: 'Clear 3 lines at once in Packs the Van', ok: s => !!s.arc.mover },
     { id: 'commuter', name: 'Commuter Gus', fit: 'raincoat', bg: '#9FC3F0', prop: '\u{1F68C}', rule: 'Catch the bus in Runs for the Bus', ok: s => !!s.arc.commuter }
@@ -3996,13 +4004,13 @@ const EXPL = (() => {
 <script id="townOffer">
 /* after a finished game: one button to Gus's town. The round just played lights that building there. */
 (() => { if (parent !== window) return;
-  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], building: [515, 476], crowd: [995, 925] };
+  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], building: [515, 476], crowd: [995, 925] };
   const make = (id, full) => { let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const born = performance.now(), b = document.createElement('button'); b.type = 'button'; b.className = 'townB'; b.textContent = n > 0 ? 'Spend ' + n + ' slice' + (n === 1 ? '' : 's') + ' in Gus\u2019s town \u203A' : 'Visit Gus\u2019s town \u203A';
     b.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;min-height:50px;font:800 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;background:#161b2b;color:#f6efe0;border:3px solid #161b2b;border-radius:14px;box-shadow:none;cursor:pointer';
     b.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - born < 600) return; try { sessionStorage.setItem('gus-walk-at', JSON.stringify({ x: DOOR[id][0], y: DOOR[id][1] })); sessionStorage.setItem('gus-walk-in', JSON.stringify({ id, at: Date.now(), done: 1, full: full ? 1 : 0, d: seedOf(new Date()) })); } catch (er) {} location.href = '/town'; });
     try { ping('townoffer'); } catch (e) {} return b; };
   const start = () => {
-    if (window.ARCADE_PAGE) { const look = () => { const a = document.querySelector('#xAgain,#sAgain,#fAgain,#vAgain,#pAgain,#tAgain,#rAgain,#hAgain,#sFree'); if (!a) return; const row = a.closest('.row'); if (!row || row.parentNode.querySelector('.townB')) return; row.after(make(ID[a.id[0]])); }; new MutationObserver(look).observe(document.body, { childList: true, subtree: true }); look(); return; }
+    if (window.ARCADE_PAGE) { const look = () => { const a = document.querySelector('#xAgain,#sAgain,#fAgain,#vAgain,#pAgain,#tAgain,#rAgain,#hAgain,#kAgain,#sFree'); if (!a) return; const row = a.closest('.row'); if (!row || row.parentNode.querySelector('.townB')) return; row.after(make(ID[a.id[0]])); }; new MutationObserver(look).observe(document.body, { childList: true, subtree: true }); look(); return; }
     const veil = document.getElementById('veil'), tm = document.getElementById('tomorrow'); if (!veil || !tm) return; let b = null;
     const look = () => { const r = G.run, on = !veil.hidden && veil.dataset.st === 'done' && veil.dataset.kind !== 'panel' && !!r && r.done && (r.ranked || r.crowdDay === todaySeed()); if (on === !!b) return; if (!on) { b.remove(); b = null; return; } b = make(r.crowdDay ? 'crowd' : 'building', r.cur >= 5); tm.before(b); };
     new MutationObserver(look).observe(veil, { attributes: true, attributeFilter: ['hidden', 'data-st', 'data-kind'] }); look(); };

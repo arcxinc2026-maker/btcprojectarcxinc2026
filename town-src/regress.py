@@ -31,7 +31,7 @@ with sync_playwright() as p:
     g.evaluate("CITY.shelf('seat')"); g.wait_for_timeout(200); tabs=g.locator('.grid button').count(); g.locator('.grid button').first.click(); g.locator('.act').dblclick(); g.wait_for_timeout(200); ok('double tap buys and places a chair',g.evaluate("CITY.T.home.seat&&CITY.T.own[CITY.T.home.seat]") and coins(g)<c1,coins(g))
     g.locator('.x').click(); g.reload(); g.wait_for_timeout(900); ok('kept after refresh',g.evaluate("!!CITY.T.home.seat") and g.evaluate("JSON.parse(localStorage.getItem('gus-acc')).hat")==hat)
     # 3 every game: opens, wears the hat, round finishes, pays, comes home
-    WIN="(()=>{for(const k of ['XG','SG','FG','VG','PG','TG','RG','HG'])if(window[k])return window[k]})()"
+    WIN="(()=>{for(const k of ['XG','SG','FG','VG','PG','TG','RG','HG','KG'])if(window[k])return window[k]})()"
     for q in g.evaluate("CITY.P.map(p=>p.id)"):
         calm(g); c0=coins(g); g.evaluate("i=>{const p=CITY.P.find(q=>q.id===i);CITY.enter(p,p)}",q); g.wait_for_timeout(2600); f=g.frames[-1]
         if q in('building','crowd'): g.evaluate("CITY.finished()")

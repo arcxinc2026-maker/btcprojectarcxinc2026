@@ -21,14 +21,14 @@ def off(s):   # the preview has no server: no saved boards, fonts beside the pag
     s=s[:i]+s[j:]; return s.replace('url(/','url(').replace('href="/bg-','href="bg-').replace('href="/is-','href="is-').replace('href="/favicon','href="favicon')
 idx=src('index.html')
 city=off(idx)
-city=re.sub(r'<title>.*?</title>','<title>Gus’s City</title>\n<meta name="claude:search" content="A playable town map at dusk. You walk a cartoon man called Gus around a snowy city, and each landmark opens one of nine small arcade games and eight shops can be entered: a puzzle in his apartment, a building site, a pizzeria, a bus stop, a moving van and more. Playing a game turns its lights on. A hub world or overworld map for a browser arcade.">',city,count=1)
+city=re.sub(r'<title>.*?</title>','<title>Gus’s City</title>\n<meta name="claude:search" content="A playable town map at dusk. You walk a cartoon man called Gus around a snowy city, and each landmark opens one of ten small arcade games and eight shops can be entered: a puzzle in his apartment, a building site, a pizzeria, a bus stop, a moving van and more. Playing a game turns its lights on. A hub world or overworld map for a browser arcade.">',city,count=1)
 city=re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:[^>]*>\n?|<meta name="twitter:[^>]*>\n?','',city)
 city=rep(city,'</head>\n<body>','<script>window.ARCADE_PAGE = 1; window.CITY_FRAME = 1;'+('window.CITY_LIVE = 1' if LIVE else '')+'</script><style>body>*:not(#wRoot):not(#keyDrop){display:none!important}</style>\n</head>\n<body>')
 city=rep(city,'return { show, cities,','return { show, art, cities,')
 k=city.rindex('</script>'); city=city[:k]+'</script>\n<script>\n'+J+city[k:]
 (O/'index.html').write_text(wear(city,GJ).replace('</head>',GUARD+'</head>',1))
 a=off(idx); a=rep(a,"const P = location.pathname, tr","const P = location.hash.replace('#', '/'), tr"); a=rep(a,"nk = d2 < 3","nk = window.CITY_GAME ? null : d2 < 3"); (O/'apartment.html').write_text(br(a))
-for f in ['build','cross','fly','pack','pizza','pop','run','hoops']: 
+for f in ['build','cross','fly','pack','pizza','pop','run','hoops','coaster']: 
     g=spend(off(src(f+'.html')),f)
     if f=='run': g=rep(g,"      if (G.magnet > G.t) { c.globalAlpha","      try { WEAR.back(c); } catch (e) {}\n      if (G.magnet > G.t) { c.globalAlpha")
     if f=='run':
@@ -52,9 +52,9 @@ for h in O.glob('*.html'): h.write_text(re.sub(r'\b(same|its|New) colour',r'\1 c
 
 if LIVE:
     HEAD="""<link rel="canonical" href="https://whatsgusupto.com/">
-<meta name="description" content="Walk Gus around town, play 10 free games and spend the pizza slices you win. New puzzles every day. No download, no sign-up.">
+<meta name="description" content="Walk Gus around town, play 11 free games and spend the pizza slices you win. New puzzles every day. No download, no sign-up.">
 <meta property="og:title" content="What's Gus Up To?">
-<meta property="og:description" content="Walk Gus around town, play 10 free games and spend the pizza slices you win. No download, no sign-up.">
+<meta property="og:description" content="Walk Gus around town, play 11 free games and spend the pizza slices you win. No download, no sign-up.">
 <meta property="og:url" content="https://whatsgusupto.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
@@ -65,12 +65,12 @@ if LIVE:
 <meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
 <script>if(/^#vs-/.test(location.hash))location.replace('/games'+location.hash)</script>
 """
-    G=['apartment','build','cross','fly','pack','pizza','pop','run','hoops']
+    G=['apartment','build','cross','fly','pack','pizza','pop','run','hoops','coaster']
     for h in ['index']+G:
         t=(O/(h+'.html')).read_text()
         if h=='index':
             t=re.sub(r'<meta name="claude:search"[^>]*>\n?|<meta name="description"[^>]*>\n?','',t).replace('</title>','</title>\n'+HEAD,1).replace('<title>Gus’s City</title>','<title>What\'s Gus Up To?</title>')
             for q in G: t=t.replace("file: '"+q+".html","file: 'town-"+q+".html")
-            assert t.count("file: 'town-")>=11,t.count("file: 'town-")
+            assert t.count("file: 'town-")>=12,t.count("file: 'town-")
         else: t=re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:[^>]*>\n?|<meta name="twitter:[^>]*>\n?','',t).replace('</title>','</title>\n<meta name="robots" content="noindex">',1)
         (S/('town.html' if h=='index' else 'town-'+h+'.html')).write_text(t)
