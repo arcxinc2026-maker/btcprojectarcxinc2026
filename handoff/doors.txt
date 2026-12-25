@@ -1,0 +1,63 @@
+THREE FRONT DOORS, TIMED. Everything here is a proposal; day costs are estimates, not quotes.
+
+DOOR 1: ALREADY CROSSING (picked). About 3 days.
++------------------+   +------------------+   +------------------+
+|              snd |   |      3           |   | [lit crosswalk]  |
+|  ==taxi==  ==bus |   |    SPLAT!        |   |     Gus   (hoop) |
+|  ~~log~~ duck~~  |   |                  |   | +--------------+ |
+|  ==bus==         |   |   [ AGAIN ]      |   | | Shoots Hoops | |
+|      Gus  (hand) |   |                  |   | |   [ PLAY ]   | |
+|  TAP TO CROSS    |   |  Into town >     |   | +--------------+ |
++------------------+   +------------------+   +------------------+
+0s    Crosses the Street fills the screen. Traffic moving, Gus on the kerb, a hand pulsing over him.
+      Words: "Tap to cross." No card, no slices, no dock.
+2s    Tap: he hops. The first two roads are slow and gappy, so a masher lives longer than now.
+10s   First pizza slice, one coin sound. Nothing explains it yet.
+15s   Splat. One big "Again". Share box and "streets to Joe's Coffee" wait until run 3.
+20s   Second run already under way.
+1:00  He stops playing or taps "Into town". Town opens on Gus beside the hoop, crosswalk light turning green.
+      Words: "One light on. The hoop's next." One button: Play. No Mr Fitch, no dock.
+1:10  Hoops opens straight into the first throw.
+2:00  Back in town, second light on. The dock and map appear for the first time.
+      Words: "There's a game behind every door."
+2:30  Free choice. After the third game: "You've 20-odd slices. Mr Fitch sells hats."
+4:00  Race gate: "Race up to 3 others. Bots fill empty spots." One tap.
+5:00  Before leaving: "Gus is lost in New York. Find him. Another city tomorrow."
+Tomorrow: new city, plus the same town with yesterday's hat on.
+BUILD: load the crossing first and the town behind it 1d; gentler first two roads and a short first game-over 0.5d;
+      guided second door replacing the first shop pitch 0.5d; hide dock/to-do/slices until game 2 0.5d; counters and phone tests 0.5d.
+PLAYER: "It's Crossy Road." Yes, and that is why it needs no explaining. Gus has to be the joke: the splat face must be funny.
+OWNER: "You hid my town." For about a minute. It then arrives as a reward with one obvious thing to do.
+RISK: anyone who dislikes crossing games leaves without seeing the other games.
+
+DOOR 2: SIXTY SECONDS OF GUS. About 7 days.
++------------------+
+| HOP!        0:52 |
+|  ==taxi==  Gus   |
+|  o o . . . .     |
++------------------+
+0s    One word, "HOP!", over one lane of traffic.   5s  "SHOOT!" one basket.
+10s   "POP!" one bunch.   15s "DROP!" one floor.   20s  "WHICH GUS?" one tap in a small crowd. Speeds up after that.
+1:00  Score, plus the five games as doors: "Which one do you want properly?" That pick is the second game.
+2:00  Town opens at that game's building.
+3:30  Race gate offers the live game.   5:00  "Tomorrow's sixty seconds is different. Same for everybody."
+Tomorrow: a new sequence and a shared score.
+BUILD: a short mode in five separate games 5d, running order/scoring 1d, tests 1d.
+PLAYER: five control schemes in 25 seconds; I failed before I understood. OWNER: a new game to maintain, not a front door.
+Best at showing the range. Worth trying as a later game if Door 1 proves people want variety.
+
+DOOR 3: THREE ARE ALREADY RUNNING. About 4 days.
++------------------+
+| 1 Robo Rita [bot]|
+| 2 You            |
+| 3 Bot Bernie[bot]|
+|      TAP TO JUMP |
++------------------+
+0s    Four lanes, "3, 2, 1".   3s  Go. "Tap to jump."   20s  Neck and neck at the second bin.
+45s   Finish, place shown. "Race again" or "Race a friend".
+1:30  Second race.   2:30  Fairground gate, then over the bridge to the town: "Quieter over here. More games."
+3:30  First single-player game.   5:00  Fake Gus by link, only if they brought a friend.
+Tomorrow: a friend's rematch link. Nothing else pulls them back.
+BUILD: 3s start 0.5d, brisker rivals and visible lanes 1.5d, bridge into town 1d, tests 1d.
+PLAYER: "live" and all three rivals are robots. OWNER: my best new thing, shown empty.
+SUM: 50 visitors x 3 minutes = 150 minutes in a 1,440-minute day: about 0.1 people on at once.
