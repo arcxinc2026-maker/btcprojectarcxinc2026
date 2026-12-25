@@ -134,8 +134,11 @@ async function who(req) {
   return r.rows[0] ? m[1] : null;
 }
 
+const RACE = require('./race.js');
+const nameOf = async req => { const id = await who(req); if (!id) return null; const r = await pool.query('select name from players where id = $1', [id]); if (r.rows[0] && r.rows[0].name) return r.rows[0].name; const h = parseInt(id.slice(0, 8), 16); return NICK_A[h % NICK_A.length] + ' ' + NICK_B[(h >>> 4) % NICK_B.length]; };
 async function api(req, res, url) {
   const p = url.pathname, method = req.method;
+  if (p.startsWith('/api/race/') && await RACE.handle(req, res, p, send, nameOf)) return;
   if (p === '/api/player' && method === 'POST') {
     if (limited(req, 'new', 300)) return send(res, 429, { error: 'slow down' });
     const id = crypto.randomBytes(8).toString('hex'), secret = crypto.randomBytes(16).toString('hex');
@@ -187,7 +190,7 @@ async function api(req, res, url) {
     return send(res, 200, { rows: r.rows });
   }
   let m;
-  if ((m = /^\/api\/event\/(start|share|daily|seen|tap|cross|stack|fly|drop|run|pack|pop|hoop|coaster|sound|town|townoffer|townbuy|quick|plush|shirt)$/.exec(p)) && method === 'POST') {            // growth counts: a ranked run begun, a result shared
+  if ((m = /^\/api\/event\/(start|share|daily|seen|tap|cross|stack|fly|drop|run|pack|pop|hoop|coaster|sound|race|town|townoffer|townbuy|quick|plush|shirt)$/.exec(p)) && method === 'POST') {            // growth counts: a ranked run begun, a result shared
     const ev = m[1], game = ev === 'start' || ev === 'daily' ? 'daily' : ev;
     if (ev !== 'share') await pool.query('insert into plays values ($1,$2,$3,$4) on conflict do nothing', [nyDay(), game, me, Date.now()]);
     if (ev !== 'daily' && ev !== 'seen' && ev !== 'tap' && !isOwner(req)) await pool.query('insert into events values ($1,$2,1) on conflict (day, name) do update set n = events.n + 1', [nyDay(), ev]);
@@ -272,7 +275,7 @@ http.createServer(async (req, res) => {
       return await statsPage(res, req, key);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
-    const file = url.pathname === '/games' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/sound' ? 'sound.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' || url.pathname === '/daily' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/hoops' ? 'hoops.html' : url.pathname === '/coaster' ? 'coaster.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname === '/' || url.pathname === '/town' ? 'town.html' : url.pathname.slice(1);
+    const file = url.pathname === '/games' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/sound' ? 'sound.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' || url.pathname === '/daily' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/hoops' ? 'hoops.html' : url.pathname === '/coaster' ? 'coaster.html' : url.pathname === '/race' ? 'race.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname === '/' || url.pathname === '/town' ? 'town.html' : url.pathname.slice(1);
     const home = () => { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); res.end(); };   // a mistyped or mangled link still lands on the game
     if (url.pathname === '/town/') { res.writeHead(301, { location: '/town' + url.search }); return res.end(); }
     if (!/^[a-z0-9_.-]+$/i.test(file)) return home();
