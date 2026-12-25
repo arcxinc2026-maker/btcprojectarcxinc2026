@@ -3516,7 +3516,7 @@ const EXPL = (() => {
       #xBoard .br{display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:3px 4px;border-radius:6px}#xBoard .br span:last-child{font-weight:800}
       #xBoard .br.me{background:#f2c94c}#xBoard .bn{font-size:13px;opacity:.7;margin-top:4px}
       #xHome{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;z-index:6;font:700 13px "Instrument Sans",system-ui,sans-serif;color:${INK};background:#f6efe0;border:3px solid ${INK};border-radius:999px;padding:6px 11px;box-shadow:0 3px 0 ${INK};text-decoration:none}
-      </style><canvas id="xCv"></canvas><div id="xScore" hidden>0<small>&nbsp;</small></div><button id="xSnd">Sound on</button><a id="xHome" href="/" hidden>‹ All games</a><div id="xVeil"><div id="xCard"></div></div>`;
+      </style><canvas id="xCv"></canvas><div id="xScore" hidden>0<small>&nbsp;</small></div><button id="xSnd">Sound on</button><a id="xHome" href="/games" hidden>‹ All games</a><div id="xVeil"><div id="xCard"></div></div>`;
     document.body.appendChild(root);
     const $x = id => document.getElementById(id), cv = $x('xCv'), c = cv.getContext('2d');
     let cw = 0, ch = 0, dpr = 1, CELL = 40;

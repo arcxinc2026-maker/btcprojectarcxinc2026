@@ -3515,7 +3515,7 @@ const EXPL = (() => {
       #sBoard .bh,#sBoardD .bh{font:800 14px "Bricolage Grotesque",sans-serif;margin-bottom:4px}
       #sBoard .br,#sBoardD .br{display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:3px 4px;border-radius:6px}#sBoard .br span:last-child,#sBoardD .br span:last-child{font-weight:800}
       #sBoard .br.me,#sBoardD .br.me{background:#f2c94c}#sBoard .bn{font-size:13px;opacity:.7;margin-top:4px}
-      </style><canvas id="sCv"></canvas><div id="sScore" hidden>0</div><a id="sHome" href="/" hidden>\u2039 All games</a><button id="sSnd">Sound on</button><div id="sVeil"><div id="sCard"></div></div>`;
+      </style><canvas id="sCv"></canvas><div id="sScore" hidden>0</div><a id="sHome" href="/games" hidden>\u2039 All games</a><button id="sSnd">Sound on</button><div id="sVeil"><div id="sCard"></div></div>`;
     document.body.appendChild(root);
     const $s = id => document.getElementById(id), cv = $s('sCv'); let c = cv.getContext('2d');
     let cw = 0, ch = 0, DPR = 1;
@@ -3851,7 +3851,7 @@ const EXPL = (() => {
       $s('sCopy').onclick = async e => { e.stopPropagation(); if (navigator.share) { try { await navigator.share({ text: share }); return; } catch (er) { if (er && er.name === 'AbortError') return; } }
         try { await navigator.clipboard.writeText(share); $s('sCopy').textContent = 'Copied!'; } catch (er) { const r = document.createRange(); r.selectNodeContents($s('sSh')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); $s('sCopy').textContent = 'Hold the text to copy'; } };
       $s('sFree').onclick = e => { e.stopPropagation(); location.href = typeof API !== 'undefined' ? '/build' : location.href.replace('#daily', ''); };
-      if ($s('sAll')) $s('sAll').onclick = e => { e.stopPropagation(); location.href = '/'; };
+      if ($s('sAll')) $s('sAll').onclick = e => { e.stopPropagation(); location.href = '/games'; };
     }
     function dailyOver() {
       const n = G.floors.length - 1, v = dget(); v.tries.push(n); dsave(v); G.phase = 'over';

@@ -73,7 +73,8 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
       // still tapping when the round ends? the end card ignores touches until the thumb has rested for half a second
       let until = 0; const hold = () => { until = performance.now() + 550; }; for (const ev of ['pointerdown', 'click', 'touchstart']) addEventListener(ev, e => { if (performance.now() < until && e.target.closest && e.target.closest('button')) { e.preventDefault(); e.stopImmediatePropagation(); } if (ev === 'pointerdown' && until && performance.now() < until) hold(); }, { capture: true, passive: false });
       root.appendChild(exit('\u2039 Town', PILL + 'position:absolute;left:10px;top:max(8px,env(safe-area-inset-top));z-index:6'));
-      const look = () => { const again = root.querySelector('[id$=Again],#sFree'); if (!again || root.querySelector('.cityBack')) return; C.finished(); let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const b = exit(n > 5 ? 'Spend ' + n + ' slices in town' : 'Back to town', BIG.replace('#fff', '#f2c94c')); const old = [...root.querySelectorAll('p')].find(e => /to spend in town/.test(e.textContent)); if (old) old.remove(); again.style.background = '#fff'; hold(); const row = document.createElement('div'); b.className = 'cityBack'; row.className = 'row'; row.appendChild(b); again.closest('.row').after(row); };
+      const look = () => { const again = root.querySelector('[id$=Again],#sFree'); if (!again || root.querySelector('.cityBack')) return; C.finished(); let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const b = exit(n > 5 ? 'Spend ' + n + ' slices in town' : 'Back to town', BIG.replace('#fff', '#f2c94c')); const old = [...root.querySelectorAll('p')].find(e => /to spend in town/.test(e.textContent)); if (old) old.remove(); again.style.background = '#fff'; hold(); const row = document.createElement('div'); b.className = 'cityBack'; row.className = 'row'; row.appendChild(b); again.closest('.row').after(row);
+        if (C.quick) { b.textContent = 'Into town \u203A'; const t = setTimeout(() => { if (b.isConnected) { keep(); C.leave(); } }, 5000); root.addEventListener('click', e => { if (e.target.closest && e.target.closest('button') && e.target.closest('button') !== b) clearTimeout(t); }, true); } };      // came in through Play now: the town follows by itself
       new MutationObserver(look).observe(root, { childList: true, subtree: true });
     } else {
       const s = document.getElementById('snd'); s.after(exit('\u2039 Town', s.style.cssText)); s.nextSibling.className = 'pill';
@@ -3547,7 +3548,7 @@ const EXPL = (() => {
       #hBoard .bh{font:800 14px "Bricolage Grotesque",sans-serif;margin-bottom:4px}
       #hBoard .br{display:grid;grid-template-columns:24px 1fr auto;gap:6px;padding:3px 4px;border-radius:6px}#hBoard .br span:last-child{font-weight:800}
       #hBoard .br.me{background:#f2c94c}
-      </style><canvas id="hCv"></canvas><a id="hHome" href="/" hidden>\u2039 All games</a><button id="hSnd">Sound on</button><div id="hVeil"><div id="hCard"></div></div>`;
+      </style><canvas id="hCv"></canvas><a id="hHome" href="/games" hidden>\u2039 All games</a><button id="hSnd">Sound on</button><div id="hVeil"><div id="hCard"></div></div>`;
     document.body.appendChild(root);
     const $h = id => document.getElementById(id), cv = $h('hCv'); let c = cv.getContext('2d');
     let cw = 0, ch = 0, DPR = 1;

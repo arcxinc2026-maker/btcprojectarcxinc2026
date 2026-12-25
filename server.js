@@ -59,7 +59,7 @@ function countVisit(req, url) {
 async function statsPage(res, req, key) {
   const q = async (sql, a) => (await pool.query(sql, a)).rows;
   const since = new Date(Date.now() - 20 * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, '');
-  const [views, uniq, srcs, newp, daily, past, secret, evs, back, backAll, own, city, pls, twn] = await Promise.all([
+  const [views, uniq, srcs, newp, daily, past, secret, evs, back, backAll, own, city, pls, twn, evy] = await Promise.all([
     q('select day, sum(n)::int as n from visits where day >= $1 group by day', [since]),
     q('select day, count(*)::int n from visitors where day >= $1 group by day', [since]),
     q('select src, count(*)::int n from visitors where day >= $1 group by src order by n desc limit 12', [since]),
@@ -74,7 +74,9 @@ async function statsPage(res, req, key) {
     q("select substr(seed, 2) as day, count(*)::int n from scores where seed like 'c%' and seed >= 'c' || $1 and player not in (select player from owners) group by seed", [since]),
     q('select day, game, count(*)::int n from plays where day >= $1 and player not in (select player from owners) group by day, game', [since]),
     q(`with b as (select day, player, bool_or(game = 'town') as town, (count(*) filter (where game = any($2)))::int as g from plays where day >= $1 and player not in (select player from owners) group by day, player)
-      select b.day, b.town, count(*)::int as n, sum(b.g)::int as g, (count(*) filter (where exists (select 1 from plays p where p.player = b.player and p.day = to_char(to_date(b.day, 'YYYYMMDD') + 1, 'YYYYMMDD'))))::int as back from b where b.town or b.g > 0 group by b.day, b.town`, [since, [...ARCADE, 'daily']])]);   // Gus in the City, kept on the same board table as 'c' + date
+      select b.day, b.town, count(*)::int as n, sum(b.g)::int as g, (count(*) filter (where exists (select 1 from plays p where p.player = b.player and p.day = to_char(to_date(b.day, 'YYYYMMDD') + 1, 'YYYYMMDD'))))::int as back from b where b.town or b.g > 0 group by b.day, b.town`, [since, [...ARCADE, 'daily']]),
+    q(`with b as (select day, player, (count(*) filter (where game = any($2)))::int as g from plays where day >= $1 and player not in (select player from owners) group by day, player)
+      select b.day, count(*)::int as n, (count(*) filter (where b.g > 0))::int as played, (count(*) filter (where exists (select 1 from plays p where p.player = b.player and p.day = to_char(to_date(b.day, 'YYYYMMDD') + 1, 'YYYYMMDD'))))::int as back from b group by b.day`, [since, [...ARCADE, 'daily']])]);   // Gus in the City, kept on the same board table as 'c' + date
   const map = rows => Object.fromEntries(rows.map(r => [r.day, r.n]));
   const V = map(views), U = map(uniq), N = map(newp), D = map(daily), P = map(past), S = map(secret), B = map(back), C = map(city);
   const ev = name => Object.fromEntries(evs.filter(r => r.name === name).map(r => [r.day, r.n])), ST = ev('start'), SH = ev('share'), XR = ev('cross'), BR = ev('stack'), FR = ev('fly'), PR = ev('drop'), RR = ev('run'), VR = ev('pack'), OR = ev('pop'), HR = ev('hoop');
@@ -93,6 +95,8 @@ table{border-collapse:collapse;width:100%;background:#fff8dc;margin-bottom:18px}
 <h2 style="font-size:18px">Real people (counted from Dec 24)</h2><table><tr><th>Day</th><th>Page ran</th><th>Tapped</th><th>Played a daily</th><th>Arcade players</th></tr>
 ${days.slice(0, 7).map(d => `<tr><td>${fmtDay(d)}</td><td>${RS[d] || 0}</td><td>${RT[d] || 0}</td><td>${PD[d] || 0}</td><td>${PA[d] || 0}</td></tr>`).join('')}</table>
 <p>Page ran = a real browser opened the site (bots and link previews don't run it). Tapped = they touched the screen. Players are counted once a day per game; arcade players add up across games.</p>
+<h2 style="font-size:18px">Did the town help? (it became the home page Dec 25)</h2><table><tr><th>Day</th><th>Opened the site</th><th>Started a game</th><th>Back next day</th><th>Tapped Play now</th></tr>
+${days.slice(0, 10).map(d => { const r = evy.find(x => x.day === d) || { n: 0, played: 0, back: 0 }, pc = v => r.n ? v + ' (' + Math.round(v / r.n * 100) + '%)' : '\u2013'; return `<tr><td>${fmtDay(d)}</td><td>${r.n}</td><td>${pc(r.played)}</td><td>${d === days[0] ? 'tomorrow' : pc(r.back)}</td><td>${pg('quick')[d] || 0}</td></tr>`; }).join('')}</table>
 <h2 style="font-size:18px">Gus's town (from Dec 25)</h2><table><tr><th>Day</th><th>Offered</th><th>Went in</th><th>Bought</th><th>Games each: town / not</th><th>Back next day: town / not</th><th>Want plush / shirt</th></tr>
 ${days.slice(0, 7).map(d => { const T = twn.find(r => r.day === d && r.town) || { n: 0, g: 0, back: 0 }, O = twn.find(r => r.day === d && !r.town) || { n: 0, g: 0, back: 0 }, av = r => r.n ? (r.g / r.n).toFixed(1) : '\u2013', bk = r => r.n ? r.back + ' of ' + r.n : '\u2013'; return `<tr><td>${fmtDay(d)}</td><td>${pg('townoffer')[d] || 0}</td><td>${T.n}</td><td>${pg('townbuy')[d] || 0}</td><td>${av(T)} / ${av(O)}</td><td>${bk(T)} / ${bk(O)}</td><td>${pg('plush')[d] || 0} / ${pg('shirt')[d] || 0}</td></tr>`; }).join('')}</table>
 <p>Different games played per person that day, and how many opened the site again the next day. People who choose the town are often keener players already, so read a gap as a hint, not proof.</p>
@@ -183,7 +187,7 @@ async function api(req, res, url) {
     return send(res, 200, { rows: r.rows });
   }
   let m;
-  if ((m = /^\/api\/event\/(start|share|daily|seen|tap|cross|stack|fly|drop|run|pack|pop|hoop|town|townoffer|townbuy|plush|shirt)$/.exec(p)) && method === 'POST') {            // growth counts: a ranked run begun, a result shared
+  if ((m = /^\/api\/event\/(start|share|daily|seen|tap|cross|stack|fly|drop|run|pack|pop|hoop|town|townoffer|townbuy|quick|plush|shirt)$/.exec(p)) && method === 'POST') {            // growth counts: a ranked run begun, a result shared
     const ev = m[1], game = ev === 'start' || ev === 'daily' ? 'daily' : ev;
     if (ev !== 'share') await pool.query('insert into plays values ($1,$2,$3,$4) on conflict do nothing', [nyDay(), game, me, Date.now()]);
     if (ev !== 'daily' && ev !== 'seen' && ev !== 'tap' && !isOwner(req)) await pool.query('insert into events values ($1,$2,1) on conflict (day, name) do update set n = events.n + 1', [nyDay(), ev]);
@@ -268,7 +272,7 @@ http.createServer(async (req, res) => {
       return await statsPage(res, req, key);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
-    const file = url.pathname === '/' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' || url.pathname === '/daily' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/hoops' ? 'hoops.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname === '/town' ? 'town.html' : url.pathname.slice(1);
+    const file = url.pathname === '/games' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' || url.pathname === '/daily' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/hoops' ? 'hoops.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname === '/' || url.pathname === '/town' ? 'town.html' : url.pathname.slice(1);
     const home = () => { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); res.end(); };   // a mistyped or mangled link still lands on the game
     if (url.pathname === '/town/') { res.writeHead(301, { location: '/town' + url.search }); return res.end(); }
     if (!/^[a-z0-9_.-]+$/i.test(file)) return home();

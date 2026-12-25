@@ -51,19 +51,25 @@ q=(O/'pizza.html').read_text(); (O/'pizza.html').write_text(q.replace("My bigges
 for h in O.glob('*.html'): h.write_text(re.sub(r'\b(same|its|New) colour',r'\1 color',h.read_text()))
 
 if LIVE:
-    HEAD="""<meta name="robots" content="noindex">
-<link rel="canonical" href="https://whatsgusupto.com/town">
-<meta property="og:title" content="Gus’s City">
-<meta property="og:description" content="Walk Gus around town, play his games and spend the pizza you win. Free, no download.">
-<meta property="og:url" content="https://whatsgusupto.com/town">
+    HEAD="""<link rel="canonical" href="https://whatsgusupto.com/">
+<meta name="description" content="Walk Gus around town, play 10 free games and spend the pizza slices you win. New puzzles every day. No download, no sign-up.">
+<meta property="og:title" content="What's Gus Up To?">
+<meta property="og:description" content="Walk Gus around town, play 10 free games and spend the pizza slices you win. No download, no sign-up.">
+<meta property="og:url" content="https://whatsgusupto.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="What's Gus Up To?">
 <meta property="og:image" content="https://whatsgusupto.com/gus-arcade.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
+<script>if(/^#vs-/.test(location.hash))location.replace('/games'+location.hash)</script>
 """
     G=['apartment','build','cross','fly','pack','pizza','pop','run','hoops']
     for h in ['index']+G:
         t=(O/(h+'.html')).read_text()
         if h=='index':
-            t=re.sub(r'<meta name="claude:search"[^>]*>\n?|<meta name="description"[^>]*>\n?','',t).replace('</title>','</title>\n'+HEAD,1)
+            t=re.sub(r'<meta name="claude:search"[^>]*>\n?|<meta name="description"[^>]*>\n?','',t).replace('</title>','</title>\n'+HEAD,1).replace('<title>Gus’s City</title>','<title>What\'s Gus Up To?</title>')
             for q in G: t=t.replace("file: '"+q+".html","file: 'town-"+q+".html")
             assert t.count("file: 'town-")>=11,t.count("file: 'town-")
         else: t=re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:[^>]*>\n?|<meta name="twitter:[^>]*>\n?','',t).replace('</title>','</title>\n<meta name="robots" content="noindex">',1)
