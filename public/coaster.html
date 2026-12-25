@@ -6,7 +6,7 @@
 <title>Gus Rides the Coaster · What’s Gus Up To?</title>
 <link rel="canonical" href="https://whatsgusupto.com/coaster">
 <meta property="og:title" content="Gus Rides the Coaster">
-<meta property="og:description" content="Ride the roller coaster with Gus. Tap to jump the gaps, hold to flip. Free, no download.">
+<meta property="og:description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
 <meta property="og:url" content="https://whatsgusupto.com/coaster">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Gus's Arcade: What's Gus Up To? 9 free games">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
-<meta name="description" content="Ride the roller coaster with Gus. Tap to jump the gaps, hold to flip. Free, no download.">
+<meta name="description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/bg-800.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/is-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -3558,14 +3558,14 @@ const EXPL = (() => {
     const GR = 1700, JUMP = 780, SPIN = 9.5;                              // gravity, jump push, flip speed (radians a second)
     let U = 1, camX = 0, camY = 0;
     const K = [], LOOPS = [];                                             // track key points [x, y, gapAfter]; loop-the-loops { x, r }
-    const vmin = () => Math.min(700, 380 + G.dist * 0.22);               // the coaster never drops below this speed, and it creeps up gently
+    const vmin = () => Math.min(860, 400 + G.dist * 0.3);               // the coaster never drops below this speed, and it creeps up gently
     function addKey() {
-      const last = K[K.length - 1], d = last[0] / 10, hard = Math.min(1, d / 1200);
+      const last = K[K.length - 1], d = last[0] / 10, hard = Math.min(1, d / 700);
       const w = 300 + R() * 300, up = K.length % 2 === 1;                // alternate valley / hill top
       let y = up ? last[1] + 120 + R() * (140 + hard * 160) : last[1] - 120 - R() * (160 + hard * 160);
       y = Math.max(-300, Math.min(560, y)); y = last[1] + Math.max(-w * 0.6, Math.min(w * 0.6, y - last[1]));
       K.push([last[0] + w, y, 0]);
-      if (up && R() < 0.24 + hard * 0.16 && !K.slice(-3, -1).some(k => k[2])) K[K.length - 1][2] = 190 + R() * (70 + hard * 110);   // the first one comes early, so you learn to jump   // broken track after this hill top: jump it
+      if (up && R() < 0.3 + hard * 0.3 && !K[K.length - 3][2]) K[K.length - 1][2] = 200 + R() * (80 + hard * 150);   // the first one comes early, so you learn to jump   // broken track after this hill top: jump it
       if (!up && R() < 0.1 && !LOOPS.some(l => l.x > last[0] - 2600)) LOOPS.push({ x: last[0] + w, r: 125 });   // a loop at the bottom of this valley
     }
     function startTrack() {                                            // the first 30 seconds are built by hand: big drop, easy jump, huge air, a loop, then a real test
@@ -3587,12 +3587,12 @@ const EXPL = (() => {
     function reset() {
       startTrack(); camX = -560; camY = 600; Z = 1.1;
       Object.assign(G, { phase: 'play', t: 0, bits: [], pops: [], score: 0, dist: 0, bonus: 0, runCoins: 0, airs: 0, flips: 0, loops: 0, bestFlip: 0, cheer: 0, sad: 0, shake: 0, dead: 0, why: '', startBest: G.best, bestShown: 0, taught: G.taught, hold: false,
-        cart: { x: -470, y: 620, v: 260, vx: 0, vy: 0, flying: false, ang: 0, spin: 0, ft: 0, loop: null }, slices: [], coins2: 0, nextCoin: 300, gapsCleared: 0, say: null, ej: null, drops: {} });
+        cart: { x: -470, y: 620, v: 260, vx: 0, vy: 0, flying: false, ang: 0, spin: 0, ft: 0, loop: null }, slices: [], coins2: 0, pick: 0, nextCoin: 300, gapsCleared: 0, say: null, ej: null, drops: {} });
       $k('kHome').hidden = true; ARC.ping();
     }
     function placeCoins() {                                              // slices along the track, arcs of them over every gap, and a few high up
-      while (G.nextCoin < K[K.length - 6][0]) { const x = G.nextCoin, y = ty(x); if (y != null) { const high = R() < 0.3; for (let j = 0; j < 4; j++) { const xx = x + j * 36, yy = ty(xx); if (yy != null) G.slices.push({ x: xx, y: yy + 36 + (high ? 150 + Math.sin(j / 3 * Math.PI) * 40 : 0), got: false, gold: R() < 0.04 }); } } G.nextCoin += 240 + R() * 240; }
-      for (const k of K) if (k[2] && !k.coined) { k.coined = 1; for (let j = 0; j < 5; j++) { const f = j / 4; G.slices.push({ x: k[0] + k[2] * f, y: k[1] + 70 + Math.sin(f * Math.PI) * 110, got: false, gold: j === 2 && R() < 0.3 }); } }
+      while (G.nextCoin < K[K.length - 6][0]) { const x = G.nextCoin, y = ty(x); if (y != null) { const high = R() < 0.6; for (let j = 0; j < 3; j++) { const xx = x + j * 36, yy = ty(xx); if (yy != null) G.slices.push({ x: xx, y: yy + 36 + (high ? 150 + Math.sin(j / 3 * Math.PI) * 40 : 0), got: false, gold: high && R() < 0.05 }); } } G.nextCoin += 420 + R() * 380; }
+      for (const k of K) if (k[2] && !k.coined) { k.coined = 1; for (let j = 0; j < 3; j++) { const f = j / 2; G.slices.push({ x: k[0] + k[2] * f, y: k[1] + 70 + Math.sin(f * Math.PI) * 110, got: false, gold: j === 1 && R() < 0.25 }); } }
     }
     function crash(why) {
       if (G.phase !== 'play') return; const cc = G.cart; G.ej = { x: cc.x, y: cc.y + 30, vx: (cc.flying ? cc.vx : cc.v) * 0.6, vy: 520, rot: 0 }; G.phase = 'falling'; G.dead = G.t; G.why = why; G.sad = G.t; G.shake = 0.6; SFX.bad(); setTimeout(SFX.over, 250); const run = G.cart; setTimeout(() => { if (G.cart === run && G.phase === 'falling') over(); }, 1700);
@@ -3603,7 +3603,7 @@ const EXPL = (() => {
     }
     function land(c, y) {                                                // touching down: the cart must be roughly upright to the track
       const th = Math.atan(tslope(c.x)), off = Math.abs(wrap(c.ang - th));
-      if (off > (Math.abs(c.spin) < 0.5 ? 1.4 : 1.05)) { c.y = y; return crash('flip'); }   // landings are forgiving; only a flip still going when you land wipes out
+      if (off > (Math.abs(c.spin) < 0.5 ? 1.25 : 0.95)) { c.y = y; return crash('flip'); }   // landings are forgiving; only a flip still going when you land wipes out
       const sp = Math.hypot(c.vx, c.vy), dirOff = Math.abs(wrap(Math.atan2(c.vy, c.vx) - th));
       const hard = Math.abs(c.vy) > 650; c.flying = false; c.jumped = false; c.y = y; c.ang = th; c.v = Math.max(vmin(), sp * Math.max(0.6, Math.cos(dirOff))); c.squash = G.t; SFX.land(); if (hard) SFX.clank(); G.shake = hard ? 0.25 : 0.12;
       if (hard) for (let k = 0; k < 10; k++) { const [sx, sy] = S(c.x + (k - 5) * 4, c.y); G.bits.push({ x: sx, y: sy, vx: -60 + R() * 220, vy: -120 - R() * 160, t: G.t, col: R() < 0.5 ? '#ffd23f' : '#fff3a8', spark: 1 }); }
@@ -3644,11 +3644,11 @@ const EXPL = (() => {
           if (G.hold && G.phase === 'play' && G.t - G.holdT > 0.22) { c.ang += SPIN * h; c.spin += SPIN * h; }   // keep holding after the jump: flip backwards (a quick tap never flips)
           else { const ahead = ty(c.x + c.vx * 0.12), base = ahead != null ? Math.atan(tslope(c.x + c.vx * 0.12)) : Math.atan2(c.vy, c.vx) * 0.5, k = Math.round((c.ang - base) / 6.283), tgt = base + k * 6.283, d = (tgt - c.ang) * Math.min(1, h * 10); c.ang += d; if (Math.abs(c.spin) > 0.5) c.spin += d; }   // let go: the cart swings upright to match the track below
           const y = ty(c.x);
-          if (y != null && c.y <= y) { if (y - c.y > 80 && c.vy < 0 && c.ft > 0.1) { if (G.phase === 'play') crash('gap'); } else if (G.phase === 'play') land(c, y); }   // just short of the edge still counts
+          if (y != null && c.y <= y) { if (y - c.y > (G.gapsCleared < 3 ? 80 : 45) && c.vy < 0 && c.ft > 0.1) { if (G.phase === 'play') crash('gap'); } else if (G.phase === 'play') land(c, y); }   // just short of the edge still counts
           if (c.y < -900 && G.phase === 'play') crash('gap');
         }
       }
-      for (const o of G.slices) if (!o.got && Math.abs(o.x - c.x) < 30 && Math.abs(o.y - (c.y + 30)) < 44) { o.got = true; const n = o.gold ? 5 : 1; G.coins2 = (G.coins2 || 0) + n; G.coins += n; G.runCoins += n; saveOwn(); SFX.coin(); if (o.gold) G.pops.push({ txt: '+5 \u{1F355}', wx: o.x, wy: o.y + 40, t: G.t, col: '#ffe27a', big: 1 }); }
+      for (const o of G.slices) if (!o.got && Math.abs(o.x - c.x) < 30 && Math.abs(o.y - (c.y + 30)) < 44) { o.got = true; G.pick = (G.pick | 0) + (o.gold ? 4 : 1); const n = G.pick >> 3; G.pick &= 7; G.coins2 = (G.coins2 || 0) + n; G.coins += n; G.runCoins += n; if (n) { saveOwn(); G.pops.push({ txt: '+1 \u{1F355} slice', wx: o.x, wy: o.y + 70, t: G.t, col: '#ffe27a', big: 1 }); } SFX.coin(); if (o.gold) G.pops.push({ txt: 'GOLD \u00D74', wx: o.x, wy: o.y + 40, t: G.t, col: '#ffe27a', big: 1 }); }
       G.slices = G.slices.filter(o => o.x > c.x - 600);
       G.dist = Math.max(G.dist, Math.floor((c.x + 470) / 10)); G.score = G.dist + G.bonus;
       if (G.score > G.best && G.phase === 'play') { if (G.startBest && !G.bestShown) { G.bestShown = 1; G.pops.push({ txt: 'NEW BEST!', x: cw / 2, y: ch * 0.2, t: G.t, col: '#9ff0b0', big: 1 }); } G.best = G.score; try { localStorage.setItem('gus-coaster-best', G.best); } catch (e) {} }
@@ -3710,7 +3710,7 @@ const EXPL = (() => {
       for (const p of G.bits) { const a = (G.t - p.t) / 0.9; c.globalAlpha = 1 - a; c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, 4, 0, 7); c.fill(); c.globalAlpha = 1; }
       const ty0 = Math.max(96, ch * 0.12); c.textAlign = 'center'; c.font = '800 52px "Bricolage Grotesque",sans-serif'; c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#fff'; c.lineJoin = 'round'; c.strokeText(String(G.score), cw / 2, ty0); c.fillText(String(G.score), cw / 2, ty0);
       c.font = '800 16px "Instrument Sans",sans-serif'; c.lineWidth = 4; c.textAlign = 'left'; c.fillStyle = '#ffe27a'; c.strokeText('\u{1F451} ' + G.best, 14, ty0 - 46); c.fillText('\u{1F451} ' + G.best, 14, ty0 - 46);
-      c.textAlign = 'right'; c.fillStyle = '#fff'; c.strokeText('\u{1F355} ' + (G.coins2 || 0), cw - 14, ty0 - 46); c.fillText('\u{1F355} ' + (G.coins2 || 0), cw - 14, ty0 - 46);
+      c.textAlign = 'right'; c.fillStyle = '#fff'; { const hs = '\u{1F355} ' + (G.coins2 || 0) + '  \u00B7 ' + (G.pick | 0) + '/8'; c.strokeText(hs, cw - 14, ty0 - 46); c.fillText(hs, cw - 14, ty0 - 46); }
       // a gap is coming: say so plainly
       if (G.phase === 'play' && !cc.flying && !cc.loop && G.gapsCleared < 2) { const g = K.find(k => k[2] && k[0] > cc.x && k[0] < cc.x + 520); if (g) { const pulse = 1 + Math.sin(G.t * 14) * 0.06; c.save(); c.translate(cw / 2, ch - Math.max(70, ch * 0.1)); c.scale(pulse, pulse); c.font = '800 26px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#f2c94c'; c.strokeText('TAP TO JUMP!', 0, 0); c.fillText('TAP TO JUMP!', 0, 0); c.restore(); } }
       if (cc.flying && G.hold && G.phase === 'play' && G.t - G.holdT > 0.22) { const turns = Math.abs(cc.spin) / 6.283; c.font = '800 20px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.lineWidth = 5; c.strokeStyle = INK; c.fillStyle = '#ffb347'; const tx = 'Flipping\u2026 ' + (turns >= 1 ? '\u00D7' + Math.floor(turns + 0.12) : ''); c.strokeText(tx, cw / 2, ty0 + 30); c.fillText(tx, cw / 2, ty0 + 30); }
@@ -3763,7 +3763,7 @@ const EXPL = (() => {
       card(`<div class="sign">GUS'S ARCADE</div><h1>Gus Rides the Coaster</h1><div style="display:flex;align-items:center;justify-content:center;gap:10px"><button id="kPrev" style="padding:6px 12px">\u2039</button><div id="kG"></div><button id="kNext" style="padding:6px 12px">\u203A</button></div>
         <p style="margin:2px 0 0;font-size:14px"><b id="kFitName"></b></p>
         <p>The coaster runs by itself. <b>Tap to jump</b> the broken track. <b>Hold in the air to flip.</b></p>
-        <p style="font-size:14px">Land the flips the right way up for big points, ride the loop-the-loops and grab \u{1F355} on the way. It gets faster the farther you go.</p>
+        <p style="font-size:14px">Land the flips the right way up for big points, ride the loop-the-loops and grab pizzas: 8 make a \u{1F355} slice. It gets faster the farther you go.</p>
         <div class="row"><button class="go" id="kPlay">Ride</button><button id="kWardB" style="font-size:15px">\u{1F455} Outfits ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>
         <p style="font-size:14px;opacity:.75">${G.best ? 'Best: ' + G.best + ' \u00B7 ' : ''}\u{1F355} ${G.coins}</p><div id="kBoard" hidden></div>`);
       const show = () => { const g = $k('kG'); g.textContent = ''; g.appendChild(gusPic(G.fit, 80, 90, 0.95)); $k('kFitName').textContent = OUTFITS[G.fit]; };
@@ -3840,7 +3840,7 @@ const EXPL = (() => {
 <script id="townOffer">
 /* after a finished game: one button to Gus's town. The round just played lights that building there. */
 (() => { if (parent !== window) return;
-  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], building: [515, 476], crowd: [995, 925] };
+  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], coaster: [905, 1664], building: [515, 476], crowd: [995, 925] };
   const make = (id, full) => { let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const born = performance.now(), b = document.createElement('button'); b.type = 'button'; b.className = 'townB'; b.textContent = n > 0 ? 'Spend ' + n + ' slice' + (n === 1 ? '' : 's') + ' in Gus\u2019s town \u203A' : 'Visit Gus\u2019s town \u203A';
     b.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;min-height:50px;font:800 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;background:#161b2b;color:#f6efe0;border:3px solid #161b2b;border-radius:14px;box-shadow:none;cursor:pointer';
     b.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - born < 600) return; try { sessionStorage.setItem('gus-walk-at', JSON.stringify({ x: DOOR[id][0], y: DOOR[id][1] })); sessionStorage.setItem('gus-walk-in', JSON.stringify({ id, at: Date.now(), done: 1, full: full ? 1 : 0, d: seedOf(new Date()) })); } catch (er) {} location.href = '/town'; });
