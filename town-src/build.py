@@ -28,8 +28,8 @@ city=rep(city,'return { show, cities,','return { show, art, cities,')
 k=city.rindex('</script>'); city=city[:k]+'</script>\n<script>\n'+J+city[k:]
 (O/'index.html').write_text(wear(city,GJ).replace('</head>',GUARD+'</head>',1))
 a=off(idx); a=rep(a,"const P = location.pathname, tr","const P = location.hash.replace('#', '/'), tr"); a=rep(a,"nk = d2 < 3","nk = window.CITY_GAME ? null : d2 < 3"); (O/'apartment.html').write_text(br(a))
-for f in ['build','cross','fly','pack','pizza','pop','run','hoops','coaster']: 
-    g=spend(off(src(f+'.html')),f)
+for f in ['build','cross','fly','pack','pizza','pop','run','hoops','coaster','race']: 
+    g=spend(off(src(f+'.html')),f) if f!='race' else off(src(f+'.html'))
     if f=='run': g=rep(g,"      if (G.magnet > G.t) { c.globalAlpha","      try { WEAR.back(c); } catch (e) {}\n      if (G.magnet > G.t) { c.globalAlpha")
     if f=='run':
         g=rep(g,"const n = it.gold ? 2 : 1; G.coins += n;","G.pick = (G.pick | 0) + (it.gold ? 2 : 1); const n = G.pick >> 3; G.pick &= 7; G.coins += n;"); g=rep(g,"if (it.gold) pop('+2","if (n) pop('+1"); g=rep(g,"metres \\u00B7 \\u{1F355} ' + G.coins","meters \\u00B7 \\u{1F355} ' + (G.pick | 0) + '/8'"); g=g.replace('<p class="sub">metres','<p class="sub">meters')
@@ -65,7 +65,7 @@ if LIVE:
 <meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
 <script>if(/^#vs-/.test(location.hash))location.replace('/games'+location.hash)</script>
 """
-    G=['apartment','build','cross','fly','pack','pizza','pop','run','hoops','coaster']
+    G=['apartment','build','cross','fly','pack','pizza','pop','run','hoops','coaster','race']
     for h in ['index']+G:
         t=(O/(h+'.html')).read_text()
         if h=='index':

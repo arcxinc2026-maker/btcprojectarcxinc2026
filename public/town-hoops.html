@@ -7,7 +7,9 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Swipe to shoot hoops with Gus on a rooftop court. Free, no download.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/gus-icon-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/gus-icon-180.png">
+<script>try{if('mediaSession' in navigator&&window.MediaMetadata){const ms=()=>{navigator.mediaSession.metadata=new MediaMetadata({title:document.title.split(' · ')[0],artist:"What’s Gus Up To?",artwork:[{src:'/gus-icon-512.png',sizes:'512x512',type:'image/png'},{src:'/gus-icon-180.png',sizes:'180x180',type:'image/png'}]})};ms();addEventListener('pointerdown',ms,{once:true,capture:true})}}catch(e){}</script>
 <link rel="preload" href="/bg-800.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/is-400.woff2" as="font" type="font/woff2" crossorigin>
 <style>@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:600;font-display:swap;src:url(/bg-600.woff2) format('woff2')}@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:800;font-display:swap;src:url(/bg-800.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/is-400.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:500;font-display:swap;src:url(/is-500.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(/is-600.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:700;font-display:swap;src:url(/is-700.woff2) format('woff2')}</style>
 <style>
@@ -59,7 +61,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   const acs = []; for (const k of ['AudioContext', 'webkitAudioContext']) { const A = window[k]; if (A) window[k] = class extends A { constructor(...a) { super(...a); acs.push(this); } }; }
   const wake = () => acs.forEach(a => { if (a.state !== 'running') a.resume().catch(() => {}); }); for (const e of ['pointerdown', 'touchend', 'keydown']) addEventListener(e, wake, true);
   // in the city, clothes and keychains are bought in town: no choosers, prize machines or keychain prizes inside a game
-  const GG = () => { const w = window.XG || window.SG || window.FG || window.VG || window.PG || window.TG || window.RG || window.HG || window.KG; return w && w.G; };
+  const GG = () => { const w = window.XG || window.SG || window.FG || window.VG || window.PG || window.TG || window.RG || window.HG || window.KG || window.QG; return w && w.G; };
   addEventListener('storage', e => { const g = GG(); if (!g || e.newValue === null) return; try { if (e.key === 'gus-cross-coins') g.coins = +e.newValue || 0; if (e.key === 'gus-cross-owned') g.owned = JSON.parse(e.newValue); if (e.key === 'gus-cross-fit') g.fit = e.newValue; } catch (er) {} });      // bought something in another tab
   const keep = () => { const g = GG(), k = window.RG ? 'gus-run-best' : window.PG ? 'gus-drop-best' : 0; if (!g || !k) return; try { const v = Math.floor(Math.max(g.best || 0, window.PG ? g.score || 0 : 0)); if (v > (+localStorage.getItem(k) || 0)) localStorage.setItem(k, v); } catch (e) {} }; addEventListener('pagehide', keep);      // leaving halfway keeps a new best
   window.CITY_GAME = 1; const css = document.createElement('style'); css.textContent = '[id$=WardB],[id$=SpinB],[id$=FitName],#sPrev,#sNext,#xPrev,#xNext,#fPrev,#fNext,#vPrev,#vNext,#pPrev,#pNext,#tPrev,#tNext,#rPrev,#rNext,#hPrev,#hNext,#kPrev,#kNext,.keysBtn,#bKeys,#bExp,#keyDrop,#pLad{display:none!important}[id$=Post] img{max-height:180px;width:auto!important}#menu,.backTop,.modeBtn,a[id$=Home],#sAll,.hgames{display:none!important}[id$=Snd],#snd{min-height:44px}#xScore small:not(.nx){display:table;margin:2px auto 0;background:#161b2b;border-radius:9px;padding:1px 8px}'; document.head.appendChild(css);
@@ -68,7 +70,7 @@ button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
   const PILL = `font:700 14px "Instrument Sans",system-ui,sans-serif;background:#f6efe0;color:${INK};border:3px solid ${INK};border-radius:999px;box-shadow:0 3px 0 ${INK};min-height:44px;padding:0 13px;`, BIG = `font:800 17px "Bricolage Grotesque",sans-serif;background:#fff;color:${INK};border:3px solid ${INK};border-radius:14px;box-shadow:0 4px 0 ${INK};padding:10px 16px;min-height:46px;`;
   function boot() {
     try { KEYS.check = () => []; KEYS.drop = () => {}; KEYS.arcade = () => { const st = store(), pd = st.playDays || (st.playDays = {}), d = seedOf(new Date()); if (!pd[d]) { pd[d] = 1; persist(); } return []; }; } catch (e) {}
-    const root = window.ARCADE_PAGE && document.querySelector('#hRoot,#kRoot,#xRoot,#sRoot,#fRoot,#pRoot,#rRoot,#vRoot,#tRoot');
+    const root = window.ARCADE_PAGE && document.querySelector('#hRoot,#kRoot,#qRoot,#xRoot,#sRoot,#fRoot,#pRoot,#rRoot,#vRoot,#tRoot');
     if (root) {
       // still tapping when the round ends? the end card ignores touches until the thumb has rested for half a second
       let until = 0; const hold = () => { until = performance.now() + 550; }; for (const ev of ['pointerdown', 'click', 'touchstart']) addEventListener(ev, e => { if (performance.now() < until && e.target.closest && e.target.closest('button')) { e.preventDefault(); e.stopImmediatePropagation(); } if (ev === 'pointerdown' && until && performance.now() < until) hold(); }, { capture: true, passive: false });
@@ -2331,6 +2333,11 @@ const HOMEPG = (() => {
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.roundRect(8, 8, 56, 56, 8); c.fill(); c.stroke();
       const bl = [[0, 3, '#D94B38'], [1, 3, '#D94B38'], [2, 3, '#F2C94C'], [3, 3, '#3F8F5A'], [0, 2, '#7CC6EC'], [3, 2, '#3F8F5A'], [1, 1, '#E86AA6'], [2, 1, '#E86AA6'], [2, 2, '#E86AA6']];
       for (const [x, y, col] of bl) { c.fillStyle = col; c.beginPath(); c.roundRect(12 + x * 12, 12 + y * 12, 11, 11, 3); c.fill(); c.lineWidth = 1.2; c.stroke(); }
+    } else if (kind === 'race') {                   // the running track with a checkered flag and the red LIVE dot
+      c.fillStyle = '#3f6e55'; c.fillRect(0, 0, S, S); c.fillStyle = '#c25a4a'; c.fillRect(0, S * 0.5, S, S * 0.32); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; for (const y of [S * 0.6, S * 0.71]) { c.beginPath(); c.moveTo(0, y); c.lineTo(S, y); c.stroke(); }
+      for (let i = 0; i < 4; i++) for (let q = 0; q < 2; q++) { c.fillStyle = (i + q) % 2 ? '#fff' : '#252A29'; c.fillRect(48 + q * 5, S * 0.5 + i * 5.8, 5, 5.8); }
+      c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.moveTo(16, 46); c.lineTo(16, 10); c.stroke(); for (let i = 0; i < 3; i++) for (let q = 0; q < 4; q++) { c.fillStyle = (i + q) % 2 ? '#fff' : '#252A29'; c.fillRect(17 + q * 5, 10 + i * 5, 5, 5); }
+      c.fillStyle = '#e5484d'; c.beginPath(); c.roundRect(40, 8, 26, 12, 6); c.fill(); c.fillStyle = '#fff'; c.font = '800 8px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LIVE', 53, 14.5);
     } else if (kind === 'coaster') {                // a coaster car cresting a red hill at dusk
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#E8743B'; c.fillRect(0, S * 0.62, S, S * 0.38); c.fillStyle = '#4f628f'; c.fillRect(0, S * 0.8, S, S * 0.2);
       c.strokeStyle = '#f6efe0'; c.lineWidth = 1.4; for (const x of [14, 30, 46, 60]) { c.beginPath(); c.moveTo(x, S); c.lineTo(x, 34 + Math.abs(x - 36) * 0.6); c.stroke(); }

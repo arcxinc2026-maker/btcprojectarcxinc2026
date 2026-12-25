@@ -45,6 +45,7 @@ const snap = (room, me) => ({ now: Date.now(), room: room.id, code: room.code, h
 const body = req => new Promise(res => { let b = ''; req.on('data', d => { b += d; if (b.length > 2000) req.destroy(); }); req.on('end', () => { try { res(JSON.parse(b || '{}')); } catch (e) { res({}); } }); req.on('error', () => res({})); });
 
 async function handle(req, res, p, send, nameOf) {
+  if (p === '/api/race/now' && req.method === 'GET') { const now = Date.now(); let racing = 0, waiting = 0; for (const r of rooms.values()) for (const q of r.players) if (!q.bot && !q.gone && now - q.seen < 15000) { if (r.startAt && now >= r.startAt && !r.done) racing++; else if (!r.done) waiting++; } send(res, 200, { racing, waiting }); return true; }
   if (!p.startsWith('/api/race/') || req.method !== 'POST') return false;
   const b = await body(req), now = Date.now();
   if (p === '/api/race/join') {
