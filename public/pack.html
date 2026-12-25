@@ -3826,5 +3826,20 @@ const EXPL = (() => {
 })();
 
 </script>
+<script id="townOffer">
+/* after a finished game: one button to Gus's town. The round just played lights that building there. */
+(() => { if (parent !== window) return;
+  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], building: [515, 476], crowd: [995, 925] };
+  const make = (id, full) => { let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const born = performance.now(), b = document.createElement('button'); b.type = 'button'; b.className = 'townB'; b.textContent = n > 0 ? 'Spend ' + n + ' slice' + (n === 1 ? '' : 's') + ' in Gus\u2019s town \u203A' : 'Visit Gus\u2019s town \u203A';
+    b.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;min-height:50px;font:800 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;background:#161b2b;color:#f6efe0;border:3px solid #161b2b;border-radius:14px;box-shadow:none;cursor:pointer';
+    b.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - born < 600) return; try { sessionStorage.setItem('gus-walk-at', JSON.stringify({ x: DOOR[id][0], y: DOOR[id][1] })); sessionStorage.setItem('gus-walk-in', JSON.stringify({ id, at: Date.now(), done: 1, full: full ? 1 : 0, d: seedOf(new Date()) })); } catch (er) {} location.href = '/town'; });
+    try { ping('townoffer'); } catch (e) {} return b; };
+  const start = () => {
+    if (window.ARCADE_PAGE) { const look = () => { const a = document.querySelector('#xAgain,#sAgain,#fAgain,#vAgain,#pAgain,#tAgain,#rAgain,#hAgain,#sFree'); if (!a) return; const row = a.closest('.row'); if (!row || row.parentNode.querySelector('.townB')) return; row.after(make(ID[a.id[0]])); }; new MutationObserver(look).observe(document.body, { childList: true, subtree: true }); look(); return; }
+    const veil = document.getElementById('veil'), tm = document.getElementById('tomorrow'); if (!veil || !tm) return; let b = null;
+    const look = () => { const r = G.run, on = !veil.hidden && veil.dataset.st === 'done' && veil.dataset.kind !== 'panel' && !!r && r.done && (r.ranked || r.crowdDay === todaySeed()); if (on === !!b) return; if (!on) { b.remove(); b = null; return; } b = make(r.crowdDay ? 'crowd' : 'building', r.cur >= 5); tm.before(b); };
+    new MutationObserver(look).observe(veil, { attributes: true, attributeFilter: ['hidden', 'data-st', 'data-kind'] }); look(); };
+  if (document.readyState === 'complete') start(); else addEventListener('load', start); })();
+</script>
 </body>
 </html>
