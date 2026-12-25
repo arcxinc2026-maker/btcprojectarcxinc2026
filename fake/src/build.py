@@ -10,7 +10,7 @@ if not LIVE:
     i=s.index('const API = {'); j=s.index('\n};',i)+3; s=s[:i]+s[j:]; s=s.replace('url(/','url(').replace('href="/bg-','href="bg-').replace('href="/is-','href="is-').replace('href="/favicon','href="favicon')
     s=re.sub(r'<link rel="canonical"[^>]*>\n?|<meta property="og:[^>]*>\n?|<meta name="twitter:[^>]*>\n?','',s)
 s+='<script>window.FAKE_ONLINE = '+('1' if LIVE else '0')+'</script>\n<script>\n'+(H/'core.js').read_text()+'</script>\n<script>\n'+(H/'client.js').read_text()+'</script>\n</body>\n</html>\n'
-if LIVE: (S/'fake.html').write_text(s)
+if LIVE: (S/'fake.html').write_text(s.replace('</title>','</title>\n<meta name="robots" content="noindex">',1))      # drop noindex once it is linked from the site
 else:
     O=H/'out'; O.mkdir(exist_ok=True); (O/'index.html').write_text(s)
     for f in S.glob('*.woff2'): shutil.copy(f,O/f.name)
