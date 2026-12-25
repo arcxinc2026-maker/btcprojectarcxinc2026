@@ -2298,6 +2298,10 @@ const HOMEPG = (() => {
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.roundRect(8, 8, 56, 56, 8); c.fill(); c.stroke();
       const bl = [[0, 3, '#D94B38'], [1, 3, '#D94B38'], [2, 3, '#F2C94C'], [3, 3, '#3F8F5A'], [0, 2, '#7CC6EC'], [3, 2, '#3F8F5A'], [1, 1, '#E86AA6'], [2, 1, '#E86AA6'], [2, 2, '#E86AA6']];
       for (const [x, y, col] of bl) { c.fillStyle = col; c.beginPath(); c.roundRect(12 + x * 12, 12 + y * 12, 11, 11, 3); c.fill(); c.lineWidth = 1.2; c.stroke(); }
+    } else if (kind === 'fake') {                   // three of the same man, and a question
+      c.fillStyle = '#d9cbb0'; c.fillRect(0, 0, S, S); c.fillStyle = '#7fa9b8'; c.fillRect(0, 0, S, S * 0.36); c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, S * 0.36); c.lineTo(S, S * 0.36); c.stroke();
+      for (const [x, fl] of [[14, 0], [36, 1], [58, 0]]) { c.save(); c.translate(x, 67); c.scale(0.62, 0.62); gus(c, 0, 0, 'stand', { fit: 'breton', flip: !!fl }); c.restore(); }
+      c.fillStyle = '#e5484d'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.arc(36, 12, 8.5, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = '800 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 36, 12.5);
     } else if (kind === 'race') {                   // the running track with a checkered flag and the red LIVE dot
       c.fillStyle = '#3f6e55'; c.fillRect(0, 0, S, S); c.fillStyle = '#c25a4a'; c.fillRect(0, S * 0.5, S, S * 0.32); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; for (const y of [S * 0.6, S * 0.71]) { c.beginPath(); c.moveTo(0, y); c.lineTo(S, y); c.stroke(); }
       for (let i = 0; i < 4; i++) for (let q = 0; q < 2; q++) { c.fillStyle = (i + q) % 2 ? '#fff' : '#252A29'; c.fillRect(48 + q * 5, S * 0.5 + i * 5.8, 5, 5.8); }
@@ -3616,8 +3620,9 @@ const EXPL = (() => {
       { id: 'pack', lab: 'Van', col: '#d9622b', at: 'the moving van', name: 'Gus Packs the Van', sub: 'Fit his things in, clear the rows', url: '/pack', file: 'town-pack.html', key: ['pack'], door: [350, 1604], hit: [255, 1420, 190, 150], pin: [350, 1400] },
       { id: 'run', lab: 'Bus', col: '#2558b8', at: 'the bus stop', name: 'Gus Runs for the Bus', sub: 'Swipe, jump and slide down the sidewalk', url: '/run', file: 'town-run.html', key: ['run', ' m'], door: [1010, 1604], hit: [870, 1410, 270, 160], pin: [1000, 1390] },
       { id: 'coaster', lab: 'Coaster', col: '#c63e43', at: 'the coaster on the river', name: 'Gus Rides the Coaster', sub: 'Tap to jump the gaps, hold to flip', url: '/coaster', file: 'town-coaster.html', key: ['coaster'], door: [905, 1664], hit: [792, 1696, 708, 172], pin: [1130, 1688] },
-      { id: 'race', lab: 'Race', col: '#2f6fde', at: 'the starting line', name: 'Gus Races for the Bus', sub: 'LIVE \u00B7 race up to 3 other players', url: '/race', file: 'town-race.html', key: ['race'], door: [520, 2088], hit: [220, 2040, 600, 330], pin: [520, 1938] }];
-    const byId = id => P.find(p => p.id === id), LOOP = ['building', 'stack', 'fly', 'hoop', 'crowd', 'pop', 'drop', 'cross', 'pack', 'run', 'coaster', 'race'].map(byId);
+      { id: 'race', lab: 'Race', col: '#2f6fde', at: 'the starting line', name: 'Gus Races for the Bus', sub: 'LIVE \u00B7 race up to 3 other players', url: '/race', file: 'town-race.html', key: ['race'], door: [520, 2088], hit: [220, 2040, 600, 330], pin: [520, 1938] },
+      { id: 'fake', lab: 'Fake Gus', col: '#8e5bc0', at: 'the Fake Gus tent', name: 'Fake Gus', sub: 'LIVE \u00B7 hide among the Guses, 2 to 8 friends', url: '/fake', file: 'fake.html', key: ['fake'], door: [1290, 2422], hit: [1190, 2236, 200, 170], pin: [1290, 2222], mp: [1330, 1985] }];
+    const byId = id => P.find(p => p.id === id), LOOP = ['building', 'stack', 'fly', 'hoop', 'crowd', 'pop', 'drop', 'cross', 'pack', 'run', 'coaster', 'race', 'fake'].map(byId);
 
     /* ---------- the coaster on the river: one track, sampled once ---------- */
     const TRACK = (() => { const segs = [[800, 1744, 872, 1744], [930, 1744, 960, 1714], [990, 1690, 1040, 1820], [1080, 1860, 1130, 1722], [1150, 1680, 1215, 1800], [1250, 1846, 1330, 1832], [1410, 1818, 1440, 1730], [1470, 1660, 1520, 1760]], pts = [];
@@ -3628,7 +3633,7 @@ const EXPL = (() => {
 
     /* ---------- where he can walk ---------- */
     const WALK = [[300, 1660, 60, 260], [30, 1912, 1440, 530], [712, 1670, 66, 122], [30, 452, 1440, 200], [650, 452, 190, 1230], [30, 1022, 1440, 196], [840, 652, 630, 370], [30, 1570, 1440, 108]];
-    const TREES = [], LAMPS = [], SOLID = [[1210, 2190, 40], [960, 2350, 44], [1290, 2390, 44], [995, 850, 58], [1315, 880, 46], [890, 935, 26], [1255, 985, 22], [880, 758, 16], [1068, 738, 26]];
+    const TREES = [], LAMPS = [], SOLID = [[1210, 2190, 40], [960, 2350, 44], [1290, 2364, 46], [995, 850, 58], [1315, 880, 46], [890, 935, 26], [1255, 985, 22], [880, 758, 16], [1068, 738, 26]];
     for (const y of [700, 800, 900, 990, 1262, 1360, 1460, 1540]) for (const x of [664, 826]) if (!(x === 826 && y < 1000)) TREES.push([x, y]);
     TREES.push([1190, 730], [1440, 740], [1185, 960], [1445, 985], [1420, 860], [1130, 700]);
     for (const [x, y] of TREES) SOLID.push([x, y, 9]);
@@ -3791,7 +3796,7 @@ const EXPL = (() => {
       // stands for the crowd
       box(g, 150, 1976, 150, 44, '#d5d8df', 4, 3); box(g, 740, 1976, 150, 44, '#d5d8df', 4, 3); for (const x0 of [150, 740]) for (let j = 0; j < 3; j++) line(g, x0 + 6, 1988 + j * 12, x0 + 144, 1988 + j * 12, '#9aa3b4', 3);
       // tents for live games still to come
-      for (const [x, y, a, b] of [[960, 2350, 'HOOPS ARENA', 'COMING SOON'], [1290, 2390, 'MORE LIVE GAMES', 'COMING SOON']]) { poly(g, [[x - 70, y], [x + 70, y], [x + 70, y - 70], [x, y - 120], [x - 70, y - 70]], '#f6efe0'); for (let i = 0; i < 4; i++) poly(g, [[x - 70 + i * 35, y], [x - 52 + i * 35, y], [x - 52 + i * 35, y - 70 - Math.min(i, 3 - i) * 12], [x - 70 + i * 35, y - 70 - Math.min(i, 3 - i) * 12]], '#e5484d'); poly(g, [[x - 16, y], [x + 16, y], [x, y - 40]], INK); box(g, x - 64, y + 6, 128, 34, '#2b3a55', 4, 2.5); word(g, a, x, y + 17, 12, '#fff', 120); word(g, b, x, y + 31, 10, YEL, 120); }
+      for (const [x, y, a, b] of [[960, 2350, 'HOOPS ARENA', 'COMING SOON']]) { poly(g, [[x - 70, y], [x + 70, y], [x + 70, y - 70], [x, y - 120], [x - 70, y - 70]], '#f6efe0'); for (let i = 0; i < 4; i++) poly(g, [[x - 70 + i * 35, y], [x - 52 + i * 35, y], [x - 52 + i * 35, y - 70 - Math.min(i, 3 - i) * 12], [x - 70 + i * 35, y - 70 - Math.min(i, 3 - i) * 12]], '#e5484d'); poly(g, [[x - 16, y], [x + 16, y], [x, y - 40]], INK); box(g, x - 64, y + 6, 128, 34, '#2b3a55', 4, 2.5); word(g, a, x, y + 17, 12, '#fff', 120); word(g, b, x, y + 31, 10, YEL, 120); }
       // string lights over the grounds
       for (const [x0, x1, yy] of [[20, 740, 1944], [760, 1480, 1944]]) { g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, yy - 40); g.quadraticCurveTo((x0 + x1) / 2, yy, x1, yy - 40); g.stroke(); for (let i = 1; i < 18; i++) { const u = i / 18, px = x0 + (x1 - x0) * u, py = (1 - u) * (1 - u) * (yy - 40) + 2 * u * (1 - u) * yy + u * u * (yy - 40); glow(g, px, py + 3, 16, '255,210,120', 0.8); disc(g, px, py + 3, 3.2, ['#ff6b5e', '#ffd84f', '#6fd08c', '#6fb8ff'][i % 4], 1); } }
     }
@@ -3810,6 +3815,12 @@ const EXPL = (() => {
       g.strokeStyle = INK; g.lineWidth = 6; g.beginPath(); g.arc(x, y - 150, R2, 0, TAU); g.stroke(); g.strokeStyle = '#f2c94c'; g.lineWidth = 3; g.stroke();
       for (let i = 0; i < 10; i++) { const a = a0 + i / 10 * TAU, px = x + Math.cos(a) * R2, py = y - 150 + Math.sin(a) * R2; line(g, x, y - 150, px, py, 'rgba(246,239,224,.7)', 2); glow(g, px, py, 14, '255,210,120', 0.6); line(g, px, py, px, py + 10, INK, 2); box(g, px - 11, py + 8, 22, 16, ['#e5484d', '#2f6fde', '#3f8f5a', '#f2c94c', '#e86aa6'][i % 5], 4, 2); }
       disc(g, x, y - 150, 9, '#e5484d', 2); box(g, x - 70, y - 6, 140, 12, '#8a5a3b', 3, 2.5);
+    }
+    function fakeTent(g, lit) {      // a purple tent full of the same man
+      if (lit) glow(g, 0, -60, 110, WARM, 0.8); poly(g, [[-74, 0], [74, 0], [74, -72], [0, -126], [-74, -72]], '#f6efe0'); for (let i = 0; i < 4; i++) poly(g, [[-74 + i * 37, 0], [-55 + i * 37, 0], [-55 + i * 37, -72 - Math.min(i, 3 - i) * 12], [-74 + i * 37, -72 - Math.min(i, 3 - i) * 12]], '#8e5bc0');
+      poly(g, [[-22, 0], [22, 0], [0, -50]], lit ? '#ffd98a' : INK); box(g, -70, -82, 140, 27, '#2b3a55', 6, 3); word(g, 'FAKE GUS', -16, -68, 16, YEL, 96); box(g, 36, -77, 30, 17, '#e5484d', 5, 2); word(g, 'LIVE', 51, -68, 9.5, '#fff');
+      for (const [x, y, f] of [[-92, 14, 0], [-62, 24, 1], [62, 24, 0], [92, 14, 1]]) { oval(g, x, y, 13, 4, 'rgba(22,27,43,.25)', 0); g.save(); g.translate(x, y); g.scale(0.74, 0.74); const k = CUR_SANTA; CUR_SANTA = false; gus(g, 0, 0, 'stand', { fit: 'breton', flip: !!f, acc: {} }); CUR_SANTA = k; g.restore(); }
+      disc(g, 62, -44, 11, '#e5484d', 2.5); word(g, '?', 62, -43.5, 15, '#fff');
     }
     function arch(g, lit, k) {      // the starting line across the walk to the pier: two posts and a checkered banner
       if (lit) glow(g, 0, -70, 110, WARM, 0.8); for (const x of [-62, 62]) { line(g, x, 0, x, -96, INK, 8); line(g, x, 0, x, -96, '#d5d8df', 4); }
@@ -4039,7 +4050,7 @@ const EXPL = (() => {
     function snowArt(g, n) { if (!n) { for (const [x, r] of [[-12, 8], [4, 11], [18, 7]]) disc(g, x, -r + 3, r, '#eef3fb'); return; } disc(g, 0, -15, 19, '#fff'); if (n > 1) disc(g, 0, -40, 14, '#fff'); if (n > 2) disc(g, 0, -60, 11, '#fff'); if (n > 3) { oval(g, 9, -58, 7, 5, '#E89C80'); disc(g, 2, -63, 1.6, INK, 0); g.strokeStyle = '#7A4A2A'; g.lineWidth = 1.8; g.beginPath(); g.arc(3, -63, 4, 0, TAU); g.stroke(); box(g, -10, -52, 20, 5, '#c63e2c', 2, 2); box(g, -11, -74, 22, 4, INK, 1, 1); box(g, -7, -86, 14, 13, INK, 1, 1); for (const y of [-42, -35]) disc(g, 1, y, 1.8, INK, 0); } }
     function bench(g, x, y) { box(g, x - 30, y - 28, 60, 9, '#a86b3f', 2); box(g, x - 32, y - 14, 64, 7, '#c08150', 2); for (const a of [-25, 25]) line(g, x + a, y - 26, x + a, y, INK, 4); }
     function post(g, x, y, a, b) { line(g, x, y, x, y - 72, INK, 8); line(g, x, y, x, y - 72, '#a86b3f', 4); poly(g, [[x - 58, y - 63], [x - 48, y - 73], [x + 16, y - 73], [x + 16, y - 53], [x - 48, y - 53]], CREAM); poly(g, [[x + 58, y - 39], [x + 48, y - 49], [x - 16, y - 49], [x - 16, y - 29], [x + 48, y - 29]], CREAM); word(g, a, x - 17, y - 62, 13, INK, 58); word(g, b, x + 17, y - 38, 13, INK, 58); }
-    STAT.push({ x: 520, y: 2078, h: 110, d: (g, t) => stamp(g, 'arch' + isLit('race') + ((t * 3 | 0) % 2), 520, 2078, 80, 112, 8, q => arch(q, isLit('race'), (t * 3 | 0) % 2)) },
+    STAT.push({ x: 1290, y: 2366, h: 150, d: g => stamp(g, 'fake' + isLit('fake'), 1290, 2366, 112, 132, 30, q => fakeTent(q, isLit('fake'))) }, { x: 520, y: 2078, h: 110, d: (g, t) => stamp(g, 'arch' + isLit('race') + ((t * 3 | 0) % 2), 520, 2078, 80, 112, 8, q => arch(q, isLit('race'), (t * 3 | 0) % 2)) },
       { x: 330, y: 1946, h: 120, d: (g, t) => stamp(g, 'gate' + ((t * 2 | 0) % 2), 330, 1946, 96, 126, 8, q => gate(q, (t * 2 | 0) % 2)) },
       { x: 700, y: 2079, h: 150, d: g => liveBadge(g, 710, 1994) },
       { x: 1210, y: 2196, h: 330, d: (g, t) => wheel(g, 1210, 2196, t) });

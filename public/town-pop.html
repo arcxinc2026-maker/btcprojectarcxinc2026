@@ -2333,6 +2333,10 @@ const HOMEPG = (() => {
       c.fillStyle = '#2B3A55'; c.fillRect(0, 0, S, S); c.fillStyle = '#f6efe0'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.roundRect(8, 8, 56, 56, 8); c.fill(); c.stroke();
       const bl = [[0, 3, '#D94B38'], [1, 3, '#D94B38'], [2, 3, '#F2C94C'], [3, 3, '#3F8F5A'], [0, 2, '#7CC6EC'], [3, 2, '#3F8F5A'], [1, 1, '#E86AA6'], [2, 1, '#E86AA6'], [2, 2, '#E86AA6']];
       for (const [x, y, col] of bl) { c.fillStyle = col; c.beginPath(); c.roundRect(12 + x * 12, 12 + y * 12, 11, 11, 3); c.fill(); c.lineWidth = 1.2; c.stroke(); }
+    } else if (kind === 'fake') {                   // three of the same man, and a question
+      c.fillStyle = '#d9cbb0'; c.fillRect(0, 0, S, S); c.fillStyle = '#7fa9b8'; c.fillRect(0, 0, S, S * 0.36); c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, S * 0.36); c.lineTo(S, S * 0.36); c.stroke();
+      for (const [x, fl] of [[14, 0], [36, 1], [58, 0]]) { c.save(); c.translate(x, 67); c.scale(0.62, 0.62); gus(c, 0, 0, 'stand', { fit: 'breton', flip: !!fl }); c.restore(); }
+      c.fillStyle = '#e5484d'; c.strokeStyle = '#252A29'; c.lineWidth = 2; c.beginPath(); c.arc(36, 12, 8.5, 0, TAU); c.fill(); c.stroke(); c.fillStyle = '#fff'; c.font = '800 13px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('?', 36, 12.5);
     } else if (kind === 'race') {                   // the running track with a checkered flag and the red LIVE dot
       c.fillStyle = '#3f6e55'; c.fillRect(0, 0, S, S); c.fillStyle = '#c25a4a'; c.fillRect(0, S * 0.5, S, S * 0.32); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 1.2; for (const y of [S * 0.6, S * 0.71]) { c.beginPath(); c.moveTo(0, y); c.lineTo(S, y); c.stroke(); }
       for (let i = 0; i < 4; i++) for (let q = 0; q < 2; q++) { c.fillStyle = (i + q) % 2 ? '#fff' : '#252A29'; c.fillRect(48 + q * 5, S * 0.5 + i * 5.8, 5, 5.8); }
