@@ -156,6 +156,10 @@ try{const c=+localStorage.getItem('gus-cross-coins')||0;if(c>0){$('slices').text
 document.querySelectorAll('[data-best]').forEach(a=>{try{const v=+localStorage.getItem(a.dataset.best)||0;if(v>0){const s=document.createElement('em');s.className='best';s.textContent='Best '+v.toLocaleString()+(a.dataset.unit||'');a.appendChild(s)}}catch(e){}});
 fetch('/api/race/now').then(r=>r.json()).then(j=>{const n=(j.racing|0)+(j.waiting|0);if(n>=2)$('racen').textContent=n+' racing now · jump in'}).catch(()=>{});
 })()</script>
+<script>(()=>{                                   // real-people counts for the stats page: the page ran, and they touched it
+const ev=async n=>{try{let k=localStorage.getItem('gus-player');if(!k){const r=await fetch('/api/player',{method:'POST'});if(!r.ok)return;const j=await r.json();k=j.id+':'+j.secret;localStorage.setItem('gus-player',k)}fetch('/api/event/'+n,{method:'POST',headers:{'x-player':k},keepalive:true}).catch(()=>{})}catch(e){}};
+ev('seen');let t=0;addEventListener('pointerdown',()=>{if(!t){t=1;ev('tap')}},{capture:true,passive:true});
+})()</script>
 <script>(()=>{                      // the front page's "Save my progress" window
   const S = window.GUSSAVE; if (!S) return;
   const $ = id => document.getElementById(id), mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
