@@ -2510,6 +2510,7 @@ const HOMEPG = (() => {
     box.appendChild(wrap);
     const bb = (id, label, a) => { const x = $(id); x.hidden = !label; x.textContent = label || ''; x.dataset.act = a || ''; };
     bb('b1', '\u2039 All games', 'dash'); bb('b2'); bb('b3');
+    if (window.__front) { $('b1').dataset.act = ''; $('b1').textContent = '\u2039 Back'; $('b1').onclick = () => { location.href = '/'; }; }
     $('veil').hidden = false;
   }
   const backLink = (label, to) => { $('card').classList.remove('arcadeLook'); const b = el('button', 'backTop', label || '\u2039 All games'); b.type = 'button'; b.addEventListener('click', () => { if (window.__front && !to) location.href = '/'; else act(to || 'dash'); }); if (window.__front && !to) b.textContent = '\u2039 Back'; $('card').classList.add('hasBack'); return b; };
@@ -2613,7 +2614,7 @@ const HOMEPG = (() => {
   }
   return { show, cities, building, leaders, cityHome, days };
 })();
-addEventListener('load', () => setTimeout(() => { const h = location.hash; if (h !== '#keys' && h !== '#leaders') return; window.__front = 1; try { if (h === '#keys') { KEYS.panel(); const bk = el('button', 'backTop', '\u2039 Back'); bk.type = 'button'; bk.onclick = () => { location.href = '/'; }; $('panel').prepend(bk); $('card').classList.add('hasBack'); const b1 = $('b1'); b1.dataset.act = ''; b1.onclick = () => { location.href = '/'; }; } else { HOMEPG.leaders(); const b1 = $('b1'); b1.dataset.act = ''; b1.textContent = '\u2039 Back'; b1.onclick = () => { location.href = '/'; }; } } catch (e) {} }, 120));      // the front page links straight to these
+addEventListener('load', () => setTimeout(() => { const h = location.hash; if (h !== '#keys' && h !== '#leaders') return; window.__front = 1; try { if (h === '#keys') { KEYS.panel(); } else HOMEPG.leaders(); } catch (e) {} }, 120));      // the front page links straight to these
 /* ================= More games: every way to play, in one place ================= */
 const MODES = (() => {
   function panel() {
@@ -2750,6 +2751,7 @@ const KEYS = (() => {
     $('cardNote').textContent = n ? 'Tap one you have to share it. Keep playing to collect them all.' : 'Finish a game to get your first keychain.';
     const b = (id, label, a) => { const x = $(id); x.hidden = !label; x.textContent = label || ''; x.dataset.act = a || ''; };
     b('b1', 'Back', 'today'); b('b2'); b('b3');
+    if (window.__front) { const bk = el('button', 'backTop', '\u2039 Back'); bk.type = 'button'; bk.onclick = () => { location.href = '/'; }; box.prepend(bk); $('card').classList.add('hasBack'); $('b1').dataset.act = ''; $('b1').onclick = () => { location.href = '/'; }; }
     $('veil').hidden = false; $('b1').focus({ preventScroll: true });
   }
   // the unlock moment: the keychain drops in on its ring and swings, with its name and how you earned it
