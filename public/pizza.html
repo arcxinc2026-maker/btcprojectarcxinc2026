@@ -1876,8 +1876,13 @@ const CHAL = (() => {
   const PRIZE = 10 * (GUS_SEASON.mult || 1), day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
   const of = d => LIST[(dn(d) > 20813 ? dn(d) * 4 + 2 : dn(d) * 3 + 1) % LIST.length], today = () => { const q = of(day()); return GUS_SEASON.tx[q.game] ? Object.assign({}, q, { txt: GUS_SEASON.tx[q.game], em: GUS_SEASON.em }) : q; }, tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
-  function check(game, v) { const t = today(); if (t.game !== game || v < t.goal || done()) return false; try { localStorage.setItem('gus-chal-' + day(), 1); } catch (e) {} return true; }   // the game adds the slices itself
-  return { today, tomorrow, done, check, PRIZE, LIST };
+  const streak = () => { let n = 0; const t = new Date(); t.setHours(12); if (!done()) t.setDate(t.getDate() - 1); try { while (n < 999 && localStorage.getItem('gus-chal-' + seedOf(t))) { n++; t.setDate(t.getDate() - 1); } } catch (e) {} return n; };      // days in a row, still alive until today ends
+  const best = () => { let b = 0; try { b = +localStorage.getItem('gus-chal-best') || 0; } catch (e) {} return Math.max(b, streak()); };
+  const goal = n => n < 7 ? [7, 'a velvet jacket for Gus'] : n < 30 ? [30, 'the gold Champion keychain'] : null;
+  function check(game, v) { const t = today(); if (t.game !== game || v < t.goal || done()) return false; try { localStorage.setItem('gus-chal-' + day(), 1); } catch (e) {}
+    const n = streak(); try { if (n > (+localStorage.getItem('gus-chal-best') || 0)) localStorage.setItem('gus-chal-best', n); if (n >= 7) { let o = null; try { o = JSON.parse(localStorage.getItem('gus-cross-owned') || 'null'); } catch (e) {} if (!Array.isArray(o)) o = ['everyday']; if (!o.includes('velvet')) { o.push('velvet'); localStorage.setItem('gus-cross-owned', JSON.stringify(o)); } } } catch (e) {}
+    return true; }   // the game adds the slices itself; a 7-day streak unlocks the velvet jacket in the town wardrobe
+  return { today, tomorrow, done, check, PRIZE, LIST, streak, best, goal };
 })();
 const labelOf = seed => { try { return new Date(Math.floor(seed / 10000), Math.floor(seed / 100) % 100 - 1, seed % 100).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return String(seed); } };
 const fmt = ms => { const t = Math.floor(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
@@ -2399,7 +2404,7 @@ const HOMEPG = (() => {
     const kb = el('button', 'keysBtn', '\u{1F511} ' + KEYS.LIST.filter(k => (store().keys || {})[k.id]).length + '/' + KEYS.LIST.length); kb.type = 'button'; kb.addEventListener('click', () => act('keys')); top.appendChild(kb);
     box.appendChild(top);
     { const ch = CHAL.today(), dn = CHAL.done(), cb = el('button', 'chalBtn' + (dn ? ' done' : '')); cb.type = 'button';
-      cb.appendChild(el('span', 'em', dn ? '\u2705' : ch.em)); const tx = el('span'); tx.appendChild(el('b', '', dn ? 'Today\u2019s challenge done!' : '\u{1F3AF} Today\u2019s challenge: ' + ch.txt)); tx.appendChild(el('small', '', dn ? 'New one tomorrow \u00B7 ' + CHAL.tomorrow().where : ch.where + ' \u00B7 +' + CHAL.PRIZE + ' \u{1F355}')); cb.appendChild(tx);
+      cb.appendChild(el('span', 'em', dn ? '\u2705' : ch.em)); const tx = el('span'); tx.appendChild(el('b', '', dn ? 'Today\u2019s challenge done!' : '\u{1F3AF} Today\u2019s challenge: ' + ch.txt)); tx.appendChild(el('small', '', (dn ? 'New one tomorrow \u00B7 ' + CHAL.tomorrow().where : ch.where + ' \u00B7 +' + CHAL.PRIZE + ' \u{1F355}') + (CHAL.streak() ? ' \u00B7 \u{1F525} ' + CHAL.streak() + '-day streak' : ''))); cb.appendChild(tx);
       cb.addEventListener('click', () => { const t = document.querySelector('button.game.' + ch.tile); if (t) t.click(); }); box.appendChild(cb); }
     const ul = el('div', 'games');
     const tile = (cls, title, sub, badge, done, onTap) => { const b = el('button', 'game ' + cls + (done ? ' done' : '')); b.type = 'button';
@@ -2620,12 +2625,14 @@ const KEYS = (() => {
     { id: 'flyer', name: 'Loop-de-Loop Gus', fit: 'jumper', bg: '#F4B6A6', prop: '\u{1F3A2}', rule: 'Land a double flip in Rides the Coaster', ok: s => !!s.arc.flyer },
     { id: 'popper', name: 'Party Gus', fit: 'summer', bg: '#F6C1D9', prop: '\u{1F388}', rule: 'Pop 6 balloons in one tap in Pops the Balloons', ok: s => !!s.arc.popper },
     { id: 'mover', name: 'Mover Gus', fit: 'weekend', bg: '#D9B48A', prop: '\u{1F4E6}', rule: 'Clear 3 lines at once in Packs the Van', ok: s => !!s.arc.mover },
+    { id: 'roll', name: 'On a Roll Gus', fit: 'velvet', bg: '#F08A5D', prop: '\u{1F525}', rule: 'Do the daily challenge 7 days in a row', ok: s => s.chal >= 7 },
+    { id: 'champ', name: 'Champion Gus', fit: 'gentleman', bg: '#E8B931', prop: '\u{1F3C6}', rule: 'Do the daily challenge 30 days in a row', ok: s => s.chal >= 30 },
     { id: 'commuter', name: 'Commuter Gus', fit: 'raincoat', bg: '#9FC3F0', prop: '\u{1F68C}', rule: 'Catch the bus in Runs for the Bus', ok: s => !!s.arc.commuter }
   ];
   const got = () => store().keys || (store().keys = {});
   function stats() {
     const st = store(), recs = Object.entries(st.hist).concat(Object.entries(st.arch));
-    const s = { full: 0, gold: 0, clean: 0, dec: 0, best: Math.max(st.bestStreak | 0, streak()), weeks: 0, secrets: 0, kinds: 0, days: 0, arc: st.arcKeys || {} };
+    const s = { full: 0, gold: 0, clean: 0, dec: 0, best: Math.max(st.bestStreak | 0, streak()), weeks: 0, secrets: 0, kinds: 0, days: 0, arc: st.arcKeys || {}, chal: (() => { try { return CHAL.best(); } catch (e) { return 0; } })() };
     const days = new Set();                           // days you finished either daily game: missing a day never takes one away
     for (const [sd, h] of Object.entries(st.hist)) if (foundIn(h) === 5) days.add(sd);
     for (const [sd, h] of Object.entries(st.crowd || {})) if (foundIn(h) === 5) { days.add(sd); s.full++; if (Math.floor(sd / 100) % 100 === 12) s.dec++; }
@@ -3826,7 +3833,7 @@ const EXPL = (() => {
 if(window.top!==window)return;
 const GAMES={xRoot:['cross','XG',G=>G.score,'Gus Crosses the Street',''],sRoot:['build','SG',G=>Math.max(0,(G.floors||[]).length-1),'Gus Builds the Building',' floors'],fRoot:['fly','FG',G=>G.score,'Gus Floats Home',''],pRoot:['pizza','PG',G=>G.score,'Gus\u2019s Pizza Drop',''],rRoot:['run','RG',G=>Math.floor(G.dist||0),'Gus Runs for the Bus',' m'],vRoot:['pack','VG',G=>G.score,'Gus Packs the Van',''],tRoot:['pop','TG',G=>G.score,'Gus Pops the Balloons',''],hRoot:['hoops','HG',G=>G.score,'Gus Shoots Hoops',''],kRoot:['coaster','KG',G=>G.score,'Gus Rides the Coaster','']};
 const CSS='#chalBan{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 40px);z-index:2147482000;background:#f2c94c;color:#161b2b;border:3px solid #161b2b;border-radius:999px;padding:6px 14px;font:800 15px "Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 3px 0 #161b2b;white-space:nowrap;pointer-events:none}'
-+'.chalBox{margin:10px 0 2px;text-align:center}.chalRes{font:800 17px/1.25 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 8px}.chalBtn{font:800 17px "Bricolage Grotesque",system-ui,sans-serif;border:3px solid #161b2b;border-radius:14px;padding:9px 16px;background:#fff;color:#161b2b;box-shadow:0 4px 0 #161b2b;cursor:pointer}'
++'.chalBox{margin:10px 0 2px;text-align:center}.chalRes{font:800 17px/1.25 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 8px}.chalStreak{font:700 13.5px/1.3 "Instrument Sans",system-ui,sans-serif;background:#ffe2c6;border:2px solid #161b2b;border-radius:12px;padding:6px 10px}.chalBtn{font:800 17px "Bricolage Grotesque",system-ui,sans-serif;border:3px solid #161b2b;border-radius:14px;padding:9px 16px;background:#fff;color:#161b2b;box-shadow:0 4px 0 #161b2b;cursor:pointer}'
 +'.chalToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#161b2b;color:#f6efe0;border-radius:12px;padding:10px 14px;font:700 14px "Instrument Sans",system-ui,sans-serif;z-index:2147483000;max-width:90vw;text-align:center}';
 function start(){
   const root=document.querySelector('body>[id$=Root]');if(!root)return setTimeout(start,200);
@@ -3845,6 +3852,7 @@ function start(){
     const sc=score(),row=again.parentElement;if(!row||!row.parentElement||row.parentElement.querySelector('.chalBox'))return;
     const box=document.createElement('div');box.className='chalBox';
     if(beat){const r=document.createElement('p');r.className='chalRes';r.textContent=sc>beat?'\u{1F389} You beat '+(by||'them')+'! '+fmt(sc)+' vs '+fmt(beat):sc===beat?'\u{1F91D} Tied with '+(by||'them')+' at '+fmt(beat):(by||'They')+' still leads: '+fmt(beat)+' vs your '+fmt(sc);box.appendChild(r);}
+    try{if(typeof CHAL!=='undefined'&&CHAL.streak&&CHAL.done()){const n=CHAL.streak(),g=CHAL.goal(n),r=document.createElement('p');r.className='chalRes chalStreak';r.textContent='\u{1F525} '+n+'-day challenge streak'+(n===7?' \u00B7 \u{1F389} Velvet jacket unlocked in town!':n===30?' \u00B7 \u{1F3C6} Champion!':'')+(g?' \u00B7 '+(g[0]-n)+' more for '+g[1]:'')+' \u00B7 Tomorrow: Gus '+CHAL.tomorrow().where;box.appendChild(r);}}catch(e){}
     if(sc>0){const b=document.createElement('button');b.type='button';b.className='chalBtn';b.textContent=beat&&sc>beat?'\u{1F3AF} Send it back':'\u{1F3AF} Challenge a friend';b.onclick=e=>{e.stopPropagation();share(sc);};box.appendChild(b);}
     if(box.childNodes.length){row.parentElement.insertBefore(box,row);let up=row,old=null;for(let i=0;i<5&&up&&!old;i++){old=up.querySelector('[id$=Share]');up=up.parentElement;}if(old&&sc>0)old.style.display='none';}
   }
@@ -3874,7 +3882,7 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);el
 <script id="townOffer">
 /* after a finished game: one button to Gus's town. The round just played lights that building there. */
 (() => { if (parent !== window) return;
-  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
+  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
   const make = (id, full) => { let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const born = performance.now(), b = document.createElement('button'); b.type = 'button'; b.className = 'townB'; b.textContent = n > 0 ? 'Spend ' + n + ' slice' + (n === 1 ? '' : 's') + ' in Gus\u2019s town \u203A' : 'Visit Gus\u2019s town \u203A';
     b.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;min-height:50px;font:800 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;background:#161b2b;color:#f6efe0;border:3px solid #161b2b;border-radius:14px;box-shadow:none;cursor:pointer';
     b.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - born < 600) return; try { sessionStorage.setItem('gus-walk-at', JSON.stringify({ x: DOOR[id][0], y: DOOR[id][1] })); sessionStorage.setItem('gus-walk-in', JSON.stringify({ id, at: Date.now(), done: 1, full: full ? 1 : 0, d: seedOf(new Date()) })); } catch (er) {} location.href = '/town'; });

@@ -49,6 +49,7 @@ h2{color:var(--cream);font:800 21px "Bricolage Grotesque",sans-serif;margin:22px
 @media (min-width:880px){.wrap{max-width:1120px;padding-left:28px;padding-right:28px}.top{margin:8px 2px 18px}.top b{font-size:26px}.split{display:grid;grid-template-columns:1.15fr 1fr;gap:30px;align-items:start}.split h2.pt{margin-top:0}.hero{padding:20px}.hero img{width:150px;height:150px}.hero h1{font-size:44px}.hero p{font-size:18px}.hero .play{font-size:30px;padding:18px}.grid{grid-template-columns:repeat(6,1fr);gap:14px}.grid .card b{font-size:15px}.grid .card span{display:block;font-size:12.5px}.duo .card b{font-size:19px}.town{padding:16px}.town img{width:120px;height:120px}.town b{font-size:26px}.town span{font-size:16px}}
 @media (min-width:600px) and (max-width:879px){.wrap{max-width:760px}.grid{grid-template-columns:repeat(4,1fr)}.hero img{width:130px;height:130px}.hero h1{font-size:40px}.duo .card img{aspect-ratio:16/10;object-fit:cover}}
 .sea{background:linear-gradient(90deg,#1d2747,#3b2a6b,#1d2747);color:#ffe066;border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 #0c1020;padding:10px 14px;margin:0 0 12px;font:800 17px/1.2 "Bricolage Grotesque",sans-serif;text-align:center;letter-spacing:.2px}.sea small{display:block;color:var(--cream);font:600 13px "Instrument Sans",sans-serif;opacity:.85;margin-top:2px}
+.stk{margin:10px 2px 0;background:#ffe2c6;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;font:700 14.5px/1.3 "Instrument Sans",sans-serif}.stk b{font:800 16px "Bricolage Grotesque",sans-serif}
 .foot{text-align:center;margin-top:22px;color:var(--cream);font:600 14px "Instrument Sans",sans-serif;opacity:.85}.foot a{text-decoration:underline;display:inline-block;padding:10px}
 </style></head><body><div class="wrap">
 <div class="top"><b>What’s Gus Up To?</b><span class="pill" id="slices" hidden>🍕 0</span></div>
@@ -56,6 +57,7 @@ h2{color:var(--cream);font:800 21px "Bricolage Grotesque",sans-serif;margin:22px
 <div class="split"><div><a class="hero" id="hero" href="/hoops#go"><span class="sign" id="hsign">TODAY’S CHALLENGE · +10 🍕</span>
 <div class="row"><img id="himg" src="/tile-hoop.png?v=2" alt=""><div><h1 id="htxt">Make 10 baskets</h1><p id="hwhere">Gus Shoots Hoops</p></div></div>
 <div class="play">▶ Tap to play</div></a>
+<div class="stk" id="stk" hidden></div>
 <div class="free">Free · no download · no sign-up · 14 games</div></div>
 <div><h2 class="pt">Play together <span class="live">LIVE</span></h2>
 <div class="duo">
@@ -93,6 +95,10 @@ const seed=d=>d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(),dn=s=>Math.
 let done=false;try{done=!!localStorage.getItem('gus-chal-'+seed(new Date()))}catch(e){}
 const $=id=>document.getElementById(id);
 if(t&&GO[t.game]){$('hero').href=GO[t.game]+'?src=front-hero#go';$('himg').src='/tile-'+TILE[t.game]+'.png?v=2';const S=GUS_SEASON,P=10*(S.mult||1);$('htxt').textContent=S.tx[t.game]||t.txt;$('hwhere').textContent='Gus '+t.where;$('hsign').textContent=done?'TODAY’S CHALLENGE · DONE ✔':(S.mult>1?S.em+' ':'')+'TODAY’S CHALLENGE · +'+P+' 🍕'}
+try{const sd=d=>localStorage.getItem('gus-chal-'+seed(d)),c=new Date();c.setHours(12);if(!done)c.setDate(c.getDate()-1);let n=0;while(n<999&&sd(c)){n++;c.setDate(c.getDate()-1)}
+const tm=new Date();tm.setHours(12);tm.setDate(tm.getDate()+1);const M=dn(seed(tm)),u=LIST[(M>20813?M*4+2:M*3+1)%LIST.length],g=n<7?[7,'a velvet jacket for Gus']:n<30?[30,'the gold Champion keychain']:null;
+if(n>0){$('stk').innerHTML='';const b=document.createElement('b');b.textContent='🔥 '+n+'-day streak';$('stk').append(b,done?' · Tomorrow: Gus '+u.where:' · play today to keep it',g?' · '+(g[0]-n)+' more for '+g[1]:'');$('stk').hidden=false}
+else if(done){$('stk').textContent='✔ Done for today · Tomorrow: Gus '+u.where;$('stk').hidden=false}}catch(e){}
 try{const S=GUS_SEASON;if(S.line){$('sea').innerHTML='';$('sea').append(S.em+' '+S.line);$('sea').hidden=false}}catch(e){}
 try{const c=+localStorage.getItem('gus-cross-coins')||0;if(c>0){$('slices').textContent='🍕 '+c;$('slices').hidden=false}}catch(e){}
 document.querySelectorAll('[data-best]').forEach(a=>{try{const v=+localStorage.getItem(a.dataset.best)||0;if(v>0){const s=document.createElement('em');s.className='best';s.textContent='Best '+v.toLocaleString()+(a.dataset.unit||'');a.appendChild(s)}}catch(e){}});
