@@ -3882,11 +3882,10 @@ const EXPL = (() => {
       if (!ready || get('gus-noads', '') || !box || box.querySelector('.adGo')) return;
       let b = null;
       adBreak({ type: 'reward', name: 'end-slices',
-        beforeReward: showAd => { if (!box.isConnected) return; b = document.createElement('button'); b.type = 'button'; b.className = 'adGo'; b.textContent = '\u25B6\uFE0E Watch a short ad: +' + REWARD + ' \u{1F355}';
-          b.style.cssText = 'display:block;width:100%;margin:8px 0 0;min-height:44px;background:#fff;color:#161b2b;border:2.5px solid #161b2b;border-radius:14px;font:800 16px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer';
-          b.onclick = () => { b.disabled = true; b.textContent = 'Loading\u2026'; showAd(); }; box.appendChild(b); ev('adoffer'); },
+        beforeReward: showAd => { if (!box.isConnected) return; b = document.createElement('button'); b.type = 'button'; b.className = 'adGo'; b.textContent = '\u25B6\uFE0E Ad for +' + REWARD + ' \u{1F355}';
+          b.onclick = () => { b.disabled = true; b.textContent = 'Loading\u2026'; showAd(); }; const cb = box.querySelector('.chalBox') || box; cb.appendChild(b); const ch = cb.querySelector('.chalBtn'); if (ch && /Challenge a friend/.test(ch.textContent)) ch.textContent = '\u{1F3AF} Challenge'; ev('adoffer'); },
         adViewed: () => { coin(REWARD); ev('adreward'); if (b) b.textContent = '\u2714 +' + REWARD + ' \u{1F355} added'; },
-        adDismissed: () => { if (b) b.textContent = 'Skipped, so no slices this time'; },
+        adDismissed: () => { if (b) b.textContent = 'Skipped'; },
         adBreakDone: () => {} });
     }
   };
@@ -3918,7 +3917,39 @@ function start(){
     try{if(typeof CHAL!=='undefined'&&CHAL.streak&&CHAL.done()){const n=CHAL.streak(),g=CHAL.goal(n),r=document.createElement('p');r.className='chalRes chalStreak';r.textContent='\u{1F525} '+n+'-day challenge streak'+(n===7?' \u00B7 \u{1F389} Velvet jacket unlocked in town!':n===30?' \u00B7 \u{1F3C6} Champion!':'')+(g?' \u00B7 '+(g[0]-n)+' more for '+g[1]:'')+' \u00B7 Tomorrow: Gus '+CHAL.tomorrow().where;box.appendChild(r);}}catch(e){}
     try{window.GUSADS&&GUSADS.offer(box)}catch(e){}
     if(sc>0){const b=document.createElement('button');b.type='button';b.className='chalBtn';b.textContent=beat&&sc>beat?'\u{1F3AF} Send it back':'\u{1F3AF} Challenge a friend';b.onclick=e=>{e.stopPropagation();share(sc);};box.appendChild(b);}
-    if(box.childNodes.length){row.parentElement.insertBefore(box,row);let up=row,old=null;for(let i=0;i<5&&up&&!old;i++){old=up.querySelector('[id$=Share]');up=up.parentElement;}if(old&&sc>0)old.style.display='none';}
+    {row.parentElement.insertBefore(box,row);let up=row,old=null;for(let i=0;i<5&&up&&!old;i++){old=up.querySelector('[id$=Share]');up=up.parentElement;}if(old&&sc>0)old.style.display='none';}
+    try{tidy(row.parentElement)}catch(e){}
+  }
+  function tidy(card){      // one calm end screen for every game: score, a big Play again, then quieter extras
+    if(!card||card.querySelector(':scope>.gusMain'))return;card.classList.add('gusEnd');
+    if(!document.getElementById('gusEndCss')){const st=document.createElement('style');st.id='gusEndCss';st.textContent=`
+.gusEnd{display:flex!important;flex-direction:column;align-items:stretch;gap:10px}
+.gusEnd>*{order:5;margin-top:0!important;margin-bottom:0!important}
+.gusEnd>.sign,.gusEnd>.big,.gusEnd>h1,.gusEnd>.sub{order:0;align-self:center}
+.gusEnd>.gusBest{order:1;text-align:center}
+.gusEnd>[id$=Post],.gusEnd>pre{display:none!important}
+.gusEnd>.gusMain{order:2;margin-top:4px!important}
+.gusEnd>.gusMain>[id$=Again]{flex:1;min-height:58px;font-size:23px}
+.gusEnd.gusEnd>.chalBox{order:3;display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;justify-content:center}
+.gusEnd.gusEnd>.chalBox>.chalRes{flex-basis:100%;margin:0!important;text-align:center;font-size:14px!important}
+.gusEnd.gusEnd .chalBtn,.gusEnd.gusEnd .adGo{flex:1 1 0;width:auto!important;margin:0!important;min-height:44px!important;padding:0 10px!important;font:700 15px/1.1 "Instrument Sans",system-ui,sans-serif!important;border-radius:12px!important;box-shadow:none!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gusEnd.gusEnd .chalBtn{background:#fff!important;color:#161b2b!important;border:2px solid #161b2b!important}
+.gusEnd.gusEnd .adGo{flex:0 1 auto;background:transparent!important;color:#161b2b!important;border:2px dashed rgba(22,27,43,.35)!important;opacity:.9}
+.gusEnd>.gusCoins{order:4;text-align:center;font-size:13px!important;opacity:.7}
+.gusEnd.gusEnd>[id$=Board]{order:6;font-size:13px!important;border:0!important;box-shadow:none!important;background:rgba(22,27,43,.05)!important;padding:8px 12px!important;border-radius:12px!important}
+.gusEnd>[id$=Board]>.br:nth-child(n+5):not(.me){display:none!important}
+.gusEnd>[id$=Board] .br{padding:2px 6px!important}
+.gusEnd>.gusLinks{order:7;display:flex;gap:4px 14px;justify-content:center;flex-wrap:wrap}
+.gusEnd.gusEnd>.gusLinks>*{margin:0!important;min-height:36px!important;padding:0 4px!important;font:700 13.5px "Instrument Sans",system-ui,sans-serif!important;background:transparent!important;color:#161b2b!important;border:0!important;box-shadow:none!important;width:auto!important;text-decoration:underline;text-underline-offset:3px;opacity:.75}
+`;document.head.appendChild(st);}
+    const kids=[...card.children],again=card.querySelector('[id$=Again]'),main=again&&again.closest('.row');
+    if(main&&main.parentElement===card)main.classList.add('gusMain');
+    if(card.querySelector('.chalBtn')){const cp=main&&main.querySelector('[id$=Copy],[id$=Share]');if(cp)cp.style.display='none';}
+    for(const k of kids){const t=k.textContent||'';if(k.tagName==='P'&&/best|record/i.test(t)&&!/\u{1F355}/u.test(t))k.classList.add('gusBest');else if(k.tagName==='P'&&/\u{1F355}/u.test(t))k.classList.add('gusCoins');}
+    const links=document.createElement('div');links.className='gusLinks';
+    for(const k of kids){if(k===main||k.classList.contains('chalBox'))continue;const isTown=k.matches('.townB,[class*=town]')||/town/i.test(k.textContent||'')&&k.tagName==='BUTTON';const isWard=k.classList.contains('row')&&k.querySelector('[id$=WardB],[id$=SpinB]');
+      if(isTown)links.appendChild(k);else if(isWard){[...k.children].forEach(x=>links.appendChild(x));k.remove();}}
+    if(links.children.length)card.appendChild(links);
   }
   function toast(t){const d=document.createElement('div');d.className='chalToast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}
   function picture(sc){return new Promise(res=>{try{const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
@@ -3974,7 +4005,7 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);el
 <script id="townOffer">
 /* after a finished game: one button to Gus's town. The round just played lights that building there. */
 (() => { if (parent !== window) return;
-  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
+  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
   const make = (id, full) => { let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const born = performance.now(), b = document.createElement('button'); b.type = 'button'; b.className = 'townB'; b.textContent = n > 0 ? 'Spend ' + n + ' slice' + (n === 1 ? '' : 's') + ' in Gus\u2019s town \u203A' : 'Visit Gus\u2019s town \u203A';
     b.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;min-height:50px;font:800 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;background:#161b2b;color:#f6efe0;border:3px solid #161b2b;border-radius:14px;box-shadow:none;cursor:pointer';
     b.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - born < 600) return; try { sessionStorage.setItem('gus-walk-at', JSON.stringify({ x: DOOR[id][0], y: DOOR[id][1] })); sessionStorage.setItem('gus-walk-in', JSON.stringify({ id, at: Date.now(), done: 1, full: full ? 1 : 0, d: seedOf(new Date()) })); } catch (er) {} location.href = '/town'; });

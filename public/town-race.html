@@ -3854,11 +3854,10 @@ const EXPL = (() => {
       if (!ready || get('gus-noads', '') || !box || box.querySelector('.adGo')) return;
       let b = null;
       adBreak({ type: 'reward', name: 'end-slices',
-        beforeReward: showAd => { if (!box.isConnected) return; b = document.createElement('button'); b.type = 'button'; b.className = 'adGo'; b.textContent = '\u25B6\uFE0E Watch a short ad: +' + REWARD + ' \u{1F355}';
-          b.style.cssText = 'display:block;width:100%;margin:8px 0 0;min-height:44px;background:#fff;color:#161b2b;border:2.5px solid #161b2b;border-radius:14px;font:800 16px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer';
-          b.onclick = () => { b.disabled = true; b.textContent = 'Loading\u2026'; showAd(); }; box.appendChild(b); ev('adoffer'); },
+        beforeReward: showAd => { if (!box.isConnected) return; b = document.createElement('button'); b.type = 'button'; b.className = 'adGo'; b.textContent = '\u25B6\uFE0E Ad for +' + REWARD + ' \u{1F355}';
+          b.onclick = () => { b.disabled = true; b.textContent = 'Loading\u2026'; showAd(); }; const cb = box.querySelector('.chalBox') || box; cb.appendChild(b); const ch = cb.querySelector('.chalBtn'); if (ch && /Challenge a friend/.test(ch.textContent)) ch.textContent = '\u{1F3AF} Challenge'; ev('adoffer'); },
         adViewed: () => { coin(REWARD); ev('adreward'); if (b) b.textContent = '\u2714 +' + REWARD + ' \u{1F355} added'; },
-        adDismissed: () => { if (b) b.textContent = 'Skipped, so no slices this time'; },
+        adDismissed: () => { if (b) b.textContent = 'Skipped'; },
         adBreakDone: () => {} });
     }
   };
