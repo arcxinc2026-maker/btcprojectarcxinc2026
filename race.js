@@ -14,18 +14,20 @@ let seq = 1;
 const code4 = () => { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += A[(Math.random() * A.length) | 0]; return s; };
 function makeRoom(priv) {
   const id = 'r' + (seq++) + Math.random().toString(36).slice(2, 6), seed = (Math.random() * 1e9) | 0;
-  const room = { id, seed, ob: track(seed), created: Date.now(), startAt: priv ? 0 : Date.now() + 8000, code: priv ? code4() : null, host: null, players: [], done: 0, firstFin: 0 };
+  const room = { id, seed, ob: track(seed), created: Date.now(), startAt: priv ? 0 : Date.now() + 5000, code: priv ? code4() : null, host: null, players: [], done: 0, firstFin: 0 };
   rooms.set(id, room); return room;
 }
 function fillBots(room) {
   const used = new Set(room.players.map(p => p.name)), fits = ['everyday', 'breton', 'raincoat', 'gardener', 'summer', 'artist'];
   while (room.players.length < 4) { const name = BOTS.find(b => !used.has(b)) || 'Bot'; used.add(name);
-    room.players.push({ pid: 'b' + Math.random().toString(36).slice(2, 8), name, fit: fits[(Math.random() * fits.length) | 0], bot: 1, skill: 0.8 + Math.random() * 0.15, x: 0, m: 0, st: 0, fin: 0, next: 0, seen: Date.now() }); }
+    room.players.push({ pid: 'b' + Math.random().toString(36).slice(2, 8), name, fit: fits[(Math.random() * fits.length) | 0], bot: 1, skill: 0.78 + Math.random() * 0.14, pace: 0.97 + Math.random() * 0.06, slack: 250 + Math.random() * 300, x: 0, m: 0, st: 0, fin: 0, next: 0, seen: Date.now() }); }
 }
 function stepBot(room, p, dt, now) {
   if (p.fin) return;
-  if (p.st > 0) { p.st -= dt; p.x += SLOW * dt; } else { p.m = Math.min(1, p.m + dt / RAMP); p.x += (VMIN + (VMAX - VMIN) * p.m) * dt; }
-  while (p.next < room.ob.length && room.ob[p.next] < p.x) { if (Math.random() > p.skill) { p.st = STUMBLE; p.m = 0; } p.next++; }
+  const hx = Math.max(0, ...room.players.filter(q => !q.bot && !q.gone).map(q => q.x)), gap = hx - p.x;   // >0: the bot is behind the leading human
+  const top = VMAX * (p.pace || 1) * (gap < -p.slack ? 1 - 0.35 * Math.min(1, (-gap - p.slack) / 800) : gap > 150 ? 1 + 0.1 * Math.min(1, (gap - 150) / 800) : 1);      // bots ease off when far ahead and push when behind, so races stay close
+  if (p.st > 0) { p.st -= dt; p.x += SLOW * dt; } else { p.m = Math.min(1, p.m + dt / RAMP); p.x += (VMIN + (top - VMIN) * p.m) * dt; }
+  while (p.next < room.ob.length && room.ob[p.next] < p.x) { if (Math.random() > p.skill) { p.st = STUMBLE; p.m *= 0.5; } p.next++; }
   if (p.x >= L) { p.x = L; p.fin = now - room.startAt; }
 }
 setInterval(() => {                           // bots run, rooms end, old rooms go
@@ -33,8 +35,9 @@ setInterval(() => {                           // bots run, rooms end, old rooms 
   for (const room of rooms.values()) {
     if (now - room.created > 10 * 60000) { rooms.delete(room.id); continue; }
     if (room.code && !room.startAt && now - room.created > 90000) room.startAt = now + 3000;
-    if (!room.startAt || now < room.startAt) continue;
-    if (room.players.length < 4 && !room.filled) { room.filled = 1; fillBots(room); }
+    if (!room.startAt) continue;
+    if (now >= room.startAt - 2500 && room.players.length < 4 && !room.filled) { room.filled = 1; fillBots(room); }      // bots line up during the countdown
+    if (now < room.startAt) continue;
     for (const p of room.players) { if (p.bot) stepBot(room, p, 0.1, now); else if (!p.fin && now - p.seen > 6000) p.gone = 1; }
     const fins = room.players.filter(p => p.fin); if (fins.length && !room.firstFin) room.firstFin = now;
     if (!room.done && (room.players.every(p => p.fin || p.gone || p.bot) && room.players.some(p => !p.bot && p.fin) || (room.firstFin && now - room.firstFin > 25000) || now - room.startAt > 120000)) room.done = now;
@@ -68,7 +71,7 @@ async function handle(req, res, p, send, nameOf) {
     if (room.startAt && now >= room.startAt && !me.fin) {
       const x = +b.x || 0, dt = Math.max(0.05, (now - me.last) / 1000), max = me.x + VMAX * dt * 1.25 + 60;      // no faster than a Gus can run
       me.x = Math.max(me.x, Math.min(x, max, L)); me.y = Math.max(0, Math.min(200, +b.y || 0)); me.st = b.st ? 1 : 0;
-      if (me.x >= L) me.fin = now - room.startAt;
+      if (me.x >= L) { const srv = now - room.startAt, cf = +b.f || 0; me.fin = cf > 0 ? Math.min(srv, Math.max(cf, srv - 600, 33500)) : srv; }      // the phone's own finish time, within reason
     }
     me.last = now; send(res, 200, snap(room, me.pid)); return true;
   }

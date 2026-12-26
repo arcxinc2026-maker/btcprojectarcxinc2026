@@ -3645,7 +3645,7 @@ const EXPL = (() => {
       RM.players = s.players.map(p => { const o = old.find(q => q.id === p.id); return Object.assign(p, { dx: o ? o.dx : p.x, vx: o && p.x > o.x ? (p.x - o.x) / Math.max(0.05, (Date.now() - (o.at || Date.now())) / 1000) : (o ? o.vx : 0), at: Date.now() }); });
       if (G.phase === 'lobby') lobbyPaint();
     }
-    function startTicks() { stopTicks(); tickT = setInterval(async () => { if (!RM || inFlight || RM.id === 'local') return; inFlight = true; try { applySnap(await post('/api/race/tick', { room: RM.id, pid: RM.pid, x: Math.round(P.x), y: Math.round(P.y), st: P.st > 0 ? 1 : 0 })); } catch (e) { if (String(e.message) === '404') { stopTicks(); lostRoom(); } } inFlight = false; }, 100); }
+    function startTicks() { stopTicks(); tickT = setInterval(async () => { if (!RM || inFlight || RM.id === 'local') return; inFlight = true; try { applySnap(await post('/api/race/tick', { room: RM.id, pid: RM.pid, x: Math.round(P.x), y: Math.round(P.y), st: P.st > 0 ? 1 : 0, f: P.fin ? Math.round(P.fin) : 0 })); } catch (e) { if (String(e.message) === '404') { stopTicks(); lostRoom(); } } inFlight = false; }, 100); }
     function stopTicks() { if (tickT) clearInterval(tickT); tickT = null; }
     function localRoom() {
       const seed = (R() * 1e9) | 0, fits = ['breton', 'raincoat', 'gardener', 'summer', 'artist'];
@@ -3657,7 +3657,7 @@ const EXPL = (() => {
       const now = Date.now(); if (now < RM.startAt) return;
       for (const p of RM.players) { if (p.me) { p.x = P.x; p.y = P.y; p.st = P.st > 0 ? 1 : 0; p.fin = P.fin; continue; } if (p.fin) continue;
         if (p.sl > 0) { p.sl -= dt; p.x += SLOW * dt; } else { p.m = Math.min(1, p.m + dt / RAMP); p.x += (VMIN + (VMAX - VMIN) * p.m) * dt; } p.st = p.sl > 0 ? 1 : 0;
-        while (p.next < RM.ob.length && RM.ob[p.next] < p.x) { if (R() > p.skill) { p.sl = STUMBLE; p.m = 0; } p.next++; }
+        while (p.next < RM.ob.length && RM.ob[p.next] < p.x) { if (R() > p.skill) { p.sl = STUMBLE; p.m *= 0.5; } p.next++; }
         if (p.x >= L) { p.x = L; p.fin = now - RM.startAt; } p.dx = p.x; }
       if (!RM.done && P.fin && (RM.players.every(p => p.fin) || now - RM.startAt - P.fin > 9000)) RM.done = 1;
     }
@@ -3684,7 +3684,7 @@ const EXPL = (() => {
       if (G.phase === 'race' && !P.fin) {
         if (P.st > 0) { P.st -= dt; P.x += SLOW * dt; } else { P.m = Math.min(1, P.m + dt / RAMP); P.x += (VMIN + (VMAX - VMIN) * P.m) * dt; }
         if (P.y > 0 || P.vy > 0) { P.vy -= GR * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.vy = 0; if (G.t - P.buf < 0.14 && P.st <= 0) { P.buf = -9; P.vy = JV; P.y = 0.02; SFX.jump(); } } }
-        for (const ox of RM.ob) { if (ox > P.x + 40) break; if (Math.abs(P.x - ox) < 26 && P.y < 34 && P.st <= 0 && !P.hit.has(ox)) { P.hit.add(ox); P.st = STUMBLE; P.m = 0; P.vy = Math.max(P.vy, 0); SFX.bump(); G.shake = 0.6; G.say = { t: G.t, txt: ['OOF!', 'OW!', 'WHOOPS!'][(R() * 3) | 0] }; } }
+        for (const ox of RM.ob) { if (ox > P.x + 40) break; if (Math.abs(P.x - ox) < 20 && P.y < 28 && P.st <= 0 && !P.hit.has(ox)) { P.hit.add(ox); P.st = STUMBLE; P.m *= 0.5; P.vy = Math.max(P.vy, 0); SFX.bump(); G.shake = 0.6; G.say = { t: G.t, txt: ['OOF!', 'OW!', 'WHOOPS!'][(R() * 3) | 0] }; } }
         if (P.x >= L) { P.x = L; P.fin = Math.max(1, sNow() - RM.startAt); G.phase = 'fin'; G.finT = G.t; SFX.fanfare(); }
         const pl = places(), me = pl.findIndex(p => p.me); if (G.lastPlace && me < G.lastPlace - 1 && G.t - P.passT > 0.6) { SFX.pass(); P.passT = G.t; G.say = { t: G.t, txt: 'PASSED!' }; } G.lastPlace = me + 1;
       }
@@ -3766,7 +3766,7 @@ const EXPL = (() => {
     addEventListener('keydown', e => { if ((e.code === 'Space' || e.code === 'ArrowUp') && !e.repeat) down(e); });
     for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
     let lastT = performance.now();
-    function loop(now) { const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now; try { update(dt); c.save(); if (G.shake) c.translate((R() - 0.5) * 12 * G.shake, (R() - 0.5) * 6 * G.shake); render(); c.restore(); } catch (e) { console.error(e); } requestAnimationFrame(loop); }
+    function loop(now) { let acc = Math.min(0.5, (now - lastT) / 1000); lastT = now; try { while (acc > 1e-4) { const h = Math.min(1 / 60, acc); update(h); acc -= h; } c.save(); if (G.shake) c.translate((R() - 0.5) * 12 * G.shake, (R() - 0.5) * 6 * G.shake); render(); c.restore(); } catch (e) { console.error(e); } requestAnimationFrame(loop); }
 
     /* ---------- screens ---------- */
     function card(html) { $q('qCard').innerHTML = html; $q('qVeil').hidden = false; $q('qHome').hidden = !LIVE; }
@@ -3799,7 +3799,7 @@ const EXPL = (() => {
     }
     setInterval(() => { if (G.phase === 'lobby') lobbyPaint(); }, 250);
     function results() {
-      if (G.phase === 'over') return; G.phase = 'over'; stopTicks();
+      if (G.phase === 'over') return; G.phase = 'over'; if (LIVE && RM && RM.id !== 'local' && P.fin) post('/api/race/tick', { room: RM.id, pid: RM.pid, x: L, y: 0, st: 0, f: Math.round(P.fin) }).catch(() => {}); stopTicks();
       const pl = places(), my = pl.findIndex(p => p.me) + 1, prize = P.fin ? [5, 3, 2, 1][my - 1] || 1 : 0; G.coins += prize; if (my === 1 && P.fin) G.wins++; save();
       card(`<div class="sign">${my === 1 ? 'YOU WON!' : 'RACE OVER'}</div><h1 style="font-size:44px">${ord(my)}</h1><div class="qList" id="qRes"></div><p style="margin:8px 0 0"><b>${prize ? '\u{1F355} +' + prize + ' slice' + (prize === 1 ? '' : 's') : 'No slices this time'}</b> \u00B7 Wins: ${G.wins} of ${G.races}</p>
         <div class="row"><button class="go" id="qAgain">Race again</button>${LIVE ? '<button id="qFriend2">Race a friend</button>' : ''}</div><div class="row"><button id="qBack" style="font-size:15px;padding:7px 16px">Menu</button></div>`);
