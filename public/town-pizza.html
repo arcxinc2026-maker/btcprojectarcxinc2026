@@ -3918,6 +3918,33 @@ function start(){
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<script id="gusSave">(()=>{                      // save codes: one short code brings back slices, streaks, keychains and the town on any browser
+  if (window.GUSSAVE) return;
+  const K = 'gus-save-code', AT = 'gus-save-at', LS = window.localStorage;
+  const get = k => { try { return LS.getItem(k); } catch (e) { return null; } };
+  const dump = () => { const o = {}; try { for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && k.startsWith('gus-') && k !== K && k !== AT) o[k] = LS.getItem(k); } } catch (e) {} return JSON.stringify(o); };
+  const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^GUS/, '').replace(/[^A-HJKMNP-Z2-9]/g, '').slice(0, 6);
+  const show = c => c ? 'GUS-' + c : '';
+  async function key() { let k = get('gus-player'); if (k) return k; const r = await fetch('/api/player', { method: 'POST' }); if (!r.ok) throw new Error('player'); const j = await r.json(); k = j.id + ':' + j.secret; try { LS.setItem('gus-player', k); } catch (e) {} return k; }
+  async function save(quiet) {
+    const k = await key(), body = JSON.stringify({ data: dump() });
+    const r = await fetch('/api/save', { method: 'PUT', headers: { 'x-player': k, 'content-type': 'application/json' }, body, keepalive: !!quiet && body.length < 60000 });
+    if (!r.ok) throw new Error('save'); const j = await r.json(); try { LS.setItem(K, j.code); LS.setItem(AT, String(Date.now())); } catch (e) {} return j.code;
+  }
+  async function restore(code) {
+    const c = norm(code); if (c.length !== 6) throw new Error('format');
+    const r = await fetch('/api/save/' + c); if (!r.ok) throw new Error(r.status === 404 ? 'notfound' : r.status === 429 ? 'slow' : 'error');
+    const j = await r.json(), o = JSON.parse(j.data);
+    for (const k of Object.keys(LS)) if (k.startsWith('gus-')) LS.removeItem(k);
+    for (const [k, v] of Object.entries(o)) if (k.startsWith('gus-')) LS.setItem(k, v);
+    LS.setItem(K, c); LS.setItem(AT, String(Date.now())); return c;
+  }
+  // once someone has a code, keep it up to date by itself: whenever they leave a page, at most once a minute
+  let last = 0; const auto = () => { if (!get(K) || Date.now() - last < 60000) return; last = Date.now(); save(true).catch(() => {}); };
+  if (window.top === window) { addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') auto(); }); addEventListener('pagehide', auto); }
+  window.GUSSAVE = { save, restore, norm, show, code: () => get(K), at: () => +get(AT) || 0, inApp: () => /Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent) };
+})();
+</script>
 <script>
 /* What Gus is wearing: one hat and one extra, bought in town, drawn on him wherever he is the player */
 const WEAR = (() => {

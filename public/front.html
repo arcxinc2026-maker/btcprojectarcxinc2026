@@ -52,6 +52,18 @@ h2{color:var(--cream);font:800 21px "Bricolage Grotesque",sans-serif;margin:22px
 .stk{margin:10px 2px 0;background:#ffe2c6;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:8px 12px;font:700 14.5px/1.3 "Instrument Sans",sans-serif}.stk b{font:800 16px "Bricolage Grotesque",sans-serif}
 h2.tw{margin-top:18px}
 .me{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.me a{background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 #0c1020;padding:13px 8px;text-align:center;font:800 17px "Bricolage Grotesque",sans-serif}
+.savebtn{display:block;width:100%;margin-top:10px;background:transparent;color:var(--cream);border:2.5px dashed rgba(246,239,224,.6);border-radius:16px;padding:12px;font:700 15px "Instrument Sans",sans-serif;cursor:pointer}
+.svNudge{display:block;width:100%;margin:16px 0 0;background:#ffe2c6;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:10px 12px;font:700 14.5px/1.3 "Instrument Sans",sans-serif;text-align:left;cursor:pointer}.svNudge[hidden]{display:none}
+#sv{position:fixed;inset:0;z-index:50;background:rgba(8,12,28,.7);display:flex;align-items:center;justify-content:center;padding:16px}#sv[hidden]{display:none}
+#svBox{position:relative;width:min(380px,100%);background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:20px;box-shadow:0 6px 0 var(--ink);padding:20px 18px 16px;font:500 15px/1.4 "Instrument Sans",sans-serif;max-height:100%;overflow:auto}
+#svBox h3{font:800 24px "Bricolage Grotesque",sans-serif;margin:0 30px 8px 0}#svBox p{margin:8px 0}
+.svX{position:absolute;top:10px;right:10px;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:#fff;font:700 16px sans-serif;cursor:pointer}
+.svCode{font:800 34px "Bricolage Grotesque",sans-serif;letter-spacing:.06em;text-align:center;background:var(--yel);border:3px solid var(--ink);border-radius:14px;padding:10px;margin:6px 0 4px;user-select:all}
+.svGo{display:block;width:100%;margin:10px 0 2px;background:var(--yel);color:var(--ink);border:3px solid var(--ink);border-radius:14px;box-shadow:0 3px 0 var(--ink);padding:11px;font:800 18px "Bricolage Grotesque",sans-serif;cursor:pointer}.svDark{background:var(--ink);color:var(--cream)}
+.svFine{font-size:13px;opacity:.75}.svHave{margin-top:12px;border-top:2px solid rgba(22,27,43,.15);padding-top:8px}.svHave summary{cursor:pointer;font-weight:700;padding:4px 0}
+.svHave input{width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border:2.5px solid var(--ink);border-radius:12px;font:800 20px "Bricolage Grotesque",sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#fff}
+.svMsg{color:#b3261e;font-weight:600;min-height:1em}.svToast{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:60;background:var(--ink);color:var(--cream);border-radius:999px;padding:10px 16px;font:700 15px "Instrument Sans",sans-serif}
+.stk a{color:var(--ink);font-weight:800;text-decoration:underline;cursor:pointer}
 .foot{text-align:center;margin-top:22px;color:var(--cream);font:600 14px "Instrument Sans",sans-serif;opacity:.85}.foot a{text-decoration:underline;display:inline-block;padding:10px}
 </style></head><body><div class="wrap">
 <div class="top"><b>What’s Gus Up To?</b><span class="pill" id="slices" hidden>🍕 0</span></div>
@@ -70,7 +82,10 @@ h2.tw{margin-top:18px}
 </div></div></div>
 <h2>All games</h2>
 <div class="grid" id="grid"><a class="card" href="/cross?src=front#go" data-best="gus-cross-best"><img src="/tile-cross.png?v=2" alt="" loading="lazy"><b>Gus Crosses the Street</b><span>Hop through traffic</span></a><a class="card" href="/coaster?src=front#go" data-best="gus-coaster-best"><img src="/tile-coaster.png?v=2" alt="" loading="lazy"><b>Gus Rides the Coaster</b><span>Jump the gaps, flip for points</span></a><a class="card" href="/hoops?src=front#go" data-best="gus-hoop-best"><img src="/tile-hoop.png?v=2" alt="" loading="lazy"><b>Gus Shoots Hoops</b><span>Flick it through the hoop</span></a><a class="card" href="/build?src=front#go" data-best="gus-stack-best" data-unit=" floors"><img src="/tile-stack.png?v=2" alt="" loading="lazy"><b>Gus Builds the Building</b><span>Stack floors as high as you can</span></a><a class="card" href="/run?src=front#go" data-best="gus-run-best" data-unit=" m"><img src="/tile-run.png?v=2" alt="" loading="lazy"><b>Gus Runs for the Bus</b><span>Swipe, jump and slide</span></a><a class="card" href="/pack?src=front#go" data-best="gus-pack-best"><img src="/tile-pack.png?v=2" alt="" loading="lazy"><b>Gus Packs the Van</b><span>Fit the blocks, clear rows</span></a><a class="card" href="/pizza?src=front#go" data-best="gus-drop-best"><img src="/tile-drop.png?v=2" alt="" loading="lazy"><b>Gus’s Pizza Drop</b><span>Match toppings, grow a pizza</span></a><a class="card" href="/pop?src=front#go" data-best="gus-pop-best"><img src="/tile-pop.png?v=2" alt="" loading="lazy"><b>Gus Pops the Balloons</b><span>Pop chains of colors</span></a><a class="card" href="/fly?src=front#go" data-best="gus-fly-best"><img src="/tile-fly.png?v=2" alt="" loading="lazy"><b>Gus Floats Home</b><span>Float over the rooftops</span></a><a class="card" href="/today?src=front"><img src="/tile-building.png?v=2" alt="" loading="lazy"><b>Gus’s Apartment</b><span>Today’s puzzle: find 5 things</span></a><a class="card" href="/city?src=front"><img src="/tile-crowd.png?v=2" alt="" loading="lazy"><b>Gus in the City</b><span>Spot Gus in the crowd</span></a><a class="card" href="/sound?src=front" data-best="gus-sound-best"><img src="/tile-sound.png?v=2" alt="" loading="lazy"><b>Which Gus?</b><span>A puzzle you listen to</span></a></div>
+<button class="svNudge" id="svNudge" type="button" hidden>📌 You’re in Instagram’s browser. Save your progress so you don’t lose it ›</button>
 <div class="me"><a href="/games#leaders">🏆 Leaderboards</a><a href="/games#keys">🔑 Keychains</a></div>
+<button class="savebtn" id="saveBtn" type="button">🔒 Save my progress</button>
+<div id="sv" hidden><div id="svBox" role="dialog" aria-modal="true"></div></div>
 <div class="foot"><a href="/games">More: daily puzzles and past days</a></div>
 </div>
 <script>const GUS_SEASON = (() => {      // the whole site follows the calendar by itself: no pushes needed when the season turns
@@ -91,6 +106,33 @@ h2.tw{margin-top:18px}
   return Object.assign({ id, line, year, tx: {} }, S[id]);
 })();
 </script>
+<script>(()=>{                      // save codes: one short code brings back slices, streaks, keychains and the town on any browser
+  if (window.GUSSAVE) return;
+  const K = 'gus-save-code', AT = 'gus-save-at', LS = window.localStorage;
+  const get = k => { try { return LS.getItem(k); } catch (e) { return null; } };
+  const dump = () => { const o = {}; try { for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && k.startsWith('gus-') && k !== K && k !== AT) o[k] = LS.getItem(k); } } catch (e) {} return JSON.stringify(o); };
+  const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^GUS/, '').replace(/[^A-HJKMNP-Z2-9]/g, '').slice(0, 6);
+  const show = c => c ? 'GUS-' + c : '';
+  async function key() { let k = get('gus-player'); if (k) return k; const r = await fetch('/api/player', { method: 'POST' }); if (!r.ok) throw new Error('player'); const j = await r.json(); k = j.id + ':' + j.secret; try { LS.setItem('gus-player', k); } catch (e) {} return k; }
+  async function save(quiet) {
+    const k = await key(), body = JSON.stringify({ data: dump() });
+    const r = await fetch('/api/save', { method: 'PUT', headers: { 'x-player': k, 'content-type': 'application/json' }, body, keepalive: !!quiet && body.length < 60000 });
+    if (!r.ok) throw new Error('save'); const j = await r.json(); try { LS.setItem(K, j.code); LS.setItem(AT, String(Date.now())); } catch (e) {} return j.code;
+  }
+  async function restore(code) {
+    const c = norm(code); if (c.length !== 6) throw new Error('format');
+    const r = await fetch('/api/save/' + c); if (!r.ok) throw new Error(r.status === 404 ? 'notfound' : r.status === 429 ? 'slow' : 'error');
+    const j = await r.json(), o = JSON.parse(j.data);
+    for (const k of Object.keys(LS)) if (k.startsWith('gus-')) LS.removeItem(k);
+    for (const [k, v] of Object.entries(o)) if (k.startsWith('gus-')) LS.setItem(k, v);
+    LS.setItem(K, c); LS.setItem(AT, String(Date.now())); return c;
+  }
+  // once someone has a code, keep it up to date by itself: whenever they leave a page, at most once a minute
+  let last = 0; const auto = () => { if (!get(K) || Date.now() - last < 60000) return; last = Date.now(); save(true).catch(() => {}); };
+  if (window.top === window) { addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') auto(); }); addEventListener('pagehide', auto); }
+  window.GUSSAVE = { save, restore, norm, show, code: () => get(K), at: () => +get(AT) || 0, inApp: () => /Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent) };
+})();
+</script>
 <script>(()=>{const LIST=[{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
     { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
     { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 1500, txt: 'Score 1,500', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }],GO={"cross": "/cross", "stack": "/build", "fly": "/fly", "drop": "/pizza", "run": "/run", "pack": "/pack", "pop": "/pop", "hoop": "/hoops", "coaster": "/coaster"},TILE={"cross": "cross", "stack": "stack", "fly": "fly", "drop": "drop", "run": "run", "pack": "pack", "pop": "pop", "hoop": "hoop", "coaster": "coaster"};
@@ -100,11 +142,58 @@ const $=id=>document.getElementById(id);
 if(t&&GO[t.game]){$('hero').href=GO[t.game]+'?src=front-hero#go';$('himg').src='/tile-'+TILE[t.game]+'.png?v=2';const S=GUS_SEASON,P=10*(S.mult||1);$('htxt').textContent=S.tx[t.game]||t.txt;$('hwhere').textContent='Gus '+t.where;$('hsign').textContent=done?'TODAY’S CHALLENGE · DONE ✔':(S.mult>1?S.em+' ':'')+'TODAY’S CHALLENGE · +'+P+' 🍕'}
 try{const sd=d=>localStorage.getItem('gus-chal-'+seed(d)),c=new Date();c.setHours(12);if(!done)c.setDate(c.getDate()-1);let n=0;while(n<999&&sd(c)){n++;c.setDate(c.getDate()-1)}
 const tm=new Date();tm.setHours(12);tm.setDate(tm.getDate()+1);const M=dn(seed(tm)),u=LIST[(M>20813?M*4+2:M*3+1)%LIST.length],g=n<7?[7,'a velvet jacket for Gus']:n<30?[30,'the gold Champion keychain']:null;
-if(n>0){$('stk').innerHTML='';const b=document.createElement('b');b.textContent='🔥 '+n+'-day streak';$('stk').append(b,done?' · Tomorrow: Gus '+u.where:' · play today to keep it',g?' · '+(g[0]-n)+' more for '+g[1]:'');$('stk').hidden=false}
+if(n>0){$('stk').innerHTML='';const b=document.createElement('b');b.textContent='🔥 '+n+'-day streak';const sv=window.GUSSAVE&&!GUSSAVE.code()&&n>=3?(()=>{const a=document.createElement('a');a.textContent='🔒 Save your streak';a.onclick=()=>window.openSave&&openSave();return a})():null;$('stk').append(b,done?' · Tomorrow: Gus '+u.where:' · play today to keep it',g?' · '+(g[0]-n)+' more for '+g[1]:'');if(sv)$('stk').append(' · ',sv);$('stk').hidden=false}
 else if(done){$('stk').textContent='✔ Done for today · Tomorrow: Gus '+u.where;$('stk').hidden=false}}catch(e){}
 try{const S=GUS_SEASON;if(S.line){$('sea').innerHTML='';$('sea').append(S.em+' '+S.line);$('sea').hidden=false}}catch(e){}
 try{const c=+localStorage.getItem('gus-cross-coins')||0;if(c>0){$('slices').textContent='🍕 '+c;$('slices').hidden=false}}catch(e){}
 document.querySelectorAll('[data-best]').forEach(a=>{try{const v=+localStorage.getItem(a.dataset.best)||0;if(v>0){const s=document.createElement('em');s.className='best';s.textContent='Best '+v.toLocaleString()+(a.dataset.unit||'');a.appendChild(s)}}catch(e){}});
 fetch('/api/race/now').then(r=>r.json()).then(j=>{const n=(j.racing|0)+(j.waiting|0);if(n>=2)$('racen').textContent=n+' racing now · jump in'}).catch(()=>{});
 })()</script>
+<script>(()=>{                      // the front page's "Save my progress" window
+  const S = window.GUSSAVE; if (!S) return;
+  const $ = id => document.getElementById(id), mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+  const btn = $('saveBtn'), ov = $('sv'), box = $('svBox');
+  const label = () => { const c = S.code(); btn.textContent = c ? '\u{1F512} Progress saved \u00B7 ' + S.show(c) : '\u{1F512} Save my progress'; };
+  const close = () => { ov.hidden = true; };
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  function view(pre) {
+    box.textContent = ''; const c = S.code();
+    const x = mk('button', 'svX', '\u2715'); x.type = 'button'; x.setAttribute('aria-label', 'Close'); x.onclick = close; box.appendChild(x);
+    box.appendChild(mk('h3', '', c ? 'Your save code' : 'Save your progress'));
+    if (c) {
+      box.appendChild(mk('div', 'svCode', S.show(c)));
+      box.appendChild(mk('p', '', 'On any phone or browser, open whatsgusupto.com, tap Save my progress and enter this code. Your slices, streak, keychains and town come with you. It updates by itself as you play.'));
+      const row = mk('div', 'svRow'), cp = mk('button', 'svGo', 'Copy my link'); cp.type = 'button';
+      cp.onclick = async () => { const link = 'https://whatsgusupto.com/?restore=' + c; try { if (navigator.share && /iPhone|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ title: 'My Gus save', url: link }); return; } await navigator.clipboard.writeText(link); cp.textContent = 'Copied \u2714'; } catch (e) { if (e && e.name === 'AbortError') return; prompt('Your link:', link); } };
+      row.appendChild(cp); box.appendChild(row);
+      box.appendChild(mk('p', 'svFine', 'Keep it to yourself: anyone with the code gets your progress.'));
+    } else {
+      box.appendChild(mk('p', '', 'Get a short code that brings back your slices, streak, keychains and town on any phone or browser. No email, no password.'));
+      const go = mk('button', 'svGo', 'Get my save code'); go.type = 'button';
+      go.onclick = async () => { go.disabled = true; go.textContent = 'Saving\u2026'; try { await S.save(); label(); view(); } catch (e) { go.disabled = false; go.textContent = 'Try again'; } };
+      box.appendChild(go);
+    }
+    const d = mk('details', 'svHave'); if (pre) d.open = true; d.appendChild(mk('summary', '', 'Have a code from another device?'));
+    const inp = mk('input'); inp.type = 'text'; inp.placeholder = 'GUS-XXXXXX'; inp.autocomplete = 'off'; inp.autocapitalize = 'characters'; inp.spellcheck = false; inp.value = pre ? S.show(S.norm(pre)) : '';
+    const use = mk('button', 'svGo svDark', 'Bring back my progress'); use.type = 'button'; const msg = mk('p', 'svMsg');
+    use.onclick = async () => {
+      const n = S.norm(inp.value); if (n.length !== 6) { msg.textContent = 'Codes look like GUS-7K2P9Q.'; return; }
+      if (n === S.code()) { msg.textContent = 'That\u2019s this device\u2019s own code.'; return; }
+      if (!confirm('This replaces the progress on this device with the progress saved under ' + S.show(n) + '. Go ahead?')) return;
+      use.disabled = true; use.textContent = 'Loading\u2026';
+      try { await S.restore(n); location.href = '/?restored=1'; }
+      catch (e) { use.disabled = false; use.textContent = 'Bring back my progress'; msg.textContent = e.message === 'notfound' ? 'No progress is saved under that code. Check it and try again.' : e.message === 'slow' ? 'Too many tries. Wait a bit and try again.' : 'That didn\u2019t work. Check your connection and try again.'; }
+    };
+    d.append(inp, use, msg); box.appendChild(d);
+    ov.hidden = false;
+  }
+  btn.onclick = () => view();
+  window.openSave = view; label();
+  const q = new URLSearchParams(location.search);
+  if (q.get('restore')) { view(q.get('restore')); try { history.replaceState(null, '', '/'); } catch (e) {} }
+  if (q.get('restored')) { const t = mk('div', 'svToast', '\u2714 Your progress is back'); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); try { history.replaceState(null, '', '/'); } catch (e) {} }
+  // a nudge where losing progress is likely: inside Instagram's browser, once there is something to lose
+  try { if (!S.code() && S.inApp() && ((+localStorage.getItem('gus-cross-coins') || 0) > 0 || Object.keys(localStorage).some(k => k.startsWith('gus-chal-2')))) { const n = $('svNudge'); n.hidden = false; n.onclick = () => view(); } } catch (e) {}
+})();
+</script>
 </body></html>

@@ -3962,10 +3962,37 @@ function start(){
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
 })();
 </script>
+<script id="gusSave">(()=>{                      // save codes: one short code brings back slices, streaks, keychains and the town on any browser
+  if (window.GUSSAVE) return;
+  const K = 'gus-save-code', AT = 'gus-save-at', LS = window.localStorage;
+  const get = k => { try { return LS.getItem(k); } catch (e) { return null; } };
+  const dump = () => { const o = {}; try { for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k && k.startsWith('gus-') && k !== K && k !== AT) o[k] = LS.getItem(k); } } catch (e) {} return JSON.stringify(o); };
+  const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^GUS/, '').replace(/[^A-HJKMNP-Z2-9]/g, '').slice(0, 6);
+  const show = c => c ? 'GUS-' + c : '';
+  async function key() { let k = get('gus-player'); if (k) return k; const r = await fetch('/api/player', { method: 'POST' }); if (!r.ok) throw new Error('player'); const j = await r.json(); k = j.id + ':' + j.secret; try { LS.setItem('gus-player', k); } catch (e) {} return k; }
+  async function save(quiet) {
+    const k = await key(), body = JSON.stringify({ data: dump() });
+    const r = await fetch('/api/save', { method: 'PUT', headers: { 'x-player': k, 'content-type': 'application/json' }, body, keepalive: !!quiet && body.length < 60000 });
+    if (!r.ok) throw new Error('save'); const j = await r.json(); try { LS.setItem(K, j.code); LS.setItem(AT, String(Date.now())); } catch (e) {} return j.code;
+  }
+  async function restore(code) {
+    const c = norm(code); if (c.length !== 6) throw new Error('format');
+    const r = await fetch('/api/save/' + c); if (!r.ok) throw new Error(r.status === 404 ? 'notfound' : r.status === 429 ? 'slow' : 'error');
+    const j = await r.json(), o = JSON.parse(j.data);
+    for (const k of Object.keys(LS)) if (k.startsWith('gus-')) LS.removeItem(k);
+    for (const [k, v] of Object.entries(o)) if (k.startsWith('gus-')) LS.setItem(k, v);
+    LS.setItem(K, c); LS.setItem(AT, String(Date.now())); return c;
+  }
+  // once someone has a code, keep it up to date by itself: whenever they leave a page, at most once a minute
+  let last = 0; const auto = () => { if (!get(K) || Date.now() - last < 60000) return; last = Date.now(); save(true).catch(() => {}); };
+  if (window.top === window) { addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') auto(); }); addEventListener('pagehide', auto); }
+  window.GUSSAVE = { save, restore, norm, show, code: () => get(K), at: () => +get(AT) || 0, inApp: () => /Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent) };
+})();
+</script>
 <script id="townOffer">
 /* after a finished game: one button to Gus's town. The round just played lights that building there. */
 (() => { if (parent !== window) return;
-  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
+  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
   const make = (id, full) => { let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const born = performance.now(), b = document.createElement('button'); b.type = 'button'; b.className = 'townB'; b.textContent = n > 0 ? 'Spend ' + n + ' slice' + (n === 1 ? '' : 's') + ' in Gus\u2019s town \u203A' : 'Visit Gus\u2019s town \u203A';
     b.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;min-height:50px;font:800 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;background:#161b2b;color:#f6efe0;border:3px solid #161b2b;border-radius:14px;box-shadow:none;cursor:pointer';
     b.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - born < 600) return; try { sessionStorage.setItem('gus-walk-at', JSON.stringify({ x: DOOR[id][0], y: DOOR[id][1] })); sessionStorage.setItem('gus-walk-in', JSON.stringify({ id, at: Date.now(), done: 1, full: full ? 1 : 0, d: seedOf(new Date()) })); } catch (er) {} location.href = '/town'; });

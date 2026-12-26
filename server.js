@@ -17,7 +17,8 @@ async function migrate() {
     create table if not exists owners (player text primary key);
     create table if not exists arcade (game text not null, player text not null, best integer not null, at bigint not null, primary key (game, player));
     create index if not exists arcade_best on arcade (game, best desc);
-    create table if not exists plays (day text not null, game text not null, player text not null, first bigint not null, primary key (day, game, player));`);
+    create table if not exists plays (day text not null, game text not null, player text not null, first bigint not null, primary key (day, game, player));
+    create table if not exists saves (code text primary key, player text unique not null, data text not null, at bigint not null);`);
 }
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 // everyone gets a nickname of their own, so nobody has to type a name to be on the board
@@ -108,7 +109,7 @@ ${days.map(d => `<tr><td>${fmtDay(d)}</td><td>${U[d] || 0}</td><td>${V[d] || 0}<
   res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' }); res.end(html);
 }
 const send = (res, code, body, type) => { res.writeHead(code, { 'content-type': type || 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' }); res.end(type ? body : JSON.stringify(body)); };
-const readBody = req => new Promise((ok, bad) => { let d = ''; req.on('data', c => { d += c; if (d.length > 20000) { bad(new Error('too big')); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { bad(e); } }); });
+const readBody = (req, max) => new Promise((ok, bad) => { let d = ''; req.on('data', c => { d += c; if (d.length > (max || 20000)) { bad(new Error('too big')); req.destroy(); } }); req.on('end', () => { try { ok(d ? JSON.parse(d) : {}); } catch (e) { bad(e); } }); });
 const int = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi ? Math.round(v) : null;
 const seedOk = s => /^\d{8}$/.test(s);
 const ARCADE = new Set(['cross', 'stack', 'fly', 'drop', 'run', 'pack', 'pop', 'hoop', 'coaster', 'sound']);
@@ -171,6 +172,12 @@ async function api(req, res, url) {
     const r = await pool.query('select game as name, (count(*) filter (where day = $1))::int as today, count(*)::int as week from plays where day >= $2 and game = any($3) and player not in (select player from owners) group by game', [today, wk, [...ARCADE]]);
     const body = { rows: r.rows }; boardCache.set('top', { at: Date.now(), body }); return send(res, 200, body);
   }
+  let sm;
+  if ((sm = /^\/api\/save\/([A-Z2-9]{6})$/.exec(p)) && method === 'GET') {          // bring back progress saved under a code
+    if (limited(req, 'restore', 40)) return send(res, 429, { error: 'slow down' });
+    const r = await pool.query('select data, at from saves where code = $1', [sm[1]]);
+    return r.rows[0] ? send(res, 200, { data: r.rows[0].data, at: +r.rows[0].at }) : send(res, 404, { error: 'code' });
+  }
   const me = await who(req);
   if (me && isOwner(req)) markOwner(me);
   if (p === '/api/me' && method === 'GET') {
@@ -180,6 +187,17 @@ async function api(req, res, url) {
   }
   if (!me) return send(res, 401, { error: 'who' });
   if (limited(req, 'w', 1500, me)) return send(res, 429, { error: 'slow down' });
+  if (p === '/api/save' && method === 'PUT') {                                        // save codes: everything the games keep in this browser, under a short code
+    let b; try { b = await readBody(req, 400000); } catch (e) { return send(res, 413, { error: 'too big' }); }
+    const data = typeof b.data === 'string' ? b.data : ''; let o = null; try { o = JSON.parse(data); } catch (e) {}
+    if (!o || typeof o !== 'object' || Array.isArray(o) || Object.keys(o).some(k => !k.startsWith('gus-') || typeof o[k] !== 'string')) return send(res, 400, { error: 'data' });
+    const old = await pool.query('select code from saves where player = $1', [me]);
+    if (old.rows[0]) { await pool.query('update saves set data = $2, at = $3 where player = $1', [me, data, Date.now()]); return send(res, 200, { code: old.rows[0].code }); }
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+    for (let i = 0; i < 8; i++) { const code = [...crypto.randomBytes(6)].map(x => A[x % A.length]).join('');
+      const r = await pool.query('insert into saves values ($1,$2,$3,$4) on conflict do nothing returning code', [code, me, data, Date.now()]); if (r.rows[0]) return send(res, 200, { code }); }
+    return send(res, 500, { error: 'code' });
+  }
   if (p === '/api/name' && method === 'PUT') {
     const b = await readBody(req), name = String(b.name || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
     if (!name || BADNAME.test(name.replace(/[\s._-]/g, ''))) return send(res, 400, { error: 'name' });
