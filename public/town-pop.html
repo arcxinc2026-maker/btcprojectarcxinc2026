@@ -3743,7 +3743,7 @@ const EXPL = (() => {
       const gp = G.dead ? 'up' : G.t - G.sad < 0.7 ? 'up' : G.t - G.cheer < 0.9 ? 'dance' : 'stand';
       c.save(); c.translate(Math.max(46, cw * 0.14), sy + Math.min(56, (ch - sy) * 0.6)); c.scale(0.95, 0.95); try { gus(c, 0, 0, gp, { fit: G.fit }); } catch (e) {} c.restore();
       // score and lives
-      if (G.phase !== 'title') { const ty = Math.max(96, ch * 0.12); c.textAlign = 'center'; c.font = '800 52px "Bricolage Grotesque",sans-serif'; c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#fff'; c.lineJoin = 'round'; c.strokeText(String(G.score), cw / 2, ty); c.fillText(String(G.score), cw / 2, ty);
+      if (G.phase !== 'title') { const ty = Math.max(118, ch * 0.12 + 22); c.textAlign = 'center'; c.font = '800 52px "Bricolage Grotesque",sans-serif'; c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#fff'; c.lineJoin = 'round'; c.strokeText(String(G.score), cw / 2, ty); c.fillText(String(G.score), cw / 2, ty);
         c.font = '800 16px "Instrument Sans",sans-serif'; c.lineWidth = 4; c.textAlign = 'left'; c.fillStyle = '#ffe27a'; c.strokeText('\u{1F451} ' + G.best, 14, ty - 12); c.fillText('\u{1F451} ' + G.best, 14, ty - 12);
         if (G.mult > 1) { const left = Math.max(0, 1 - (G.t - G.lastPop) / 1.6), mx = cw / 2, my = ty + 30, pulse = 1 + Math.max(0, 0.25 - (G.t - G.hot)) * 1.6;
           c.save(); c.translate(mx, my); c.scale(pulse, pulse); c.fillStyle = ['#fff', '#fff', '#F2C94C', '#E8743B', '#E86AA6', '#7CC6EC'][G.mult]; c.strokeStyle = INK; c.lineWidth = 5; c.textAlign = 'center'; c.font = '800 26px "Bricolage Grotesque",sans-serif';
@@ -3958,6 +3958,7 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);el
   window.GUSSAVE = { save, restore, norm, show, code: () => get(K), at: () => +get(AT) || 0, inApp: () => /Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent) };
 })();
 </script>
+<style id="gusBtns">#gusExit:not([hidden]),[id$=Snd]:not([hidden]),[id$=Home]:not([hidden]){min-height:44px!important;min-width:44px;padding:0 16px!important;font-size:15px!important;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box}</style>
 <script>
 /* What Gus is wearing: one hat and one extra, bought in town, drawn on him wherever he is the player */
 const WEAR = (() => {

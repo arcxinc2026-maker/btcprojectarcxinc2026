@@ -3782,7 +3782,7 @@ const EXPL = (() => {
         c.fillStyle = INK; c.textAlign = 'left'; c.fillText(G.say.txt, bx + 11, by + 6); c.globalAlpha = 1; }
       if (G.dead) c.restore();
       for (const p of G.bits) { const a = (G.t - p.t) / 0.9; c.globalAlpha = 1 - a; c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, 4, 0, 7); c.fill(); c.globalAlpha = 1; }
-      const ty0 = Math.max(96, ch * 0.12); c.textAlign = 'center'; c.font = '800 52px "Bricolage Grotesque",sans-serif'; c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#fff'; c.lineJoin = 'round'; c.strokeText(String(G.score), cw / 2, ty0); c.fillText(String(G.score), cw / 2, ty0);
+      const ty0 = Math.max(118, ch * 0.12 + 22); c.textAlign = 'center'; c.font = '800 52px "Bricolage Grotesque",sans-serif'; c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = '#fff'; c.lineJoin = 'round'; c.strokeText(String(G.score), cw / 2, ty0); c.fillText(String(G.score), cw / 2, ty0);
       c.font = '800 16px "Instrument Sans",sans-serif'; c.lineWidth = 4; c.textAlign = 'left'; c.fillStyle = '#ffe27a'; c.strokeText('\u{1F451} ' + G.best, 14, ty0 - 46); c.fillText('\u{1F451} ' + G.best, 14, ty0 - 46);
       c.textAlign = 'right'; c.fillStyle = '#fff'; { const hs = '\u{1F355} ' + (G.coins2 || 0) + '  \u00B7 ' + (G.pick | 0) + '/8'; c.strokeText(hs, cw - 14, ty0 - 46); c.fillText(hs, cw - 14, ty0 - 46); }
       // a gap is coming: say so plainly
@@ -3990,6 +3990,7 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);el
   window.GUSSAVE = { save, restore, norm, show, code: () => get(K), at: () => +get(AT) || 0, inApp: () => /Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent) };
 })();
 </script>
+<style id="gusBtns">#gusExit:not([hidden]),[id$=Snd]:not([hidden]),[id$=Home]:not([hidden]){min-height:44px!important;min-width:44px;padding:0 16px!important;font-size:15px!important;display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box}</style>
 <script>
 /* What Gus is wearing: one hat and one extra, bought in town, drawn on him wherever he is the player */
 const WEAR = (() => {
