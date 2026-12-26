@@ -2476,7 +2476,7 @@ const HOMEPG = (() => {
     bb('b1', '\u2039 All games', 'dash'); bb('b2'); bb('b3');
     $('veil').hidden = false;
   }
-  const backLink = (label, to) => { $('card').classList.remove('arcadeLook'); const b = el('button', 'backTop', label || '\u2039 All games'); b.type = 'button'; b.addEventListener('click', () => act(to || 'dash')); $('card').classList.add('hasBack'); return b; };
+  const backLink = (label, to) => { $('card').classList.remove('arcadeLook'); const b = el('button', 'backTop', label || '\u2039 All games'); b.type = 'button'; b.addEventListener('click', () => { if (window.__front && !to) location.href = '/'; else act(to || 'dash'); }); if (window.__front && !to) b.textContent = '\u2039 Back'; $('card').classList.add('hasBack'); return b; };
   // Gus's apartment: today's puzzle, then every past day. Only today counts for the board and the streak.
   function days() {
     const box = $('panel'), st = store(), day = todaySeed(), run = todayRun(), bd = run && run.done, lv = levelOf(day);
@@ -2577,6 +2577,7 @@ const HOMEPG = (() => {
   }
   return { show, art, cities, building, leaders, cityHome, days };
 })();
+addEventListener('load', () => setTimeout(() => { const h = location.hash; if (h !== '#keys' && h !== '#leaders') return; window.__front = 1; try { if (h === '#keys') { KEYS.panel(); const bk = el('button', 'backTop', '\u2039 Back'); bk.type = 'button'; bk.onclick = () => { location.href = '/'; }; $('panel').prepend(bk); $('card').classList.add('hasBack'); const b1 = $('b1'); b1.dataset.act = ''; b1.onclick = () => { location.href = '/'; }; } else { HOMEPG.leaders(); const b1 = $('b1'); b1.dataset.act = ''; b1.textContent = '\u2039 Back'; b1.onclick = () => { location.href = '/'; }; } } catch (e) {} }, 120));      // the front page links straight to these
 /* ================= More games: every way to play, in one place ================= */
 const MODES = (() => {
   function panel() {
