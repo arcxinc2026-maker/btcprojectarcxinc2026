@@ -276,6 +276,7 @@ const web = http.createServer(async (req, res) => {
       return await statsPage(res, req, key);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
+    if (url.pathname === '/play' || url.pathname === '/play/') { res.writeHead(302, { location: '/?src=bio', 'cache-control': 'no-store' }); return res.end(); }   // short link for the Instagram bio
     const file = url.pathname === '/games' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/sound' ? 'sound.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' || url.pathname === '/daily' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/hoops' ? 'hoops.html' : url.pathname === '/coaster' ? 'coaster.html' : url.pathname === '/race' ? 'race.html' : url.pathname === '/fake' ? 'fake.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname === '/' ? 'front.html' : url.pathname === '/town' ? 'town.html' : url.pathname.slice(1);
     const home = () => { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); res.end(); };   // a mistyped or mangled link still lands on the game
     if (url.pathname === '/town/') { res.writeHead(301, { location: '/town' + url.search }); return res.end(); }
