@@ -1892,9 +1892,9 @@ const GUS_SEASON = (() => {      // the whole site follows the calendar by itsel
   const d = new Date(), m = d.getMonth() + 1, dd = d.getDate(), y = d.getFullYear();
   const S = {
     xmas: { name: 'Christmas', em: '\u{1F384}', mult: 1 },
-    nye: { name: 'New Year week', em: '\u{1F386}', mult: 2, tx: { stack: 'Build 15 floors to see the fireworks', fly: 'Float past 15 rooftops to the party', cross: 'Make it to Joe\u2019s for the countdown', run: 'Run 800 m to the party', hoop: 'Make 10 baskets before midnight', coaster: 'Score 1,500 on the midnight ride', drop: 'Score 2,500 at the party', pack: 'Load the party van: score 300', pop: 'Pop 50 party balloons' } },
-    love: { name: 'Valentine\u2019s week', em: '\u{1F498}', mult: 1, tx: { pop: 'Pop 50 heart balloons', drop: 'Score 2,500 for your valentine', cross: 'Take flowers to Joe\u2019s Coffee' } },
-    spooky: { name: 'Halloween', em: '\u{1F383}', mult: 1, tx: { pop: 'Pop 50 spooky balloons', run: 'Run 800 m from the ghost', fly: 'Float past 15 haunted rooftops', stack: 'Build a 15-floor haunted house' } },
+    nye: { name: 'New Year week', em: '\u{1F386}', mult: 2, tx: { stack: 'Build 35 floors to see the fireworks', fly: 'Float past 25 rooftops to the party', cross: 'Make it to the Subway for the countdown', run: 'Run 1,500 m to the party', hoop: 'Make 15 baskets before midnight', coaster: 'Score 5,000 on the midnight ride', drop: 'Score 4,500 at the party', pack: 'Load the party van: score 1,000', pop: 'Pop 250 party balloons' } },
+    love: { name: 'Valentine\u2019s week', em: '\u{1F498}', mult: 1, tx: { pop: 'Pop 250 heart balloons', drop: 'Score 4,500 for your valentine', cross: 'Take flowers to the Subway' } },
+    spooky: { name: 'Halloween', em: '\u{1F383}', mult: 1, tx: { pop: 'Pop 250 spooky balloons', run: 'Run 1,500 m from the ghost', fly: 'Float past 25 haunted rooftops', stack: 'Build a 35-floor haunted house' } },
     winter: { name: 'Winter', em: '\u2744\uFE0F', mult: 1 }, spring: { name: 'Spring', em: '\u{1F337}', mult: 1 }, summer: { name: 'Summer', em: '\u2600\uFE0F', mult: 1 }, autumn: { name: 'Autumn', em: '\u{1F342}', mult: 1 }
   };
   const id = m === 12 && dd <= 26 ? 'xmas' : (m === 12 || (m === 1 && dd === 1)) ? 'nye' : m === 2 && dd >= 7 && dd <= 14 ? 'love' : m === 10 && dd >= 15 ? 'spooky' : m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
@@ -1906,9 +1906,9 @@ const GUS_SEASON = (() => {      // the whole site follows the calendar by itsel
   return Object.assign({ id, line, year, tx: {} }, S[id]);
 })();
 const CHAL = (() => {
-  const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
-    { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
-    { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 1500, txt: 'Score 1,500', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
+  const LIST = [{ game: 'stack', goal: 35, txt: 'Build 35 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 25, txt: 'Float past 25 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
+    { game: 'cross', goal: 38, txt: 'Make it to the Subway', where: 'Crosses the Street', em: '\u{1F687}', tile: 'cross' }, { game: 'run', goal: 1500, txt: 'Run 1,500 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
+    { game: 'hoop', goal: 15, txt: 'Make 15 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 5000, txt: 'Score 5,000', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 4500, txt: 'Score 4,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 1000, txt: 'Score 1,000', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 250, txt: 'Pop 250 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
   const PRIZE = 10 * (GUS_SEASON.mult || 1), day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
   const of = d => LIST[(dn(d) > 20813 ? dn(d) * 4 + 2 : dn(d) * 3 + 1) % LIST.length], today = () => { const q = of(day()); return GUS_SEASON.tx[q.game] ? Object.assign({}, q, { txt: GUS_SEASON.tx[q.game], em: GUS_SEASON.em }) : q; }, tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
@@ -3643,7 +3643,7 @@ const EXPL = (() => {
       G.ball = { x: bx, y: 70, z: 0, vx: 0, vy: 0, vz: 0, live: false, touched: false, scored: false, done: 0, gold: G.made > 4 && R() < 0.12, spin: 0 };
     }
     function reset() {
-      Object.assign(G, { phase: 'play', t: 0, t2: 0, bits: [], pops: [], score: 0, made: 0, shots: 0, lives: 3, runCoins: 0, streak: 0, bestStreak: 0, swishes: 0, cheer: 0, sad: 0, shake: 0, dead: 0, startBest: G.best, bestShown: 0, net: 0, hx: 0, taught: G.taught });
+      Object.assign(G, { phase: 'play', t: 0, t2: 0, bits: [], pops: [], score: 0, made: 0, shots: 0, lives: 3, clock: 45, runCoins: 0, streak: 0, bestStreak: 0, swishes: 0, cheer: 0, sad: 0, shake: 0, dead: 0, startBest: G.best, bestShown: 0, net: 0, hx: 0, taught: G.taught });
       $h('hHome').hidden = true; newBall(); ARC.ping();
     }
 
@@ -3651,7 +3651,7 @@ const EXPL = (() => {
     function shoot(dx, dy, speed) {                                      // a flick: direction dx/dy (dy > 0 is up), speed in screen px per second
       const b = G.ball; if (G.phase !== 'play' || !b || b.live || dy <= 0) return false;
       layout(); if (speed == null) speed = dy * 7;                       // (tests can pass a plain swipe)
-      const raw = speed / (1700 * Math.max(0.8, U)), p = Math.max(0.8, Math.min(1.22, 1 + (raw - 1) * 0.3));   // a good flick is ~1700 px/s; misses near the sweet spot are pulled in
+      const raw = speed / (1700 * Math.max(0.8, U)), p = Math.max(0.8, Math.min(1.22, 0.97 + (raw - 1) * 0.15));   // a good flick is ~1700 px/s; misses near the sweet spot are pulled in
       const vz = 620, T = ZH / vz, vy = 1560 * p;                       // a high arc that drops into the hoop
       // aim: follow the swipe line out to the hoop's height on screen, and send the ball to that spot
       const [bxs, bys] = P(b.x, b.y, 0), [, hys, hs] = P(0, HY, ZH), xs = bxs + dx / dy * (bys - hys), xw0 = (xs - CX) / (hs * U), xw = G.hx + (xw0 - G.hx) * 0.65;   // aim follows the swipe, with a little help
@@ -3661,12 +3661,12 @@ const EXPL = (() => {
     }
     function settle(b) {                                                 // the shot is over: a basket or a miss
       if (b.scored) return;
-      G.streak = 0; G.lives--; G.sad = G.t; SFX.bad(); G.shake = 0.3; G.pops.push({ txt: 'MISS', x: cw / 2, y: ch * 0.3, t: G.t, col: '#ff9b9b', big: 1 });
+      G.streak = 0; G.sad = G.t; SFX.bad(); G.shake = 0.3; G.pops.push({ txt: 'MISS', x: cw / 2, y: ch * 0.3, t: G.t, col: '#ff9b9b', big: 1 });
       if (G.lives <= 0) { G.phase = 'falling'; G.dead = G.t; setTimeout(SFX.over, 200); setTimeout(() => over(), 1500); }
     }
     function basket(b) {
       b.scored = true; G.made++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak); G.net = G.t; G.cheer = G.t;
-      const fire = G.streak > 3, swish = !b.touched, pts = (swish ? 2 : 1) * (fire ? 2 : 1); G.score += pts; if (swish) G.swishes++;
+      const fire = G.streak > 3, swish = !b.touched, pts = (swish ? 2 : 1) * (fire ? 2 : 1); G.score += pts; G.clock += (swish ? 3 : 2) * (G.made > 30 ? 0.75 : 1); if (swish) G.swishes++;
       if (swish) SFX.swish(); else SFX.rim(); if (G.streak === 3) setTimeout(SFX.combo, 150);
       const [sx, sy] = P(G.hx, HY, ZH);
       G.pops.push({ txt: (swish ? 'SWISH! ' : '') + '+' + pts, x: sx, y: sy - 40, t: G.t, col: swish ? '#9ff0b0' : '#fff', big: swish ? 1 : 0 });
@@ -3691,12 +3691,13 @@ const EXPL = (() => {
       if (!b.scored && y0 >= HY && b.y < HY && b.vy < 0 && Math.hypot(b.x - hx, b.z - ZH) < RR - BR * 0.35) basket(b);
       // the floor
       if (b.y < BR && b.vy < 0) { b.y = BR; b.vy *= -0.55; b.vx *= 0.7; b.vz *= 0.7; if (Math.abs(b.vy) > 120) SFX.bounce(); if (!b.done) b.done = G.t; }
+      if (!b.done && G.t - b.t0 > 5) b.done = G.t;
       if (!b.done && (b.z > BOARD + 200 || b.z < -200 || Math.abs(b.x) > 900 || (b.y < HY - 120 && b.vy < 0 && b.z > ZH - RR * 2))) b.done = G.t;
     }
 
     /* ---------- update ---------- */
     function update(dt) {
-      G.t += dt; G.shake = Math.max(0, G.shake - dt); if (G.phase === 'play') G.t2 = (G.t2 || 0) + dt; layout(); hoopPos();
+      G.t += dt; G.shake = Math.max(0, G.shake - dt); if (G.phase === 'play') { G.t2 = (G.t2 || 0) + dt; if (G.shots > 0) G.clock -= dt; if (G.clock <= 0 && !(G.ball && G.ball.live)) { G.clock = 0; G.phase = 'falling'; G.dead = G.t; setTimeout(SFX.over, 200); setTimeout(() => over(), 1500); } } layout(); hoopPos();
       const b = G.ball;
       if (b && b.live) { for (let k = 0; k < 4; k++) step(b, dt / 4); const [tx, ty, ts] = P(b.x, b.y, b.z); b.trail.push([tx, ty, ts]); if (b.trail.length > 10) b.trail.shift();
         if (b.done && G.t - b.done > 0.45) { b.live = false; if (G.phase === 'play') { settle(b); if (G.phase === 'play') newBall(); } } }
@@ -3760,7 +3761,7 @@ const EXPL = (() => {
       for (const p of G.bits) { const a = (G.t - p.t) / 0.8; c.globalAlpha = 1 - a; c.fillStyle = p.col; c.beginPath(); c.arc(p.x, p.y, 4, 0, 7); c.fill(); c.globalAlpha = 1; }
       if (G.phase !== 'title') { const ty = Math.max(96, ch * 0.12); c.textAlign = 'center'; c.font = '800 52px "Bricolage Grotesque",sans-serif'; c.lineWidth = 6; c.strokeStyle = INK; c.fillStyle = G.streak >= 3 ? '#ffb347' : '#fff'; c.lineJoin = 'round'; c.strokeText(String(G.score), cw / 2, ty); c.fillText(String(G.score), cw / 2, ty);
         c.font = '800 16px "Instrument Sans",sans-serif'; c.lineWidth = 4; c.textAlign = 'left'; c.fillStyle = '#ffe27a'; c.strokeText('\u{1F451} ' + G.best, 14, ty - 12); c.fillText('\u{1F451} ' + G.best, 14, ty - 12);
-        c.textAlign = 'right'; c.font = '22px sans-serif'; c.fillStyle = '#fff'; c.fillText('\u{1F3C0}'.repeat(Math.max(0, G.lives)) + '\u25CB'.repeat(Math.max(0, 3 - G.lives)), cw - 14, ty - 8);
+        c.textAlign = 'right'; c.font = '800 24px "Bricolage Grotesque",sans-serif'; c.lineWidth = 4; c.strokeStyle = 'rgba(22,27,43,.7)'; c.fillStyle = G.clock < 10 ? '#ff9b9b' : '#fff'; { const ct = '\u23F1 ' + Math.max(0, Math.ceil(G.clock)); c.strokeText(ct, cw - 14, ty - 2); c.fillText(ct, cw - 14, ty - 2); }
         if (G.streak >= 3) { c.textAlign = 'center'; c.font = '800 20px "Bricolage Grotesque",sans-serif'; c.lineWidth = 5; c.fillStyle = '#ffb347'; c.strokeText('\u{1F525} ON FIRE \u00D72', cw / 2, ty + 28); c.fillText('\u{1F525} ON FIRE \u00D72', cw / 2, ty + 28); } }
       for (const p of G.pops) { const a = (G.t - p.t) / (p.big ? 1.4 : 0.8); if (a > 1 || a < 0) continue; c.globalAlpha = Math.min(1, (1 - a) * 1.6); c.font = '800 ' + (p.big ? 26 : 22) + 'px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.fillStyle = p.col || '#fff'; c.strokeStyle = INK; c.lineWidth = 6; c.lineJoin = 'round';
         const y = p.y - a * 34; c.strokeText(p.txt, p.x, y); c.fillText(p.txt, p.x, y); c.globalAlpha = 1; }
@@ -3769,7 +3770,7 @@ const EXPL = (() => {
         const [sx, sy] = P(b.x, b.y, 0), k = (G.t * 0.8) % 1, yy = sy + 30 - k * ch * 0.22;
         c.globalAlpha = 1 - k * 0.6; c.font = '44px sans-serif'; c.textAlign = 'center'; c.fillText('\u{1F446}', sx + 10, yy + 40); c.globalAlpha = 1;
         c.font = '800 20px "Bricolage Grotesque",sans-serif'; c.lineWidth = 5; c.strokeStyle = INK; c.fillStyle = '#fff'; c.strokeText('Grab the ball and flick it up!', cw / 2, ch * 0.62); c.fillText('Grab the ball and flick it up!', cw / 2, ch * 0.62); }
-      if (G.dead) { const a = Math.min(1, (G.t - G.dead) / 0.3); c.save(); c.globalAlpha = a; c.translate(cw / 2, ch * 0.42); c.scale(0.7 + a * 0.3, 0.7 + a * 0.3); c.font = '800 40px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('Out of balls!', 0, 0); c.fillStyle = '#ffe27a'; c.fillText('Out of balls!', 0, 0); c.restore(); }
+      if (G.dead) { const a = Math.min(1, (G.t - G.dead) / 0.3); c.save(); c.globalAlpha = a; c.translate(cw / 2, ch * 0.42); c.scale(0.7 + a * 0.3, 0.7 + a * 0.3); c.font = '800 40px "Bricolage Grotesque",sans-serif'; c.textAlign = 'center'; c.lineWidth = 8; c.strokeStyle = INK; c.strokeText('Time\u2019s up!', 0, 0); c.fillStyle = '#ffe27a'; c.fillText('Time\u2019s up!', 0, 0); c.restore(); }
     }
 
     /* ---------- swiping ---------- */
@@ -3821,7 +3822,7 @@ const EXPL = (() => {
       card(`<div class="sign">GUS'S ARCADE</div><h1>Gus Shoots Hoops</h1><div style="display:flex;align-items:center;justify-content:center;gap:10px"><button id="hPrev" style="padding:6px 12px">\u2039</button><div id="hG"></div><button id="hNext" style="padding:6px 12px">\u203A</button></div>
         <p style="margin:2px 0 0;font-size:14px"><b id="hFitName"></b></p>
         <p><b>Grab the ball and flick it</b> at the hoop. A quicker flick throws farther, and the direction aims left or right.</p>
-        <p style="font-size:14px">A clean swish scores extra. Make 3 in a row and you\u2019re \u{1F525} on fire for double points. You have 3 balls, and a miss costs one.</p>
+        <p style="font-size:14px">A clean swish scores extra. Make 3 in a row and you\u2019re \u{1F525} on fire for double points. You have 45 seconds, and every basket adds time.</p>
         <div class="row"><button class="go" id="hPlay">Shoot</button><button id="hWardB" style="font-size:15px">\u{1F455} Outfits ${G.owned.length}/${Object.keys(OUTFITS).length}</button></div>
         <p style="font-size:14px;opacity:.75">${G.best ? 'Best: ' + G.best + ' \u00B7 ' : ''}\u{1F355} ${G.coins}</p><div id="hBoard" hidden></div>`);
       const show = () => { const g = $h('hG'); g.textContent = ''; g.appendChild(gusPic(G.fit, 80, 90, 0.95)); $h('hFitName').textContent = OUTFITS[G.fit]; };
@@ -3871,7 +3872,7 @@ const EXPL = (() => {
       const n = G.score, news = n >= G.best && n > 0;
       if (!again) { G.phase = 'over'; if (news) ARC.post(n); chalCheck(G.made); award(['player'].concat(G.bestStreak >= 10 ? ['baller'] : [])); }
       const share = `\u{1F3C0} I scored ${n.toLocaleString()} with Gus: ${G.made} basket${G.made === 1 ? '' : 's'}${G.bestStreak >= 3 ? ', ' + G.bestStreak + ' in a row' : ''}${news ? ' (new best!)' : ''}\nCan you beat it? whatsgusupto.com/hoops`;
-      card(`<div class="sign">OUT OF BALLS!</div><div class="big">${n.toLocaleString()}</div><p class="sub">points \u00B7 ${G.made} of ${G.shots} made${G.bestStreak >= 3 ? ' \u00B7 ' + G.bestStreak + ' in a row' : ''}</p>
+      card(`<div class="sign">TIME\u2019S UP!</div><div class="big">${n.toLocaleString()}</div><p class="sub">points \u00B7 ${G.made} of ${G.shots} made${G.bestStreak >= 3 ? ' \u00B7 ' + G.bestStreak + ' in a row' : ''}</p>
         <p style="margin:6px 0 0"><b>${news ? 'New best!' : 'Your best: ' + G.best}</b>${G.runCoins ? ' \u00B7 \u{1F355} +' + G.runCoins : ''}</p>
         <div id="hPost" style="margin:10px auto 0;max-width:210px"></div><pre id="hSh" hidden></pre><div class="row"><button class="go" id="hAgain">Play again</button><button id="hCopy">Share</button></div><div id="hBoard" hidden></div>
         <p style="font-size:14px;opacity:.75">\u{1F355} ${G.coins} to spend in town</p>

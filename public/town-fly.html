@@ -1892,9 +1892,9 @@ const GUS_SEASON = (() => {      // the whole site follows the calendar by itsel
   const d = new Date(), m = d.getMonth() + 1, dd = d.getDate(), y = d.getFullYear();
   const S = {
     xmas: { name: 'Christmas', em: '\u{1F384}', mult: 1 },
-    nye: { name: 'New Year week', em: '\u{1F386}', mult: 2, tx: { stack: 'Build 15 floors to see the fireworks', fly: 'Float past 15 rooftops to the party', cross: 'Make it to Joe\u2019s for the countdown', run: 'Run 800 m to the party', hoop: 'Make 10 baskets before midnight', coaster: 'Score 1,500 on the midnight ride', drop: 'Score 2,500 at the party', pack: 'Load the party van: score 300', pop: 'Pop 50 party balloons' } },
-    love: { name: 'Valentine\u2019s week', em: '\u{1F498}', mult: 1, tx: { pop: 'Pop 50 heart balloons', drop: 'Score 2,500 for your valentine', cross: 'Take flowers to Joe\u2019s Coffee' } },
-    spooky: { name: 'Halloween', em: '\u{1F383}', mult: 1, tx: { pop: 'Pop 50 spooky balloons', run: 'Run 800 m from the ghost', fly: 'Float past 15 haunted rooftops', stack: 'Build a 15-floor haunted house' } },
+    nye: { name: 'New Year week', em: '\u{1F386}', mult: 2, tx: { stack: 'Build 35 floors to see the fireworks', fly: 'Float past 25 rooftops to the party', cross: 'Make it to the Subway for the countdown', run: 'Run 1,500 m to the party', hoop: 'Make 15 baskets before midnight', coaster: 'Score 5,000 on the midnight ride', drop: 'Score 4,500 at the party', pack: 'Load the party van: score 1,000', pop: 'Pop 250 party balloons' } },
+    love: { name: 'Valentine\u2019s week', em: '\u{1F498}', mult: 1, tx: { pop: 'Pop 250 heart balloons', drop: 'Score 4,500 for your valentine', cross: 'Take flowers to the Subway' } },
+    spooky: { name: 'Halloween', em: '\u{1F383}', mult: 1, tx: { pop: 'Pop 250 spooky balloons', run: 'Run 1,500 m from the ghost', fly: 'Float past 25 haunted rooftops', stack: 'Build a 35-floor haunted house' } },
     winter: { name: 'Winter', em: '\u2744\uFE0F', mult: 1 }, spring: { name: 'Spring', em: '\u{1F337}', mult: 1 }, summer: { name: 'Summer', em: '\u2600\uFE0F', mult: 1 }, autumn: { name: 'Autumn', em: '\u{1F342}', mult: 1 }
   };
   const id = m === 12 && dd <= 26 ? 'xmas' : (m === 12 || (m === 1 && dd === 1)) ? 'nye' : m === 2 && dd >= 7 && dd <= 14 ? 'love' : m === 10 && dd >= 15 ? 'spooky' : m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
@@ -1906,9 +1906,9 @@ const GUS_SEASON = (() => {      // the whole site follows the calendar by itsel
   return Object.assign({ id, line, year, tx: {} }, S[id]);
 })();
 const CHAL = (() => {
-  const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
-    { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
-    { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 1500, txt: 'Score 1,500', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
+  const LIST = [{ game: 'stack', goal: 35, txt: 'Build 35 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 25, txt: 'Float past 25 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
+    { game: 'cross', goal: 38, txt: 'Make it to the Subway', where: 'Crosses the Street', em: '\u{1F687}', tile: 'cross' }, { game: 'run', goal: 1500, txt: 'Run 1,500 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
+    { game: 'hoop', goal: 15, txt: 'Make 15 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 5000, txt: 'Score 5,000', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 4500, txt: 'Score 4,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 1000, txt: 'Score 1,000', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 250, txt: 'Pop 250 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
   const PRIZE = 10 * (GUS_SEASON.mult || 1), day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
   const of = d => LIST[(dn(d) > 20813 ? dn(d) * 4 + 2 : dn(d) * 3 + 1) % LIST.length], today = () => { const q = of(day()); return GUS_SEASON.tx[q.game] ? Object.assign({}, q, { txt: GUS_SEASON.tx[q.game], em: GUS_SEASON.em }) : q; }, tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
@@ -3638,25 +3638,26 @@ const EXPL = (() => {
     const cityOf = n => CITIES[Math.floor(n / 20) % 3], nightOf = n => Math.floor(n / 60) % 2 === 1;
     let K = 1; const SX = x => (x - G.x) * K + cw * GX, SY = y => y * K + (ch - WH * K) / 2;
     function addObs(n, x) {
-      const tight = Math.min(1, n / 70), warm = Math.max(0, 1 - n / 8);              // the first few gaps are wide and near the middle, then ease into the real game
+      const tight = Math.min(1, n / 150), warm = Math.max(0, 1 - n / 20);              // the first few gaps are wide and near the middle, then ease into the real game
       const gap = 210 - tight * 52 - (n > 100 ? 6 : 0) + warm * 80, mid = warm ? (STREET - gap) / 2 + (R() - 0.5) * 120 * (1 - warm * 0.6) : 150 + R() * (STREET - 300 - gap * 0.2);
-      const top = Math.max(60, Math.min(mid, STREET - gap - 70)), city = cityOf(n);
+      const pv = G.obs[G.obs.length - 1], dmax = 90 + Math.min(130, n * 2.5); let top = Math.max(60, Math.min(mid, STREET - gap - 70)); if (pv) top = Math.max(pv.top - dmax, Math.min(pv.top + dmax, top)); const city = cityOf(n);
       const o = { n, x, w: 66 + R() * 20, top, gap, city, col: city.wall[(R() * 4) | 0], hang: ['beam', 'sign', 'basket', 'lantern'][(R() * 4) | 0], bob: n > 35 && R() < 0.35 ? (14 + R() * 18) : 0, ph: R() * 6, passed: false, wins: [] };
       for (let k = 0; k < 40; k++) o.wins.push(R());
       if (R() < 0.5 || n % 25 === 24) o.slice = { gold: n % 25 === 24, got: false };
       G.obs.push(o);
     }
     function reset() {
-      Object.assign(G, { phase: 'play', t: 0, y: 250, vy: -200, x: 0, dist: 0, obs: [], score: 0, runCoins: 0, pops: [], puffs: [], dead: null, flapT: G.t, banner: null, umb: (R() * UMB.length) | 0, shake: 0, newBest: 0, wait: 1 });
+      Object.assign(G, { phase: 'play', t: 0, y: 250, vy: -200, x: 0, dist: 0, obs: [], score: 0, runCoins: 0, pops: [], puffs: [], dead: null, flapT: G.t, banner: null, umb: (R() * UMB.length) | 0, shake: 0, newBest: 0, wait: 1, spare: 1, inv: 0 });
       for (let k = 0; k < 5; k++) addObs(k, 420 + k * 250);
       $f('fHome').hidden = true; $f('fScore').hidden = false; setScore(); ARC.ping();
     }
     function setScore() { $f('fScore').innerHTML = G.score + '<small>' + (G.best ? 'best ' + G.best : '&nbsp;') + (G.coins ? ' \u00B7 \u{1F355} ' + G.coins : '') + '</small>'; }
-    function flap() { if (G.phase !== 'play') return; G.wait = 0; G.vy = -360; G.flapT = G.t; SFX.flap(); for (let k = 0; k < 3; k++) G.puffs.push({ x: G.x - 10 + R() * 8, y: G.y + 30, vx: -60 - R() * 40, vy: 30 + R() * 40, t: G.t, r: 4 + R() * 4 }); }
+    function flap() { if (G.phase !== 'play') return; G.wait = 0; G.vy = -310; G.flapT = G.t; SFX.flap(); for (let k = 0; k < 3; k++) G.puffs.push({ x: G.x - 10 + R() * 8, y: G.y + 30, vx: -60 - R() * 40, vy: 30 + R() * 40, t: G.t, r: 4 + R() * 4 }); }
     const hitbox = () => ({ x0: G.x - 13, x1: G.x + 13, y0: G.y - 58, y1: G.y + 28 });   // the umbrella top to his shoes
     function obsGap(o) { const b = o.bob ? Math.sin(G.t * 1.6 + o.ph) * o.bob : 0; return [o.top + b, o.top + o.gap + b]; }
     function crash(why) {
-      if (G.phase !== 'play') return; G.phase = 'falling'; G.dead = { t: G.t, why }; G.vy = why === 'street' ? 0 : -180; G.shake = 0.35; SFX.bonk(); setTimeout(SFX.whoosh, 120);
+      if (G.phase !== 'play') return; if (G.inv > G.t) { if (why === 'street') { G.y = STREET - 30; G.vy = -420; } return; } if (G.spare > 0) { G.spare--; G.inv = G.t + 1.2; G.vy = why === 'street' ? -420 : -220; G.shake = 0.25; SFX.bonk(); G.banner = { txt: '\u2602\uFE0F Spare umbrella! Last one', t: G.t }; return; }      // one spare umbrella per run
+      G.phase = 'falling'; G.dead = { t: G.t, why }; G.vy = why === 'street' ? 0 : -180; G.shake = 0.35; SFX.bonk(); setTimeout(SFX.whoosh, 120);
       setTimeout(over, 1400);
     }
 
@@ -3667,7 +3668,7 @@ const EXPL = (() => {
       if (G.phase === 'play' && G.wait) { G.y = 250 + Math.sin(G.t * 2.4) * 14; G.vy = Math.cos(G.t * 2.4) * 34; G.x += 40 * dt; }   // hovers until the first tap, so nobody falls before they start
       else if (G.phase === 'play' || G.phase === 'falling') {
         const speed = G.phase === 'play' ? 165 + Math.min(85, G.score * 1.1) : 40;
-        G.x += speed * dt; G.vy = Math.min(560, G.vy + (G.phase === 'play' ? 1180 - Math.max(0, 5 - G.score) * 45 : 1400) * dt); G.y += G.vy * dt;
+        G.x += speed * dt; G.vy = Math.min(430, G.vy + (G.phase === 'play' ? 900 - Math.max(0, 5 - G.score) * 35 : 1400) * dt); G.y += G.vy * dt;
         if (G.phase === 'play') {
           if (G.y < -60) { G.y = -60; G.vy = 40; }
           if (G.y + 30 > STREET) crash('street');
@@ -3791,7 +3792,7 @@ const EXPL = (() => {
     function gearPic(kind, w, h, u) { const cv2 = document.createElement('canvas'); cv2.width = w * 2; cv2.height = h * 2; cv2.style.width = w + 'px'; cv2.style.height = h + 'px'; const gc = cv2.getContext('2d'); gc.scale(2, 2); gc.translate(w / 2, h - 32 * u); gusWithGear(gc, kind, u, 0, false, 1.3, G.fit); return cv2; }
     function drawGus() {
       const X = SX(G.x), Y = SY(G.y), tilt = G.dead ? Math.min(1.6, (G.t - G.dead.t) * 4) : Math.max(-0.35, Math.min(0.5, G.vy / 900));
-      c.save(); c.translate(X, Y); c.rotate(tilt);
+      c.save(); c.translate(X, Y); c.rotate(tilt); if (G.inv > G.t) c.globalAlpha = ((G.t * 10) | 0) % 2 ? 0.35 : 1;
       gusWithGear(c, G.gear, K, Math.max(0, 1 - (G.t - G.flapT) / 0.18), !!G.dead, G.t, G.fit);
       c.restore();
     }
@@ -3839,7 +3840,7 @@ const EXPL = (() => {
       G.phase = 'title'; G.obs = []; G.dead = null; G.score = 0; G.x = 0; $f('fScore').hidden = true;
       card(`<div class="sign">GUS'S ARCADE</div><h1>Gus Floats Home</h1><div style="display:flex;align-items:center;justify-content:center;gap:10px"><button id="fPrev" style="padding:6px 12px">\u2039</button><div id="fG"></div><button id="fNext" style="padding:6px 12px">\u203A</button></div>
         <p style="margin:2px 0 0;font-size:14px"><b id="fFitName"></b></p>
-        <p><b>Tap to lift his umbrella.</b> Float Gus over the rooftops and under the rain clouds. Grab the \u{1F355} on the way.</p>
+        <p><b>Tap to lift his umbrella.</b> Float Gus over the rooftops and under the rain clouds. Grab the \u{1F355} on the way. He has one spare umbrella.</p>
         <p style="font-size:14px;opacity:.8">New York, then Paris, then Tokyo, then through the night.</p>
         <div class="row"><button class="go" id="fPlay">Fly</button><button id="fWardB" style="font-size:15px">\u{1FA82} Gear ${G.gearOwned.length}/${Object.keys(GEAR).length}</button></div>
         <p style="font-size:14px;opacity:.75">${G.best ? 'Best: ' + G.best + ' \u00B7 ' : ''}\u{1F355} ${G.coins}</p><div id="fBoard" hidden></div>`);
