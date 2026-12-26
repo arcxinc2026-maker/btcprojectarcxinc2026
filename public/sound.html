@@ -58,7 +58,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 </head>
 <body>
 <div id="app">
-<div id="top"><a href="/games">‹ Games</a><span id="score" aria-live="polite">0</span><span id="hearts" role="img" aria-label="3 lives left"></span></div>
+<div id="top"><a href="/">‹ Games</a><span id="score" aria-live="polite">0</span><span id="hearts" role="img" aria-label="3 lives left"></span></div>
 <div id="ask">Only one Gus <span>matches the sound</span></div>
 <div id="time"><i></i></div>
 <div id="wrap"><div id="grid"></div></div>
@@ -168,7 +168,7 @@ function lose(msg,skip){G.lives--;no();hud();if(navigator.vibrate)try{navigator.
 function tap(i){if(!G.on||G.lock)return;const c=G.cells[i];if(c.el.classList.contains('bad'))return;if(i===G.R.ans){G.lock=true;G.score++;G.r++;yes();reveal();hud();$('say').textContent=['Yes!','That’s the one!','Good ears!','Got him!'][ri(4)];const g=G.id;setTimeout(()=>{if(g===G.id)next();},1150);}else{c.el.classList.add('bad','shk');lose('Not '+name(i)+'. Listen again.');}}
 function begin(){audio();G.on=true;G.id=(G.id||0)+1;G.r=0;G.score=0;G.lives=3;$('cover').hidden=true;NET.begin();next();}
 function over(){stopLoop();G.on=false;const nb=G.score>G.best;if(nb){G.best=G.score;LS.set('gus-sound-best',G.best);}NET.post(G.score);hud();const s=G.score;
- $('cover').innerHTML='<div class="card" role="dialog" aria-label="Game over"><h1>You matched</h1><div class="n">'+s+'</div><p>'+(nb&&s?'<b>New best!</b> ':G.best?'Your best is '+G.best+'. ':'')+(s<3?'Try closing your eyes for the first loop.':s<8?'Good ears. Can you get '+(s<5?5:10)+'?':'Gus is impressed.')+'</p><button type="button" class="go" id="again">Play again</button><button type="button" class="alt" id="share">Challenge a friend</button><a class="alt" href="/games">More Gus games</a></div>';$('cover').hidden=false;
+ $('cover').innerHTML='<div class="card" role="dialog" aria-label="Game over"><h1>You matched</h1><div class="n">'+s+'</div><p>'+(nb&&s?'<b>New best!</b> ':G.best?'Your best is '+G.best+'. ':'')+(s<3?'Try closing your eyes for the first loop.':s<8?'Good ears. Can you get '+(s<5?5:10)+'?':'Gus is impressed.')+'</p><button type="button" class="go" id="again">Play again</button><button type="button" class="alt" id="share">Challenge a friend</button><a class="alt" href="/">More Gus games</a></div>';$('cover').hidden=false;
  $('again').onclick=begin;$('share').onclick=async()=>{NET.ev('share');const url='https://whatsgusupto.com/sound?utm_source=share',text=s>1?'I matched '+s+' Guses by ear. Can you beat me?':'Only one Gus matches the sound. Can you tell which?';try{if(navigator.share){await navigator.share({title:'Which Gus?',text,url});return;}}catch(e){if(e&&e.name==='AbortError')return;}try{await navigator.clipboard.writeText(text+' '+url);$('share').textContent='Copied. Paste it to a friend.';}catch(e){$('share').textContent='whatsgusupto.com/sound';}};}
 function hello(){$('cover').innerHTML='<div class="card"><canvas id="pic" width="396" height="336"></canvas><h1>Sound on. Only one Gus <em>matches what you hear.</em></h1><p>Listen, then tap him.</p><button type="button" class="go" id="go">Tap to hear it</button><p class="tiny">No sound? Turn your volume up and check silent mode.</p></div>';$('go').onclick=begin;const k=$('pic').getContext('2d');k.scale(396/W,396/W);k.save();k.beginPath();k.rect(0,0,W,134);k.clip();KIND.clap.draw(k,true,'breton');k.restore();}
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else if(G.on)AC.resume();});
