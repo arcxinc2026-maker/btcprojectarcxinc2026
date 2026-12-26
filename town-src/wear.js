@@ -20,7 +20,7 @@ const WEAR = (() => {
     shades: { name: 'Sunglasses', cost: 10, d: (c, b) => { if (b) return; R(c, -0.5, -5.2, 10.5, 6.4, '#1b1e2b', 2); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(1.4, -4, 2.4, 1.7); c.beginPath(); c.moveTo(0, -3.4); c.lineTo(-8, -4); c.lineWidth = 1.7; c.stroke(); } },
     tash: { name: 'Fake moustache', cost: 10, d: (c, b) => { if (b) return; P(c, '#3a2415', () => { c.moveTo(6, 5.6); c.bezierCurveTo(1, 3.4, -3, 7, -5, 5); c.bezierCurveTo(-4, 11, 3, 11, 6, 8); c.bezierCurveTo(9, 11, 14, 10, 15, 5); c.bezierCurveTo(12, 7, 10, 4, 6, 5.6); }); } },
     phones: { name: 'Headphones', cost: 14, d: (c, b) => { c.strokeStyle = I; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 11.5, Math.PI * 1.06, Math.PI * 1.94); c.stroke(); c.strokeStyle = '#D94B38'; c.lineWidth = 2.4; c.stroke(); S(c); if (b) { R(c, -13.5, -3, 5, 9, '#D94B38', 2); R(c, 8.5, -3, 5, 9, '#D94B38', 2); } else R(c, -4, -4, 7, 9.5, '#D94B38', 2.5); } } };
-  const FITCOST = { everyday: 0, breton: 10, artist: 12, weekend: 12, raincoat: 15, gardener: 15, summer: 15, pyjamas: 15, jumper: 18, wintercoat: 20, gentleman: 25, velvet: 90 };
+  const FITCOST = { everyday: 0, breton: 10, artist: 12, weekend: 12, raincoat: 15, gardener: 15, summer: 15, pyjamas: 15, jumper: 18, wintercoat: 20, gentleman: 25, velvet: 90, gold: 0 };
   const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, W = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let cur = J('gus-acc', {});
   const put = (c, a, back) => { if (!a) return; S(c); if (a.extra && EXTRAS[a.extra]) { c.save(); EXTRAS[a.extra].d(c, back); c.restore(); } S(c); if (a.hat && HATS[a.hat]) { c.save(); HATS[a.hat].d(c, back); c.restore(); } };

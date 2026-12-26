@@ -492,7 +492,8 @@ const FIT = {
   pyjamas: { top: '#9FB8D6', bot: '#9FB8D6', shoe: '#9FB8D6', kind: 'pj', clue: 'in his blue pyjamas' },
   jumper: { top: '#B8322A', bot: '#252A29', shoe: '#6B4226', kind: 'jumper', clue: 'in his Christmas jumper' },
   velvet: { top: '#1F4D3A', bot: '#252A29', shoe: '#252A29', kind: 'velvet', clue: 'in his velvet party jacket' },
-  wintercoat: { top: '#B98A55', bot: '#252A29', shoe: '#6B4226', kind: 'wcoat', clue: 'in his camel coat and scarf' }
+  wintercoat: { top: '#B98A55', bot: '#252A29', shoe: '#6B4226', kind: 'wcoat', clue: 'in his camel coat and scarf' },
+  gold: { top: '#E8B931', bot: '#E8B931', shoe: '#252A29', kind: 'suit', clue: 'in his gold suit' }
 };
 function outfitForN(d, salt) {
   const [act, time, weather] = STORY[d], R = mulberry32(d * 131 + 7 + (salt | 0)), spring = d >= 35;

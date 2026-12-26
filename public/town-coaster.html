@@ -493,7 +493,8 @@ const FIT = {
   pyjamas: { top: '#9FB8D6', bot: '#9FB8D6', shoe: '#9FB8D6', kind: 'pj', clue: 'in his blue pyjamas' },
   jumper: { top: '#B8322A', bot: '#252A29', shoe: '#6B4226', kind: 'jumper', clue: 'in his Christmas jumper' },
   velvet: { top: '#1F4D3A', bot: '#252A29', shoe: '#252A29', kind: 'velvet', clue: 'in his velvet party jacket' },
-  wintercoat: { top: '#B98A55', bot: '#252A29', shoe: '#6B4226', kind: 'wcoat', clue: 'in his camel coat and scarf' }
+  wintercoat: { top: '#B98A55', bot: '#252A29', shoe: '#6B4226', kind: 'wcoat', clue: 'in his camel coat and scarf' },
+  gold: { top: '#E8B931', bot: '#E8B931', shoe: '#252A29', kind: 'suit', clue: 'in his gold suit' }
 };
 function outfitForN(d, salt) {
   const [act, time, weather] = STORY[d], R = mulberry32(d * 131 + 7 + (salt | 0)), spring = d >= 35;
@@ -3913,6 +3914,47 @@ const EXPL = (() => {
 </script>
 <script id="autoGo">(()=>{if(location.hash!=="#go")return;const go=()=>{const b=document.querySelector("#xPlay,#sPlay,#fPlay,#pPlay,#rPlay,#vPlay,#tPlay,#hPlay,#kPlay,#qPlay");if(b&&b.offsetParent){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}b.click()}else setTimeout(go,150)};if(document.readyState==="complete")setTimeout(go,120);else addEventListener("load",()=>setTimeout(go,120))})()</script>
 <script id="exitBtn">(()=>{if(window.top!==window)return;const b=document.createElement("a");b.href="/";b.id="gusExit";b.textContent="‹ Games";b.style.cssText="position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:2147483000;font:700 12px 'Instrument Sans',system-ui,sans-serif;background:#f6efe0;color:#161b2b;border:2.5px solid #161b2b;border-radius:999px;padding:4px 9px;box-shadow:0 2px 0 #161b2b;text-decoration:none;-webkit-tap-highlight-color:transparent";b.hidden=true;["touchstart","mousedown","pointerdown"].forEach(e=>b.addEventListener(e,ev=>ev.stopPropagation(),{passive:true}));const add=()=>{const r=document.querySelector("body>[id$=Root]");if(!r)return setTimeout(add,200);r.appendChild(b);setInterval(()=>{const h=document.querySelector("[id$=Home]:not(#gusExit)");const on=h&&h.getClientRects().length>0&&getComputedStyle(h).visibility!=="hidden";b.hidden=!!on},300)};if(document.body)add();else addEventListener("DOMContentLoaded",add)})()</script>
+<script id="gusAds">(()=>{                      // Google reward ads (AdSense H5 games): only when the server switches them on, never for Supporters, never inside the town's frames
+  if (window.top !== window || window.GUSADS) return;
+  const LS = window.localStorage, CLIENT = 'ca-pub-2715995987192330', REWARD = 15;
+  const get = (k, d) => { try { const v = LS.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+  let mock = false; try { if (new URLSearchParams(location.search).get('mockads') === '1') sessionStorage.setItem('gus-mockads', '1'); mock = !!sessionStorage.getItem('gus-mockads'); } catch (e) {}
+  window.adsbygoogle = window.adsbygoogle || [];
+  const push = o => window.adsbygoogle.push(o);
+  const adBreak = o => mock ? fake(o) : push(o);
+  function fake(o) {      // a pretend ad, for testing the flow where Google's script can't load
+    if (o.type !== 'reward') return;
+    setTimeout(() => o.beforeReward && o.beforeReward(() => { o.beforeAd && o.beforeAd(); const d = document.createElement('div'); d.textContent = 'TEST AD'; d.id = 'gusFakeAd'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483646;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font:800 28px sans-serif'; document.body.appendChild(d);
+      setTimeout(() => { d.remove(); o.adViewed && o.adViewed(); o.afterAd && o.afterAd(); o.adBreakDone && o.adBreakDone({ breakStatus: 'viewed' }); }, 1500); }), 200);
+  }
+  let ready = false;
+  function load(test) {
+    const s = document.createElement('script'); s.async = true; s.crossOrigin = 'anonymous'; s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + CLIENT;
+    s.setAttribute('data-ad-client', CLIENT); s.setAttribute('data-ad-frequency-hint', '30s'); if (test) s.setAttribute('data-adbreak-test', 'on');
+    document.head.appendChild(s); push({ preloadAdBreaks: 'on', sound: 'on' });
+  }
+  if (!get('gus-noads', '')) fetch('/api/shop').then(r => r.json()).then(s => { const m = mock ? 'mock' : s.ads; if (m === 'on' || m === 'test') load(m === 'test'); ready = m !== 'off'; }).catch(() => {});
+  async function key() { let k = get('gus-player', ''); if (k) return k; const r = await fetch('/api/player', { method: 'POST' }); const j = await r.json(); k = j.id + ':' + j.secret; try { LS.setItem('gus-player', k); } catch (e) {} return k; }
+  const ev = n => key().then(k => fetch('/api/event/' + n, { method: 'POST', headers: { 'x-player': k }, keepalive: true })).catch(() => {});
+  function coin(n) {      // slices go to the saved total and to the game that's running, so the next round doesn't write over them
+    try { LS.setItem('gus-cross-coins', String((+get('gus-cross-coins', 0) || 0) + n)); } catch (e) {}
+    for (const k of ['XG', 'SG', 'FG', 'PG', 'RG', 'VG', 'TG', 'HG', 'KG', 'QG']) { const g = window[k]; if (g && g.G && typeof g.G.coins === 'number') g.G.coins += n; }
+  }
+  window.GUSADS = {
+    offer(box) {
+      if (!ready || get('gus-noads', '') || !box || box.querySelector('.adGo')) return;
+      let b = null;
+      adBreak({ type: 'reward', name: 'end-slices',
+        beforeReward: showAd => { if (!box.isConnected) return; b = document.createElement('button'); b.type = 'button'; b.className = 'adGo'; b.textContent = '\u25B6\uFE0E Watch a short ad: +' + REWARD + ' \u{1F355}';
+          b.style.cssText = 'display:block;width:100%;margin:8px 0 0;min-height:44px;background:#fff;color:#161b2b;border:2.5px solid #161b2b;border-radius:14px;font:800 16px "Bricolage Grotesque",system-ui,sans-serif;cursor:pointer';
+          b.onclick = () => { b.disabled = true; b.textContent = 'Loading\u2026'; showAd(); }; box.appendChild(b); ev('adoffer'); },
+        adViewed: () => { coin(REWARD); ev('adreward'); if (b) b.textContent = '\u2714 +' + REWARD + ' \u{1F355} added'; },
+        adDismissed: () => { if (b) b.textContent = 'Skipped, so no slices this time'; },
+        adBreakDone: () => {} });
+    }
+  };
+})();
+</script>
 <script id="chal">(()=>{                      // "Beat my score" links: a challenge button on every end card, and a banner for whoever opens the link
 if(window.top!==window)return;
 const GAMES={xRoot:['cross','XG',G=>G.score,'Gus Crosses the Street',''],sRoot:['build','SG',G=>Math.max(0,(G.floors||[]).length-1),'Gus Builds the Building',' floors'],fRoot:['fly','FG',G=>G.score,'Gus Floats Home',''],pRoot:['pizza','PG',G=>G.score,'Gus\u2019s Pizza Drop',''],rRoot:['run','RG',G=>Math.floor(G.dist||0),'Gus Runs for the Bus',' m'],vRoot:['pack','VG',G=>G.score,'Gus Packs the Van',''],tRoot:['pop','TG',G=>G.score,'Gus Pops the Balloons',''],hRoot:['hoops','HG',G=>G.score,'Gus Shoots Hoops',''],kRoot:['coaster','KG',G=>G.score,'Gus Rides the Coaster','']};
@@ -3937,6 +3979,7 @@ function start(){
     const box=document.createElement('div');box.className='chalBox';
     if(beat){const r=document.createElement('p');r.className='chalRes';r.textContent=sc>beat?'\u{1F389} You beat '+(by||'them')+'! '+fmt(sc)+' vs '+fmt(beat):sc===beat?'\u{1F91D} Tied with '+(by||'them')+' at '+fmt(beat):(by||'They')+' still leads: '+fmt(beat)+' vs your '+fmt(sc);box.appendChild(r);}
     try{if(typeof CHAL!=='undefined'&&CHAL.streak&&CHAL.done()){const n=CHAL.streak(),g=CHAL.goal(n),r=document.createElement('p');r.className='chalRes chalStreak';r.textContent='\u{1F525} '+n+'-day challenge streak'+(n===7?' \u00B7 \u{1F389} Velvet jacket unlocked in town!':n===30?' \u00B7 \u{1F3C6} Champion!':'')+(g?' \u00B7 '+(g[0]-n)+' more for '+g[1]:'')+' \u00B7 Tomorrow: Gus '+CHAL.tomorrow().where;box.appendChild(r);}}catch(e){}
+    try{window.GUSADS&&GUSADS.offer(box)}catch(e){}
     if(sc>0){const b=document.createElement('button');b.type='button';b.className='chalBtn';b.textContent=beat&&sc>beat?'\u{1F3AF} Send it back':'\u{1F3AF} Challenge a friend';b.onclick=e=>{e.stopPropagation();share(sc);};box.appendChild(b);}
     if(box.childNodes.length){row.parentElement.insertBefore(box,row);let up=row,old=null;for(let i=0;i<5&&up&&!old;i++){old=up.querySelector('[id$=Share]');up=up.parentElement;}if(old&&sc>0)old.style.display='none';}
   }
@@ -4014,7 +4057,7 @@ const WEAR = (() => {
     shades: { name: 'Sunglasses', cost: 10, d: (c, b) => { if (b) return; R(c, -0.5, -5.2, 10.5, 6.4, '#1b1e2b', 2); c.fillStyle = 'rgba(255,255,255,.4)'; c.fillRect(1.4, -4, 2.4, 1.7); c.beginPath(); c.moveTo(0, -3.4); c.lineTo(-8, -4); c.lineWidth = 1.7; c.stroke(); } },
     tash: { name: 'Fake moustache', cost: 10, d: (c, b) => { if (b) return; P(c, '#3a2415', () => { c.moveTo(6, 5.6); c.bezierCurveTo(1, 3.4, -3, 7, -5, 5); c.bezierCurveTo(-4, 11, 3, 11, 6, 8); c.bezierCurveTo(9, 11, 14, 10, 15, 5); c.bezierCurveTo(12, 7, 10, 4, 6, 5.6); }); } },
     phones: { name: 'Headphones', cost: 14, d: (c, b) => { c.strokeStyle = I; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 11.5, Math.PI * 1.06, Math.PI * 1.94); c.stroke(); c.strokeStyle = '#D94B38'; c.lineWidth = 2.4; c.stroke(); S(c); if (b) { R(c, -13.5, -3, 5, 9, '#D94B38', 2); R(c, 8.5, -3, 5, 9, '#D94B38', 2); } else R(c, -4, -4, 7, 9.5, '#D94B38', 2.5); } } };
-  const FITCOST = { everyday: 0, breton: 10, artist: 12, weekend: 12, raincoat: 15, gardener: 15, summer: 15, pyjamas: 15, jumper: 18, wintercoat: 20, gentleman: 25, velvet: 90 };
+  const FITCOST = { everyday: 0, breton: 10, artist: 12, weekend: 12, raincoat: 15, gardener: 15, summer: 15, pyjamas: 15, jumper: 18, wintercoat: 20, gentleman: 25, velvet: 90, gold: 0 };
   const J = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }, W = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let cur = J('gus-acc', {});
   const put = (c, a, back) => { if (!a) return; S(c); if (a.extra && EXTRAS[a.extra]) { c.save(); EXTRAS[a.extra].d(c, back); c.restore(); } S(c); if (a.hat && HATS[a.hat]) { c.save(); HATS[a.hat].d(c, back); c.restore(); } };

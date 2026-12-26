@@ -18,7 +18,8 @@ async function migrate() {
     create table if not exists arcade (game text not null, player text not null, best integer not null, at bigint not null, primary key (game, player));
     create index if not exists arcade_best on arcade (game, best desc);
     create table if not exists plays (day text not null, game text not null, player text not null, first bigint not null, primary key (day, game, player));
-    create table if not exists saves (code text primary key, player text unique not null, data text not null, at bigint not null);`);
+    create table if not exists saves (code text primary key, player text unique not null, data text not null, at bigint not null);
+    create table if not exists purchases (session text primary key, player text not null, item text not null, amount integer not null, live boolean not null, at bigint not null);`);
 }
 const hash = s => crypto.createHash('sha256').update(s).digest('hex');
 // everyone gets a nickname of their own, so nobody has to type a name to be on the board
@@ -80,7 +81,8 @@ async function statsPage(res, req, key) {
       select b.day, count(*)::int as n, (count(*) filter (where b.g > 0))::int as played, (count(*) filter (where exists (select 1 from plays p where p.player = b.player and p.day = to_char(to_date(b.day, 'YYYYMMDD') + 1, 'YYYYMMDD'))))::int as back from b group by b.day`, [since, [...ARCADE, 'daily']])]);   // Gus in the City, kept on the same board table as 'c' + date
   const map = rows => Object.fromEntries(rows.map(r => [r.day, r.n]));
   const V = map(views), U = map(uniq), N = map(newp), D = map(daily), P = map(past), S = map(secret), B = map(back), C = map(city);
-  const ev = name => Object.fromEntries(evs.filter(r => r.name === name).map(r => [r.day, r.n])), ST = ev('start'), SH = ev('share'), XR = ev('cross'), BR = ev('stack'), FR = ev('fly'), PR = ev('drop'), RR = ev('run'), VR = ev('pack'), OR = ev('pop'), HR = ev('hoop'), KR = ev('coaster'), SR = ev('sound'), CR = ev('chal'), GR = ev('fake'), GO = ev('fakeroom'), GI = ev('fakeinvite');
+  const ev = name => Object.fromEntries(evs.filter(r => r.name === name).map(r => [r.day, r.n])), ST = ev('start'), SH = ev('share'), XR = ev('cross'), BR = ev('stack'), FR = ev('fly'), PR = ev('drop'), RR = ev('run'), VR = ev('pack'), OR = ev('pop'), HR = ev('hoop'), KR = ev('coaster'), SR = ev('sound'), CR = ev('chal'), GR = ev('fake'), GO = ev('fakeroom'), GI = ev('fakeinvite'), SO = ev('shopopen'), SG = ev('shopgo'), AO = ev('adoffer'), AR = ev('adreward');
+  const BUY = {}, REV = {}; for (const r of (await pool.query('select at, amount from purchases where live and player not in (select player from owners)')).rows) { const d = new Date(+r.at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, ''); BUY[d] = (BUY[d] || 0) + 1; REV[d] = (REV[d] || 0) + r.amount; }
   const pg = g => Object.fromEntries(pls.filter(r => r.game === g).map(r => [r.day, r.n])), RS = pg('seen'), RT = pg('tap'), PD = pg('daily'), PA = {}; for (const r of pls) if (ARCADE.has(r.game)) PA[r.day] = (PA[r.day] || 0) + r.n;
   const days = []; for (let i = 0; i < 14; i++) days.push(new Date(Date.now() - i * 864e5).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }).replace(/-/g, ''));
   const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -95,6 +97,9 @@ table{border-collapse:collapse;width:100%;background:#fff8dc;margin-bottom:18px}
 <div class="k"><div><b>${U[days[0]] || 0}</b>visitors today</div><div><b>${sum(U, wk)}</b>visitors, last 7 days</div><div><b>${D[days[0]] || 0} + ${C[days[0]] || 0}</b>finished today: building + city</div><div><b>${sum(N, wk)}</b>new players, last 7 days</div><div><b>${(backAll[0] && backAll[0].n) || 0}</b>players who came back a second day</div><div><b>${sum(SH, wk)}</b>results shared, last 7 days</div></div>
 <h2 style="font-size:18px">Real people (counted from Dec 24)</h2><table><tr><th>Day</th><th>Page ran</th><th>Tapped</th><th>Played a daily</th><th>Arcade players</th></tr>
 ${days.slice(0, 7).map(d => `<tr><td>${fmtDay(d)}</td><td>${RS[d] || 0}</td><td>${RT[d] || 0}</td><td>${PD[d] || 0}</td><td>${PA[d] || 0}</td></tr>`).join('')}</table>
+<h2 style="font-size:18px">Money</h2><table><tr><th>Day</th><th>Saw the shop</th><th>Went to checkout</th><th>Bought</th><th>Revenue</th><th>Offered an ad</th><th>Watched an ad</th></tr>
+${days.slice(0, 7).map(d => `<tr><td>${fmtDay(d)}</td><td>${SO[d] || 0}</td><td>${SG[d] || 0}</td><td>${BUY[d] || 0}</td><td>$${((REV[d] || 0) / 100).toFixed(2)}</td><td>${AO[d] || 0}</td><td>${AR[d] || 0}</td></tr>`).join('')}</table>
+<p>Purchases are counted from Stripe once the player comes back to the site after paying. Ad earnings show in AdSense, not here.</p>
 <p>Page ran = a real browser opened the site (bots and link previews don't run it). Tapped = they touched the screen. Players are counted once a day per game; arcade players add up across games.</p>
 <h2 style="font-size:18px">Did the town help? (it became the home page Dec 25)</h2><table><tr><th>Day</th><th>Opened the site</th><th>Started a game</th><th>Back next day</th><th>Tapped Play now</th></tr>
 ${days.slice(0, 10).map(d => { const r = evy.find(x => x.day === d) || { n: 0, played: 0, back: 0 }, pc = v => r.n ? v + ' (' + Math.round(v / r.n * 100) + '%)' : '\u2013'; return `<tr><td>${fmtDay(d)}</td><td>${r.n}</td><td>${pc(r.played)}</td><td>${d === days[0] ? 'tomorrow' : pc(r.back)}</td><td>${pg('quick')[d] || 0}</td></tr>`; }).join('')}</table>
@@ -137,6 +142,15 @@ async function who(req) {
 }
 
 const RACE = require('./race.js');
+// ---- the shop: Stripe Checkout, no SDK. STRIPE_KEY is a secret or restricted key (Checkout Sessions: write); STRIPE_API only for local tests
+const SHOP = { supporter: { name: 'Gus Supporter Pack', desc: 'A gold suit for Gus, 500 pizza slices and no ads. Thank you for helping make more games!', amount: 299 } };
+const STRIPE_KEY = process.env.STRIPE_KEY || '', STRIPE_API = process.env.STRIPE_API || 'https://api.stripe.com';
+async function stripe(method, pth, form) {
+  const body = form ? new URLSearchParams(form).toString() : undefined;
+  const r = await fetch(STRIPE_API + pth, { method, headers: { authorization: 'Bearer ' + STRIPE_KEY, 'content-type': 'application/x-www-form-urlencoded' }, body });
+  const j = await r.json(); if (!r.ok) throw new Error((j.error && j.error.message) || 'stripe ' + r.status); return j;
+}
+const ADS = /^(on|test)$/.test(process.env.ADS || '') ? process.env.ADS : 'off';      // Google reward ads: off until AdSense approves; test shows Google's test ads
 const nameOf = async req => { const id = await who(req); if (!id) return null; const r = await pool.query('select name from players where id = $1', [id]); if (r.rows[0] && r.rows[0].name) return r.rows[0].name; const h = parseInt(id.slice(0, 8), 16); return NICK_A[h % NICK_A.length] + ' ' + NICK_B[(h >>> 4) % NICK_B.length]; };
 async function api(req, res, url) {
   const p = url.pathname, method = req.method;
@@ -172,6 +186,7 @@ async function api(req, res, url) {
     const r = await pool.query('select game as name, (count(*) filter (where day = $1))::int as today, count(*)::int as week from plays where day >= $2 and game = any($3) and player not in (select player from owners) group by game', [today, wk, [...ARCADE]]);
     const body = { rows: r.rows }; boardCache.set('top', { at: Date.now(), body }); return send(res, 200, body);
   }
+  if (p === '/api/shop' && method === 'GET') return send(res, 200, { on: !!STRIPE_KEY, test: /^(sk|rk)_test_/.test(STRIPE_KEY), items: Object.fromEntries(Object.entries(SHOP).map(([k, v]) => [k, { name: v.name, amount: v.amount }])), ads: ADS });
   let sm;
   if ((sm = /^\/api\/save\/([A-Z2-9]{6})$/.exec(p)) && method === 'GET') {          // bring back progress saved under a code
     if (limited(req, 'restore', 40)) return send(res, 429, { error: 'slow down' });
@@ -187,6 +202,36 @@ async function api(req, res, url) {
   }
   if (!me) return send(res, 401, { error: 'who' });
   if (limited(req, 'w', 1500, me)) return send(res, 429, { error: 'slow down' });
+  if (p === '/api/shop/checkout' && method === 'POST') {                              // start a Stripe Checkout for one item; the player id rides along so the purchase can be claimed
+    if (!STRIPE_KEY) return send(res, 503, { error: 'shop off' });
+    let b = {}; try { b = await readBody(req); } catch (e) {}
+    const it = SHOP[b.item]; if (!it) return send(res, 400, { error: 'item' });
+    if (limited(req, 'buy', 20, me)) return send(res, 429, { error: 'slow down' });
+    const host = req.headers.host || 'whatsgusupto.com', base = (/^(localhost|127\.)/.test(host) ? 'http://' : 'https://') + host;
+    try {
+      const ses = await stripe('POST', '/v1/checkout/sessions', { mode: 'payment', 'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'usd', 'line_items[0][price_data][unit_amount]': String(it.amount),
+        'line_items[0][price_data][product_data][name]': it.name, 'line_items[0][price_data][product_data][description]': it.desc, client_reference_id: me, 'metadata[item]': b.item, 'metadata[player]': me,
+        success_url: base + '/?paid={CHECKOUT_SESSION_ID}', cancel_url: base + '/?shop=cancel' });
+      return send(res, 200, { url: ses.url });
+    } catch (e) { console.error('checkout', e.message); return send(res, 502, { error: 'checkout' }); }
+  }
+  if (p === '/api/shop/claim' && method === 'POST') {                                 // after paying: check with Stripe that it really was paid, by this player, then record it once
+    if (!STRIPE_KEY) return send(res, 503, { error: 'shop off' });
+    let b = {}; try { b = await readBody(req); } catch (e) {}
+    const sid = String(b.session || ''); if (!/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) return send(res, 400, { error: 'session' });
+    try {
+      const ses = await stripe('GET', '/v1/checkout/sessions/' + sid);
+      if (ses.payment_status !== 'paid') return send(res, 402, { error: 'unpaid' });
+      if (ses.client_reference_id !== me) return send(res, 403, { error: 'player' });
+      const item = (ses.metadata && ses.metadata.item) || ''; if (!SHOP[item]) return send(res, 400, { error: 'item' });
+      await pool.query('insert into purchases values ($1,$2,$3,$4,$5,$6) on conflict do nothing', [sid, me, item, ses.amount_total || 0, !!ses.livemode, Date.now()]);
+      return send(res, 200, { item });
+    } catch (e) { console.error('claim', e.message); return send(res, 502, { error: 'claim' }); }
+  }
+  if (p === '/api/shop/mine' && method === 'GET') {
+    const r = await pool.query('select distinct item from purchases where player = $1', [me]);
+    return send(res, 200, { items: r.rows.map(x => x.item) });
+  }
   if (p === '/api/save' && method === 'PUT') {                                        // save codes: everything the games keep in this browser, under a short code
     let b; try { b = await readBody(req, 400000); } catch (e) { return send(res, 413, { error: 'too big' }); }
     const data = typeof b.data === 'string' ? b.data : ''; let o = null; try { o = JSON.parse(data); } catch (e) {}
@@ -209,7 +254,7 @@ async function api(req, res, url) {
     return send(res, 200, { rows: r.rows });
   }
   let m;
-  if ((m = /^\/api\/event\/(start|share|daily|seen|tap|cross|stack|fly|drop|run|pack|pop|hoop|coaster|sound|race|chal|town|townoffer|townbuy|quick|plush|shirt|fake|fakeinvite)$/.exec(p)) && method === 'POST') {            // growth counts: a ranked run begun, a result shared
+  if ((m = /^\/api\/event\/(start|share|daily|seen|tap|cross|stack|fly|drop|run|pack|pop|hoop|coaster|sound|race|chal|town|townoffer|townbuy|quick|plush|shirt|fake|fakeinvite|shopopen|shopgo|adoffer|adreward)$/.exec(p)) && method === 'POST') {            // growth counts: a ranked run begun, a result shared
     const ev = m[1], game = ev === 'start' || ev === 'daily' ? 'daily' : ev;
     if (ev !== 'share') await pool.query('insert into plays values ($1,$2,$3,$4) on conflict do nothing', [nyDay(), game, me, Date.now()]);
     if (ev !== 'daily' && ev !== 'seen' && ev !== 'tap' && !isOwner(req)) await pool.query('insert into events values ($1,$2,1) on conflict (day, name) do update set n = events.n + 1', [nyDay(), ev]);

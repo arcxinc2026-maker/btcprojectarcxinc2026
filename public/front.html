@@ -69,6 +69,9 @@ h2.tw{margin-top:18px}
 .a2hs kbd{font:700 13px "Instrument Sans",sans-serif;background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:0 5px;white-space:nowrap}
 .a2hsX{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font:700 13px sans-serif;cursor:pointer}
 .a2hsGo{margin-top:4px;background:var(--ink);color:var(--cream);border:0;border-radius:10px;padding:7px 14px;font:800 15px "Bricolage Grotesque",sans-serif}
+.shop{display:flex;gap:12px;align-items:center;margin-top:16px;background:#fff4c9;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 #0c1020;padding:12px}.shop[hidden]{display:none}
+.shop img{width:48px;height:48px;border-radius:12px;border:2px solid var(--ink);flex:none}.shop b{display:block;font:800 17px "Bricolage Grotesque",sans-serif}.shop span{font:600 13.5px/1.3 "Instrument Sans",sans-serif}.shopTxt{flex:1}
+.shopGo{flex:none;min-height:44px;background:var(--ink);color:#ffe066;border:0;border-radius:12px;padding:0 16px;font:800 18px "Bricolage Grotesque",sans-serif;cursor:pointer}.shop.done{display:block}
 .foot{text-align:center;margin-top:22px;color:var(--cream);font:600 14px "Instrument Sans",sans-serif;opacity:.85}.foot a{text-decoration:underline;display:inline-block;padding:10px}
 </style></head><body><div class="wrap">
 <div class="top"><b>What’s Gus Up To?</b><span class="pill" id="slices" hidden>🍕 0</span></div>
@@ -90,6 +93,7 @@ h2.tw{margin-top:18px}
 <div class="grid" id="grid"><a class="card" href="/cross?src=front#go" data-best="gus-cross-best"><img src="/tile-cross.png?v=2" alt="" loading="lazy"><b>Gus Crosses the Street</b><span>Hop through traffic</span></a><a class="card" href="/coaster?src=front#go" data-best="gus-coaster-best"><img src="/tile-coaster.png?v=2" alt="" loading="lazy"><b>Gus Rides the Coaster</b><span>Jump the gaps, flip for points</span></a><a class="card" href="/hoops?src=front#go" data-best="gus-hoop-best"><img src="/tile-hoop.png?v=2" alt="" loading="lazy"><b>Gus Shoots Hoops</b><span>Flick it through the hoop</span></a><a class="card" href="/build?src=front#go" data-best="gus-stack-best" data-unit=" floors"><img src="/tile-stack.png?v=2" alt="" loading="lazy"><b>Gus Builds the Building</b><span>Stack floors as high as you can</span></a><a class="card" href="/run?src=front#go" data-best="gus-run-best" data-unit=" m"><img src="/tile-run.png?v=2" alt="" loading="lazy"><b>Gus Runs for the Bus</b><span>Swipe, jump and slide</span></a><a class="card" href="/pack?src=front#go" data-best="gus-pack-best"><img src="/tile-pack.png?v=2" alt="" loading="lazy"><b>Gus Packs the Van</b><span>Fit the blocks, clear rows</span></a><a class="card" href="/pizza?src=front#go" data-best="gus-drop-best"><img src="/tile-drop.png?v=2" alt="" loading="lazy"><b>Gus’s Pizza Drop</b><span>Match toppings, grow a pizza</span></a><a class="card" href="/pop?src=front#go" data-best="gus-pop-best"><img src="/tile-pop.png?v=2" alt="" loading="lazy"><b>Gus Pops the Balloons</b><span>Pop chains of colors</span></a><a class="card" href="/fly?src=front#go" data-best="gus-fly-best"><img src="/tile-fly.png?v=2" alt="" loading="lazy"><b>Gus Floats Home</b><span>Float over the rooftops</span></a><a class="card" href="/today?src=front"><img src="/tile-building.png?v=2" alt="" loading="lazy"><b>Gus’s Apartment</b><span>Today’s puzzle: find 5 things</span></a><a class="card" href="/city?src=front"><img src="/tile-crowd.png?v=2" alt="" loading="lazy"><b>Gus in the City</b><span>Spot Gus in the crowd</span></a><a class="card" href="/sound?src=front" data-best="gus-sound-best"><img src="/tile-sound.png?v=2" alt="" loading="lazy"><b>Which Gus?</b><span>A puzzle you listen to</span></a></div>
 <button class="svNudge" id="svNudge" type="button" hidden>📌 You’re in Instagram’s browser. Save your progress so you don’t lose it ›</button>
 <div class="me"><a href="/games#leaders">🏆 Leaderboards</a><a href="/games#keys">🔑 Keychains</a></div>
+<div class="shop" id="shop" hidden></div>
 <button class="savebtn" id="saveBtn" type="button">🔒 Save my progress</button>
 <div id="sv" hidden><div id="svBox" role="dialog" aria-modal="true"></div></div>
 <div class="foot"><a href="/games">More: daily puzzles and past days</a> · <a href="/privacy">Privacy</a></div>
@@ -235,6 +239,54 @@ ev('seen');let t=0;addEventListener('pointerdown',()=>{if(!t){t=1;ev('tap')}},{c
   $('a2hsX').onclick = () => { card.hidden = true; set('gus-a2hs-no', String(Date.now())); };
   // on an iPhone make sure there is a save code first, so the Home Screen copy keeps the progress
   if (ios && S && !S.code()) S.save().then(() => { point(); go(); }, go); else setTimeout(go, android ? 1200 : 0);
+})();
+</script>
+<script>(()=>{                      // the front page shop: the Supporter Pack through Stripe Checkout, and claiming it after paying
+  const $ = id => document.getElementById(id), LS = window.localStorage, card = $('shop'); if (!card) return;
+  const get = (k, d) => { try { const v = LS.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set = (k, v) => { try { LS.setItem(k, v); } catch (e) {} };
+  async function key() { let k = get('gus-player', ''); if (k) return k; const r = await fetch('/api/player', { method: 'POST' }); const j = await r.json(); k = j.id + ':' + j.secret; set('gus-player', k); return k; }
+  const ev = n => key().then(k => fetch('/api/event/' + n, { method: 'POST', headers: { 'x-player': k }, keepalive: true })).catch(() => {});
+  const toast = t => { const e = document.createElement('div'); e.className = 'svToast'; e.textContent = t; document.body.appendChild(e); setTimeout(() => e.remove(), 4500); };
+  function grant(item) {      // what the Supporter Pack gives: once per device, and again on a new device only for the parts that live there
+    if (item !== 'supporter') return;
+    let own = ['everyday']; try { own = JSON.parse(get('gus-cross-owned', '["everyday"]')); } catch (e) {} if (!Array.isArray(own)) own = ['everyday'];
+    if (!own.includes('gold')) { own.push('gold'); set('gus-cross-owned', JSON.stringify(own)); set('gus-cross-fit', 'gold'); }
+    if (!get('gus-sup-coins', '')) { set('gus-cross-coins', String((+get('gus-cross-coins', 0) || 0) + 500)); set('gus-sup-coins', '1'); }
+    set('gus-noads', '1'); set('gus-supporter', '1');
+    const pill = $('slices'); if (pill) pill.textContent = get('gus-cross-coins', '0');
+  }
+  function show(s) {
+    card.textContent = '';
+    const mk = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+    if (get('gus-supporter', '')) { card.append(mk('b', '', '\u2B50 You\u2019re a Gus Supporter'), mk('span', '', 'Gold suit, 500 slices and no ads. Thank you for helping make more games!')); card.classList.add('done'); card.hidden = false; return; }
+    if (!s || !s.on || !s.items || !s.items.supporter) return;
+    const it = s.items.supporter, price = '$' + (it.amount / 100).toFixed(2);
+    const txt = mk('div', 'shopTxt'); txt.append(mk('b', '', '\u2B50 Gus Supporter Pack' + (s.test ? ' (test mode)' : '')), mk('span', '', 'A gold suit for Gus, 500 slices and no ads. Helps us make more games.'));
+    const go = mk('button', 'shopGo', price); go.type = 'button';
+    go.onclick = async () => { go.disabled = true; go.textContent = '\u2026'; ev('shopgo');
+      try { const k = await key(); const r = await fetch('/api/shop/checkout', { method: 'POST', headers: { 'x-player': k, 'content-type': 'application/json' }, body: JSON.stringify({ item: 'supporter' }) }); const j = await r.json(); if (!r.ok || !j.url) throw new Error(); location.href = j.url; }
+      catch (e) { go.disabled = false; go.textContent = price; toast('The shop didn\u2019t open. Try again in a moment.'); } };
+    card.append(mk('img', '', null), txt, go); card.querySelector('img').src = '/gus-icon-180.png'; card.querySelector('img').alt = '';
+    card.hidden = false;
+    try { new IntersectionObserver((es, o) => { if (es.some(x => x.isIntersecting)) { ev('shopopen'); o.disconnect(); } }).observe(card); } catch (e) {}
+  }
+  const q = new URLSearchParams(location.search);
+  (async () => {
+    let s = null; try { s = await (await fetch('/api/shop')).json(); } catch (e) {}
+    window.GUSSHOP = s;
+    const sid = q.get('paid');
+    if (sid) {      // back from Stripe: Stripe is asked whether it was paid before anything is given
+      try { history.replaceState(null, '', '/'); } catch (e) {}
+      try { const k = await key(); const r = await fetch('/api/shop/claim', { method: 'POST', headers: { 'x-player': k, 'content-type': 'application/json' }, body: JSON.stringify({ session: sid }) }); const j = await r.json();
+        if (r.ok && j.item) { grant(j.item); toast('\u2B50 Thank you! Gold suit, 500 slices and no ads are yours.'); try { window.GUSSAVE && GUSSAVE.code() && GUSSAVE.save(true); } catch (e) {} }
+        else toast(j.error === 'unpaid' ? 'The payment didn\u2019t go through, so nothing was charged.' : 'We couldn\u2019t confirm that purchase. Message us on Instagram and we\u2019ll sort it out.');
+      } catch (e) { toast('We couldn\u2019t confirm that purchase yet. Reload the page in a minute.'); }
+    } else if (q.get('shop') === 'cancel') { try { history.replaceState(null, '', '/'); } catch (e) {} }
+    else if (s && s.on && !get('gus-supporter', '') && get('gus-player', '')) {      // bought on another device? give back what belongs here
+      try { const r = await fetch('/api/shop/mine', { headers: { 'x-player': get('gus-player', '') } }); const j = await r.json(); (j.items || []).forEach(grant); } catch (e) {}
+    }
+    show(s);
+  })();
 })();
 </script>
 </body></html>
