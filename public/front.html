@@ -10,7 +10,7 @@
 <meta property="og:url" content="https://whatsgusupto.com/"><meta property="og:type" content="website"><meta property="og:site_name" content="What's Gus Up To?">
 <meta property="og:image" content="https://whatsgusupto.com/gus-arcade.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
-<link rel="icon" href="/gus-icon-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/gus-icon-180.png">
+<link rel="icon" href="/gus-icon-64.png" type="image/png" sizes="64x64"><link rel="apple-touch-icon" href="/gus-icon-180.png"><link rel="manifest" id="mf" href="/manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Gus"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preload" href="/bg-800.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/is-600.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="theme-color" content="#2B3A55">
 <style>@font-face{font-family:'Bricolage Grotesque';font-style:normal;font-weight:800;font-display:swap;src:url(/bg-800.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:400;font-display:swap;src:url(/is-400.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:600;font-display:swap;src:url(/is-600.woff2) format('woff2')}@font-face{font-family:'Instrument Sans';font-style:normal;font-weight:700;font-display:swap;src:url(/is-700.woff2) format('woff2')}
@@ -64,6 +64,11 @@ h2.tw{margin-top:18px}
 .svHave input{width:100%;box-sizing:border-box;margin-top:8px;padding:11px;border:2.5px solid var(--ink);border-radius:12px;font:800 20px "Bricolage Grotesque",sans-serif;letter-spacing:.06em;text-transform:uppercase;background:#fff}
 .svMsg{color:#b3261e;font-weight:600;min-height:1em}.svToast{position:fixed;left:50%;transform:translateX(-50%);top:14px;z-index:60;background:var(--ink);color:var(--cream);border-radius:999px;padding:10px 16px;font:700 15px "Instrument Sans",sans-serif}
 .stk a{color:var(--ink);font-weight:800;text-decoration:underline;cursor:pointer}
+.a2hs{position:relative;display:flex;gap:12px;align-items:center;margin:10px 2px 0;background:#cfe6f7;color:var(--ink);border:2.5px solid var(--ink);border-radius:14px;padding:10px 40px 10px 10px;font:600 14px/1.35 "Instrument Sans",sans-serif}.a2hs[hidden]{display:none}
+.a2hs img{width:46px;height:46px;border-radius:11px;border:2px solid var(--ink);flex:none}.a2hs b{display:block;font:800 16px "Bricolage Grotesque",sans-serif;margin-bottom:2px}
+.a2hs kbd{font:700 13px "Instrument Sans",sans-serif;background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:0 5px;white-space:nowrap}
+.a2hsX{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font:700 13px sans-serif;cursor:pointer}
+.a2hsGo{margin-top:4px;background:var(--ink);color:var(--cream);border:0;border-radius:10px;padding:7px 14px;font:800 15px "Bricolage Grotesque",sans-serif}
 .foot{text-align:center;margin-top:22px;color:var(--cream);font:600 14px "Instrument Sans",sans-serif;opacity:.85}.foot a{text-decoration:underline;display:inline-block;padding:10px}
 </style></head><body><div class="wrap">
 <div class="top"><b>What’s Gus Up To?</b><span class="pill" id="slices" hidden>🍕 0</span></div>
@@ -72,6 +77,7 @@ h2.tw{margin-top:18px}
 <div class="row"><img id="himg" src="/tile-hoop.png?v=2" alt=""><div><h1 id="htxt">Make 10 baskets</h1><p id="hwhere">Gus Shoots Hoops</p></div></div>
 <div class="play">▶︎ Tap to play</div></a>
 <div class="stk" id="stk" hidden></div>
+<div class="a2hs" id="a2hs" hidden><button class="a2hsX" id="a2hsX" type="button" aria-label="Not now">✕</button><img src="/gus-icon-180.png" alt=""><div><b>Add Gus to your Home Screen</b><span id="a2hsHow"></span></div></div>
 <div class="free">Free · no download · no sign-up · 14 games</div>
 <h2 class="tw">Gus’s town</h2>
 <a class="town" href="/town?src=front"><img src="/tile-town.png?v=2" alt="" loading="lazy"><div><b>Walk into town</b><span>Spend your slices on outfits and furniture, help the neighbours, find the Fairground.</span><em>Go to town ›</em></div></a></div>
@@ -133,6 +139,7 @@ h2.tw{margin-top:18px}
   window.GUSSAVE = { save, restore, norm, show, code: () => get(K), at: () => +get(AT) || 0, inApp: () => /Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent) };
 })();
 </script>
+<script>(()=>{try{const q=new URLSearchParams(location.search),r=q.get('r');if(r&&!localStorage.getItem('gus-player')&&window.GUSSAVE){document.documentElement.style.visibility='hidden';GUSSAVE.restore(r).then(()=>{const sa=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;if(sa)localStorage.setItem('gus-home','1');location.replace(sa?'/?src=home':'/?src=carry')},()=>{document.documentElement.style.visibility=''})}}catch(e){}})()</script>
 <script>(()=>{const LIST=[{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
     { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
     { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 1500, txt: 'Score 1,500', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }],GO={"cross": "/cross", "stack": "/build", "fly": "/fly", "drop": "/pizza", "run": "/run", "pack": "/pack", "pop": "/pop", "hoop": "/hoops", "coaster": "/coaster"},TILE={"cross": "cross", "stack": "stack", "fly": "fly", "drop": "drop", "run": "run", "pack": "pack", "pop": "pop", "hoop": "hoop", "coaster": "coaster"};
@@ -194,6 +201,36 @@ fetch('/api/race/now').then(r=>r.json()).then(j=>{const n=(j.racing|0)+(j.waitin
   if (q.get('restored')) { const t = mk('div', 'svToast', '\u2714 Your progress is back'); document.body.appendChild(t); setTimeout(() => t.remove(), 3500); try { history.replaceState(null, '', '/'); } catch (e) {} }
   // a nudge where losing progress is likely: inside Instagram's browser, once there is something to lose
   try { if (!S.code() && S.inApp() && ((+localStorage.getItem('gus-cross-coins') || 0) > 0 || Object.keys(localStorage).some(k => k.startsWith('gus-chal-2')))) { const n = $('svNudge'); n.hidden = false; n.onclick = () => view(); } } catch (e) {}
+})();
+</script>
+<script>(()=>{                      // "Add Gus to your Home Screen": after a second visit, once in a while, never inside the Home Screen app itself
+  const S = window.GUSSAVE, $ = id => document.getElementById(id), ua = navigator.userAgent, LS = window.localStorage;
+  const get = (k, d) => { try { const v = LS.getItem(k); return v === null ? d : v; } catch (e) { return d; } }, set = (k, v) => { try { LS.setItem(k, v); } catch (e) {} };
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1), android = /Android/.test(ua), inApp = /Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat/i.test(ua);
+  const mf = $('mf'), point = () => { const c = S && S.code(); if (mf && c) mf.href = '/manifest.webmanifest?r=' + c; if (inApp && c && !/[?&]r=/.test(location.search)) try { history.replaceState(null, '', '/?r=' + c); } catch (e) {} };      // "Open in browser" from Instagram then carries the progress into Safari      // an iPhone Home Screen copy has its own storage: this lets it start with the same progress
+  point();
+  const d = new Date(), today = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  let days = []; try { days = JSON.parse(get('gus-days', '[]')); } catch (e) {} if (!Array.isArray(days)) days = [];
+  if (!days.includes(today)) { days.push(today); days = days.slice(-12); set('gus-days', JSON.stringify(days)); }
+  if (standalone) { set('gus-home', '1'); return; }
+  let bip = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); bip = e; });
+  const shown = +get('gus-a2hs-n', 0), lastNo = +get('gus-a2hs-no', 0);
+  if (get('gus-home', '') || !(ios || android) || days.length < 2 || shown >= 4 || Date.now() - lastNo < 4 * 864e5) return;
+  const card = $('a2hs'); if (!card) return;
+  const how = $('a2hsHow');
+  const fill = () => {
+    how.textContent = '';
+    if (inApp) how.append('First open this page in ' + (ios ? 'Safari' : 'Chrome') + ': tap ', mkb('\u22EF'), ' at the top, then \u201COpen in browser\u201D. Then add it from there.');
+    else if (ios) how.append('Tap ', mkb('Share \u2B06\uFE0E'), ' in your browser, then \u201CAdd to Home Screen\u201D.');
+    else if (bip) { const b = document.createElement('button'); b.type = 'button'; b.className = 'a2hsGo'; b.textContent = 'Add Gus'; b.onclick = async () => { bip.prompt(); try { const r = await bip.userChoice; if (r.outcome === 'accepted') { set('gus-home', '1'); card.hidden = true; } } catch (e) {} }; how.append(b); }
+    else how.append('Tap ', mkb('\u22EE'), ' in Chrome, then \u201CAdd to Home screen\u201D.');
+  };
+  const mkb = t => { const k = document.createElement('kbd'); k.textContent = t; return k; };
+  const go = () => { fill(); card.hidden = false; set('gus-a2hs-n', String(shown + 1)); };
+  $('a2hsX').onclick = () => { card.hidden = true; set('gus-a2hs-no', String(Date.now())); };
+  // on an iPhone make sure there is a save code first, so the Home Screen copy keeps the progress
+  if (ios && S && !S.code()) S.save().then(() => { point(); go(); }, go); else setTimeout(go, android ? 1200 : 0);
 })();
 </script>
 </body></html>

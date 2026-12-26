@@ -294,6 +294,11 @@ const web = http.createServer(async (req, res) => {
       return await statsPage(res, req, key);
     }
     if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, { error: 'method' });
+    if (url.pathname === '/manifest.webmanifest') {                                    // Home Screen app: opens the front page; ?r= carries a save code so an iPhone Home Screen copy starts with the player's progress
+      const r = /^[A-Z2-9]{6}$/.test(url.searchParams.get('r') || '') ? url.searchParams.get('r') : '';
+      return send(res, 200, JSON.stringify({ name: 'What\u2019s Gus Up To?', short_name: 'Gus', start_url: '/?src=home' + (r ? '&r=' + r : ''), scope: '/', display: 'standalone', background_color: '#2B3A55', theme_color: '#2B3A55',
+        icons: [{ src: '/gus-icon-180.png', sizes: '180x180', type: 'image/png' }, { src: '/gus-icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' }] }), 'application/manifest+json');
+    }
     if (url.pathname === '/play' || url.pathname === '/play/') { res.writeHead(302, { location: '/?src=bio', 'cache-control': 'no-store' }); return res.end(); }   // short link for the Instagram bio
     const file = url.pathname === '/games' || url.pathname === '/today' || url.pathname === '/city' ? 'index.html' : url.pathname === '/sound' ? 'sound.html' : url.pathname === '/cross' ? 'cross.html' : url.pathname === '/build' || url.pathname === '/daily' ? 'build.html' : url.pathname === '/fly' ? 'fly.html' : url.pathname === '/run' ? 'run.html' : url.pathname === '/pack' ? 'pack.html' : url.pathname === '/pop' ? 'pop.html' : url.pathname === '/hoops' ? 'hoops.html' : url.pathname === '/coaster' ? 'coaster.html' : url.pathname === '/race' ? 'race.html' : url.pathname === '/fake' ? 'fake.html' : url.pathname === '/pizza' ? 'pizza.html' : url.pathname === '/' ? 'front.html' : url.pathname === '/town' ? 'town.html' : url.pathname.slice(1);
     const home = () => { res.writeHead(302, { location: '/', 'cache-control': 'no-store' }); res.end(); };   // a mistyped or mangled link still lands on the game
