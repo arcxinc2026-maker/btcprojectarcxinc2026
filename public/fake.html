@@ -3601,7 +3601,7 @@ const EXPL = (() => {
       #gRoot{position:fixed;inset:0;background:${INK};font-family:${BODY};color:${INK};-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
       #gRoot [hidden]{display:none!important}
       #gCv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
-      #gTop{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:6px;align-items:center;z-index:3;pointer-events:none}
+      #gTop{position:absolute;top:max(8px,env(safe-area-inset-top));left:8px;right:8px;display:flex;gap:6px;align-items:center;z-index:6;pointer-events:none}
       #gTop>*{pointer-events:auto;font:800 15px/1 ${HEAD};background:${CREAM};color:${INK};border:3px solid ${INK};border-radius:999px;min-height:44px;box-sizing:border-box;padding:0 13px;display:flex;align-items:center;text-decoration:none;white-space:nowrap}
       #gTime{font-size:19px!important;font-variant-numeric:tabular-nums}#gTime.low{background:#e2574c;color:#fff}#gPie{flex:1;justify-content:center}
       #gBar{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));z-index:3;background:${CREAM};border:3px solid ${INK};border-radius:18px;padding:9px 12px;min-height:62px;box-sizing:border-box;display:flex;gap:10px;align-items:center;max-width:560px;margin:0 auto}
@@ -3621,7 +3621,7 @@ const EXPL = (() => {
       #gTurn{display:none;position:absolute;inset:0;z-index:9;background:${INK};color:${CREAM};flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font:600 17px ${BODY}}#gTurn b{font:800 30px ${HEAD}}
       @media(max-height:480px) and (orientation:landscape) and (pointer:coarse){#gTurn{display:flex}}
       @media(max-height:480px){#gVeil{padding-top:10px}#gCard{max-width:520px;padding:12px 16px}}
-      </style><canvas id="gCv" role="img" aria-label="A busy square full of men who all look like Gus"></canvas><div id="gTop"><a id="gHome" href="/games">\u2039<span class="hm">\u00a0Games</span></a><div id="gTime" hidden></div><div id="gPie" hidden></div><button id="gSnd" aria-label="Sound" style="margin-left:auto">\u266a</button></div><div id="gToast" role="status" hidden></div><div id="gBar" hidden></div><div id="gVeil"><div id="gCard"></div></div><div id="gTurn"><b>Turn your phone upright</b><span>Fake Gus needs a tall screen.</span></div>`;
+      </style><canvas id="gCv" role="img" aria-label="A busy square full of men who all look like Gus"></canvas><div id="gTop"><a id="gHome" href="/">\u2039<span class="hm">\u00a0Games</span></a><div id="gTime" hidden></div><div id="gPie" hidden></div><button id="gSnd" aria-label="Sound" style="margin-left:auto">\u266a</button></div><div id="gToast" role="status" hidden></div><div id="gBar" hidden></div><div id="gVeil"><div id="gCard"></div></div><div id="gTurn"><b>Turn your phone upright</b><span>Fake Gus needs a tall screen.</span></div>`;
     document.body.appendChild(root); const $g = id => document.getElementById(id), cv = $g('gCv'), c = cv.getContext('2d');
     const LS = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
     const tell = n => { if (ONLINE) try { ping(n); } catch (e) {} };
