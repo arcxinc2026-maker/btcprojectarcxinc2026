@@ -7,6 +7,7 @@ module.exports = function attach(server, opt) {
   const put = (ws, m) => { if (ws && ws.readyState === 1 && ws.bufferedAmount < 65536) ws.send(JSON.stringify(m)); };
   const code = () => { for (;;) { const c = Array.from({ length: 4 }, () => LET[crypto.randomInt(LET.length)]).join(''); if (!rooms.has(c)) return c; } };
   server.on('upgrade', (req, sock, head) => {
+    if (String(req.url).startsWith('/seat/')) return;      // Last Seat answers its own
     let ok = false; try { const u = new URL(req.url, 'http://x'), o = req.headers.origin; ok = u.pathname === '/fake/ws' && !!o && new URL(o).host === req.headers.host; } catch (e) {}
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     if (!ok || wss.clients.size >= MAXCONN || (ips.get(ip) || 0) >= PERIP) { sock.write('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n'); return sock.destroy(); }

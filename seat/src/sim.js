@@ -1,0 +1,7 @@
+// a pretend person among seven bots: reaction r (tap on the right seat), and how often they fall for a fake-out
+const { Room, dist, spot } = require('./core.js');
+for (const [who, mean, sd, fall] of [['sharp', .48, .08, .05], ['good', .6, .1, .1], ['ordinary', .72, .13, .18], ['slow', .95, .2, .25]]) for (const lvl of [0, 2, 4]) { const n = 1200, place = Array(9).fill(0); let secs = 0;
+  for (let k = 0; k < n; k++) { let r, me, plan = null, t = 0, dips = 0; r = new Room('', (id, m) => { if (m.k === 'stop') plan = Math.max(.2, mean + (Math.random() + Math.random() + Math.random() - 1.5) * 2 * sd); if (m.k === 'bump' && m.p === me.id) plan = m.t + mean * .8; if (m.k === 'dip' && Math.random() < fall) r.msg(me.id, { k: 'tap', r: null }); }); me = r.add('Me', 'everyday'); me.lvl = lvl; r.gather(0);
+    while (r.phase !== 'final' && t < 300) { r.step(.02); t += .02; if (r.phase === 'grab' && plan !== null && r.t >= plan && me.live && me.sat < 0) { const free = r.open.filter(i => !r.taken(i)), p = [me.x, me.y]; plan = null; if (free.length) r.msg(me.id, { k: 'tap', seat: free.map(i => [dist(p, spot(i)), i]).sort((a, b) => a[0] - b[0])[0][1], r: r.t }); } }
+    place[r.rank.indexOf(me.id) + 1]++; secs += t; }
+  const c = i => (place.slice(1, i + 1).reduce((a, b) => a + b, 0) / n * 100).toFixed(0) + '%'; console.log(who.padEnd(9), 'wins so far ' + lvl + ':', 'wins', c(1), ' last 2', c(2), ' last 4', c(4), ' past round one', c(7), ' game', (secs / n).toFixed(0) + 's'); }
