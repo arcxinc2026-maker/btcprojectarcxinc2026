@@ -277,10 +277,10 @@ function fileFor(file) {
   if (files.has(file)) return files.get(file);
   let raw; try { raw = fs.readFileSync(path.join(PUB, file)); } catch (e) { return null; }
   const f = { raw, type: TYPES[path.extname(file)] || 'application/octet-stream', etag: '"' + hash(raw.toString('base64')).slice(0, 16) + '"',
-    gz: /\.woff2$/.test(file) ? null : zlib.gzipSync(raw, { level: 9 }), br: /\.woff2$/.test(file) ? null : zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }) };
+    gz: /\.(woff2|mp3)$/.test(file) ? null : zlib.gzipSync(raw, { level: 9 }), br: /\.(woff2|mp3)$/.test(file) ? null : zlib.brotliCompressSync(raw, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 } }) };
   files.set(file, f); return f;
 }
-const TYPES = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml' };
+const TYPES = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.svg': 'image/svg+xml', '.txt': 'text/plain', '.xml': 'application/xml', '.mp3': 'audio/mpeg' };
 const web = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
@@ -306,7 +306,7 @@ const web = http.createServer(async (req, res) => {
     if (url.pathname === '/town/') { res.writeHead(301, { location: '/town' + url.search }); return res.end(); }
     if (!/^[a-z0-9_.-]+$/i.test(file)) return home();
     const f = fileFor(file);
-    if (!f) { if (/\.(ico|png|svg|woff2|txt|xml)$/i.test(file)) return send(res, 404, 'Not found', 'text/plain'); return home(); }   // a missing icon must not re-send the whole home page
+    if (!f) { if (/\.(ico|png|svg|woff2|txt|xml|mp3)$/i.test(file)) return send(res, 404, 'Not found', 'text/plain'); return home(); }   // a missing icon must not re-send the whole home page
     if ((file === 'index.html' || file === 'cross.html' || file === 'build.html' || file === 'fly.html' || file === 'pizza.html' || file === 'run.html' || file === 'pack.html' || file === 'pop.html' || file === 'hoops.html' || file === 'coaster.html' || file === 'sound.html' || file === 'town.html' || file === 'front.html' || file === 'fake.html' || file === 'seat.html') && req.method === 'GET') countVisit(req, url);
     if (req.headers['if-none-match'] === f.etag) { res.writeHead(304, { etag: f.etag }); return res.end(); }
     const ae = req.headers['accept-encoding'] || '', enc = !f.br ? null : /\bbr\b/.test(ae) ? 'br' : /\bgzip\b/.test(ae) ? 'gzip' : null;
