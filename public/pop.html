@@ -6,7 +6,7 @@
 <title>Gus Pops the Balloons · What’s Gus Up To?</title>
 <link rel="canonical" href="https://whatsgusupto.com/pop">
 <meta property="og:title" content="Gus Pops the Balloons">
-<meta property="og:description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
+<meta property="og:description" content="Tap a balloon and every touching one of its colour pops too. Free, no download.">
 <meta property="og:url" content="https://whatsgusupto.com/pop">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="What's Gus Up To?">
@@ -16,7 +16,7 @@
 <meta property="og:image:alt" content="Gus's Arcade: What's Gus Up To? 9 free games">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://whatsgusupto.com/gus-arcade.jpg">
-<meta name="description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
+<meta name="description" content="Tap a balloon and every touching one of its colour pops too. Free, no download.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="icon" href="/gus-icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/gus-icon-180.png">
@@ -1852,12 +1852,29 @@ const sfx = {
 const seedOf = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 const todaySeed = () => seedOf(new Date());
 /* one arcade challenge a day: beat it for bonus slices */
+const GUS_SEASON = (() => {      // the whole site follows the calendar by itself: no pushes needed when the season turns
+  const d = new Date(), m = d.getMonth() + 1, dd = d.getDate(), y = d.getFullYear();
+  const S = {
+    xmas: { name: 'Christmas', em: '\u{1F384}', mult: 1 },
+    nye: { name: 'New Year week', em: '\u{1F386}', mult: 2, tx: { stack: 'Build 15 floors to see the fireworks', fly: 'Float past 15 rooftops to the party', cross: 'Make it to Joe\u2019s for the countdown', run: 'Run 800 m to the party', hoop: 'Make 10 baskets before midnight', coaster: 'Score 1,500 on the midnight ride', drop: 'Score 2,500 at the party', pack: 'Load the party van: score 300', pop: 'Pop 50 party balloons' } },
+    love: { name: 'Valentine\u2019s week', em: '\u{1F498}', mult: 1, tx: { pop: 'Pop 50 heart balloons', drop: 'Score 2,500 for your valentine', cross: 'Take flowers to Joe\u2019s Coffee' } },
+    spooky: { name: 'Halloween', em: '\u{1F383}', mult: 1, tx: { pop: 'Pop 50 spooky balloons', run: 'Run 800 m from the ghost', fly: 'Float past 15 haunted rooftops', stack: 'Build a 15-floor haunted house' } },
+    winter: { name: 'Winter', em: '\u2744\uFE0F', mult: 1 }, spring: { name: 'Spring', em: '\u{1F337}', mult: 1 }, summer: { name: 'Summer', em: '\u2600\uFE0F', mult: 1 }, autumn: { name: 'Autumn', em: '\u{1F342}', mult: 1 }
+  };
+  const id = m === 12 && dd <= 26 ? 'xmas' : (m === 12 || (m === 1 && dd === 1)) ? 'nye' : m === 2 && dd >= 7 && dd <= 14 ? 'love' : m === 10 && dd >= 15 ? 'spooky' : m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
+  const n = (k, w) => k + ' ' + w + (k === 1 ? '' : 's'), year = m === 12 ? y + 1 : y;
+  const line = id === 'nye' ? (m === 1 ? 'Happy New Year! Welcome to ' + y + ' \u00B7 double prizes today' : dd === 31 ? 'New Year\u2019s Eve tonight \u00B7 double prizes' : n(31 - dd, 'day') + ' to New Year\u2019s Eve \u00B7 double prizes')
+    : id === 'xmas' ? (dd === 25 ? 'Merry Christmas!' : dd < 25 ? n(25 - dd, 'day') + ' to Christmas' : '')
+    : id === 'love' ? (dd === 14 ? 'Happy Valentine\u2019s Day!' : n(14 - dd, 'day') + ' to Valentine\u2019s Day')
+    : id === 'spooky' ? (dd === 31 ? 'Happy Halloween!' : n(31 - dd, 'day') + ' to Halloween') : '';
+  return Object.assign({ id, line, year, tx: {} }, S[id]);
+})();
 const CHAL = (() => {
   const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
     { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
     { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 1500, txt: 'Score 1,500', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
-  const PRIZE = 10, day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
-  const of = d => LIST[(dn(d) * 3 + 1) % LIST.length], today = () => of(day()), tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
+  const PRIZE = 10 * (GUS_SEASON.mult || 1), day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
+  const of = d => LIST[(dn(d) > 20813 ? dn(d) * 4 + 2 : dn(d) * 3 + 1) % LIST.length], today = () => { const q = of(day()); return GUS_SEASON.tx[q.game] ? Object.assign({}, q, { txt: GUS_SEASON.tx[q.game], em: GUS_SEASON.em }) : q; }, tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
   function check(game, v) { const t = today(); if (t.game !== game || v < t.goal || done()) return false; try { localStorage.setItem('gus-chal-' + day(), 1); } catch (e) {} return true; }   // the game adds the slices itself
   return { today, tomorrow, done, check, PRIZE, LIST };
@@ -3870,7 +3887,7 @@ if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);el
 <script id="townOffer">
 /* after a finished game: one button to Gus's town. The round just played lights that building there. */
 (() => { if (parent !== window) return;
-  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
+  const ID = { x: 'cross', s: 'stack', f: 'fly', v: 'pack', p: 'drop', t: 'pop', r: 'run', h: 'hoop', k: 'coaster', q: 'race' }, DOOR = { cross: [600, 1196], stack: [200, 476], fly: [970, 476], pack: [350, 1604], drop: [200, 1046], pop: [1315, 940], run: [1010, 1604], hoop: [925, 792], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], race: [745, 1330], coaster: [905, 1664], race: [745, 1330], building: [515, 476], crowd: [995, 925] };
   const make = (id, full) => { let n = 0; try { n = +localStorage.getItem('gus-cross-coins') || 0; } catch (e) {} const born = performance.now(), b = document.createElement('button'); b.type = 'button'; b.className = 'townB'; b.textContent = n > 0 ? 'Spend ' + n + ' slice' + (n === 1 ? '' : 's') + ' in Gus\u2019s town \u203A' : 'Visit Gus\u2019s town \u203A';
     b.style.cssText = 'display:block;width:100%;box-sizing:border-box;margin:12px 0 0;padding:10px 14px;min-height:50px;font:800 17px/1.2 "Bricolage Grotesque",system-ui,sans-serif;background:#161b2b;color:#f6efe0;border:3px solid #161b2b;border-radius:14px;box-shadow:none;cursor:pointer';
     b.addEventListener('click', e => { e.stopPropagation(); if (performance.now() - born < 600) return; try { sessionStorage.setItem('gus-walk-at', JSON.stringify({ x: DOOR[id][0], y: DOOR[id][1] })); sessionStorage.setItem('gus-walk-in', JSON.stringify({ id, at: Date.now(), done: 1, full: full ? 1 : 0, d: seedOf(new Date()) })); } catch (er) {} location.href = '/town'; });

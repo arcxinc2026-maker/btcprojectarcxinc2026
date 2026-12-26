@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Gus Builds the Building · What’s Gus Up To?</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="Gus's Arcade: 9 free games starring Gus, plus a new puzzle every day. No download, no sign-up.">
+<meta name="description" content="Stack the floors as high as you can. One tap a floor. Free, no download.">
 <meta name="claude:search" content="A daily seek-and-find game set in a picture-book calendar: ten weeks in the life of Gus, a stylish, deadpan man with round glasses and a wardrobe of nine signature outfits, one scene per day. Pinch to zoom and tap the day where each of five hidden things is, guided by clues read from the scenes, such as while Gus is in his raincoat or the day after the big box arrived. One ranked puzzle a day with medals, streaks and a spoiler-free result. Also called hidden object game.">
 <link rel="icon" href="/gus-icon-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/gus-icon-180.png">
@@ -1888,12 +1888,29 @@ const sfx = {
 const seedOf = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
 const todaySeed = () => seedOf(new Date());
 /* one arcade challenge a day: beat it for bonus slices */
+const GUS_SEASON = (() => {      // the whole site follows the calendar by itself: no pushes needed when the season turns
+  const d = new Date(), m = d.getMonth() + 1, dd = d.getDate(), y = d.getFullYear();
+  const S = {
+    xmas: { name: 'Christmas', em: '\u{1F384}', mult: 1 },
+    nye: { name: 'New Year week', em: '\u{1F386}', mult: 2, tx: { stack: 'Build 15 floors to see the fireworks', fly: 'Float past 15 rooftops to the party', cross: 'Make it to Joe\u2019s for the countdown', run: 'Run 800 m to the party', hoop: 'Make 10 baskets before midnight', coaster: 'Score 1,500 on the midnight ride', drop: 'Score 2,500 at the party', pack: 'Load the party van: score 300', pop: 'Pop 50 party balloons' } },
+    love: { name: 'Valentine\u2019s week', em: '\u{1F498}', mult: 1, tx: { pop: 'Pop 50 heart balloons', drop: 'Score 2,500 for your valentine', cross: 'Take flowers to Joe\u2019s Coffee' } },
+    spooky: { name: 'Halloween', em: '\u{1F383}', mult: 1, tx: { pop: 'Pop 50 spooky balloons', run: 'Run 800 m from the ghost', fly: 'Float past 15 haunted rooftops', stack: 'Build a 15-floor haunted house' } },
+    winter: { name: 'Winter', em: '\u2744\uFE0F', mult: 1 }, spring: { name: 'Spring', em: '\u{1F337}', mult: 1 }, summer: { name: 'Summer', em: '\u2600\uFE0F', mult: 1 }, autumn: { name: 'Autumn', em: '\u{1F342}', mult: 1 }
+  };
+  const id = m === 12 && dd <= 26 ? 'xmas' : (m === 12 || (m === 1 && dd === 1)) ? 'nye' : m === 2 && dd >= 7 && dd <= 14 ? 'love' : m === 10 && dd >= 15 ? 'spooky' : m <= 2 ? 'winter' : m <= 5 ? 'spring' : m <= 8 ? 'summer' : 'autumn';
+  const n = (k, w) => k + ' ' + w + (k === 1 ? '' : 's'), year = m === 12 ? y + 1 : y;
+  const line = id === 'nye' ? (m === 1 ? 'Happy New Year! Welcome to ' + y + ' \u00B7 double prizes today' : dd === 31 ? 'New Year\u2019s Eve tonight \u00B7 double prizes' : n(31 - dd, 'day') + ' to New Year\u2019s Eve \u00B7 double prizes')
+    : id === 'xmas' ? (dd === 25 ? 'Merry Christmas!' : dd < 25 ? n(25 - dd, 'day') + ' to Christmas' : '')
+    : id === 'love' ? (dd === 14 ? 'Happy Valentine\u2019s Day!' : n(14 - dd, 'day') + ' to Valentine\u2019s Day')
+    : id === 'spooky' ? (dd === 31 ? 'Happy Halloween!' : n(31 - dd, 'day') + ' to Halloween') : '';
+  return Object.assign({ id, line, year, tx: {} }, S[id]);
+})();
 const CHAL = (() => {
   const LIST = [{ game: 'stack', goal: 15, txt: 'Build 15 floors', where: 'Builds the Building', em: '\u{1F3D7}\uFE0F', tile: 'stack' }, { game: 'fly', goal: 15, txt: 'Float past 15 rooftops', where: 'Floats Home', em: '\u2602\uFE0F', tile: 'fly' },
     { game: 'cross', goal: 12, txt: 'Make it to Joe\u2019s Coffee', where: 'Crosses the Street', em: '\u2615', tile: 'cross' }, { game: 'run', goal: 800, txt: 'Run 800 m', where: 'Runs for the Bus', em: '\u{1F3C3}', tile: 'run' },
     { game: 'hoop', goal: 10, txt: 'Make 10 baskets', where: 'Shoots Hoops', em: '\u{1F3C0}', tile: 'hoop' }, { game: 'coaster', goal: 1500, txt: 'Score 1,500', where: 'Rides the Coaster', em: '\u{1F3A2}', tile: 'coaster' }, { game: 'drop', goal: 2500, txt: 'Score 2,500', where: 'Pizza Drop', em: '\u{1F355}', tile: 'drop' }, { game: 'pack', goal: 300, txt: 'Score 300', where: 'Packs the Van', em: '\u{1F69A}', tile: 'pack' }, { game: 'pop', goal: 50, txt: 'Pop 50 balloons', where: 'Pops the Balloons', em: '\u{1F388}', tile: 'pop' }];
-  const PRIZE = 10, day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
-  const of = d => LIST[(dn(d) * 3 + 1) % LIST.length], today = () => of(day()), tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
+  const PRIZE = 10 * (GUS_SEASON.mult || 1), day = () => todaySeed(), dn = d => Math.floor(Date.UTC(Math.floor(d / 10000), Math.floor(d / 100) % 100 - 1, d % 100) / 864e5);
+  const of = d => LIST[(dn(d) > 20813 ? dn(d) * 4 + 2 : dn(d) * 3 + 1) % LIST.length], today = () => { const q = of(day()); return GUS_SEASON.tx[q.game] ? Object.assign({}, q, { txt: GUS_SEASON.tx[q.game], em: GUS_SEASON.em }) : q; }, tomorrow = () => { const t = new Date(); t.setDate(t.getDate() + 1); return of(seedOf(t)); };
   const done = () => { try { return !!localStorage.getItem('gus-chal-' + day()); } catch (e) { return false; } };
   function check(game, v) { const t = today(); if (t.game !== game || v < t.goal || done()) return false; try { localStorage.setItem('gus-chal-' + day(), 1); } catch (e) {} return true; }   // the game adds the slices itself
   return { today, tomorrow, done, check, PRIZE, LIST };
@@ -4006,6 +4023,56 @@ const EXPL = (() => {
 
 </script>
 <script id="autoGo">(()=>{if(location.hash!=="#go")return;const go=()=>{const b=document.querySelector("#xPlay,#sPlay,#fPlay,#pPlay,#rPlay,#vPlay,#tPlay,#hPlay,#kPlay,#qPlay");if(b&&b.offsetParent){try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}b.click()}else setTimeout(go,150)};if(document.readyState==="complete")setTimeout(go,120);else addEventListener("load",()=>setTimeout(go,120))})()</script>
+<script id="exitBtn">(()=>{if(window.top!==window)return;const b=document.createElement("a");b.href="/";b.id="gusExit";b.textContent="‹ Games";b.style.cssText="position:fixed;top:max(10px,env(safe-area-inset-top));left:10px;z-index:2147483000;font:700 12px 'Instrument Sans',system-ui,sans-serif;background:#f6efe0;color:#161b2b;border:2.5px solid #161b2b;border-radius:999px;padding:4px 9px;box-shadow:0 2px 0 #161b2b;text-decoration:none;-webkit-tap-highlight-color:transparent";b.hidden=true;["touchstart","mousedown","pointerdown"].forEach(e=>b.addEventListener(e,ev=>ev.stopPropagation(),{passive:true}));const add=()=>{const r=document.querySelector("body>[id$=Root]");if(!r)return setTimeout(add,200);r.appendChild(b);setInterval(()=>{const h=document.querySelector("[id$=Home]:not(#gusExit)");const on=h&&h.getClientRects().length>0&&getComputedStyle(h).visibility!=="hidden";b.hidden=!!on},300)};if(document.body)add();else addEventListener("DOMContentLoaded",add)})()</script>
+<script id="chal">(()=>{                      // "Beat my score" links: a challenge button on every end card, and a banner for whoever opens the link
+if(window.top!==window)return;
+const GAMES={xRoot:['cross','XG',G=>G.score,'Gus Crosses the Street',''],sRoot:['build','SG',G=>Math.max(0,(G.floors||[]).length-1),'Gus Builds the Building',' floors'],fRoot:['fly','FG',G=>G.score,'Gus Floats Home',''],pRoot:['pizza','PG',G=>G.score,'Gus\u2019s Pizza Drop',''],rRoot:['run','RG',G=>Math.floor(G.dist||0),'Gus Runs for the Bus',' m'],vRoot:['pack','VG',G=>G.score,'Gus Packs the Van',''],tRoot:['pop','TG',G=>G.score,'Gus Pops the Balloons',''],hRoot:['hoops','HG',G=>G.score,'Gus Shoots Hoops',''],kRoot:['coaster','KG',G=>G.score,'Gus Rides the Coaster','']};
+const CSS='#chalBan{position:fixed;left:50%;transform:translateX(-50%);top:calc(max(10px,env(safe-area-inset-top)) + 40px);z-index:2147482000;background:#f2c94c;color:#161b2b;border:3px solid #161b2b;border-radius:999px;padding:6px 14px;font:800 15px "Bricolage Grotesque",system-ui,sans-serif;box-shadow:0 3px 0 #161b2b;white-space:nowrap;pointer-events:none}'
++'.chalBox{margin:10px 0 2px;text-align:center}.chalRes{font:800 17px/1.25 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 8px}.chalBtn{font:800 17px "Bricolage Grotesque",system-ui,sans-serif;border:3px solid #161b2b;border-radius:14px;padding:9px 16px;background:#fff;color:#161b2b;box-shadow:0 4px 0 #161b2b;cursor:pointer}'
++'.chalToast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#161b2b;color:#f6efe0;border-radius:12px;padding:10px 14px;font:700 14px "Instrument Sans",system-ui,sans-serif;z-index:2147483000;max-width:90vw;text-align:center}';
+function start(){
+  const root=document.querySelector('body>[id$=Root]');if(!root)return setTimeout(start,200);
+  const cfg=GAMES[root.id];if(!cfg)return;const [slug,W,get,title,unit]=cfg;
+  const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);
+  const q=new URLSearchParams(location.search),beat=Math.max(0,Math.floor(+q.get('beat')||0)),by=(q.get('by')||'').replace(/[^\p{L}\p{N} .'\-]/gu,'').trim().slice(0,24);
+  const whose=by?by+'\u2019s':'this', fmt=n=>Number(n).toLocaleString()+unit;
+  let ban=null;
+  if(beat){ban=document.createElement('div');ban.id='chalBan';ban.textContent='\u{1F3AF} Beat '+whose+' '+fmt(beat);ban.hidden=true;root.appendChild(ban);}
+  let shown=false;
+  setInterval(()=>{const again=root.querySelector('[id$=Again]'),vis=!!(again&&again.getClientRects().length);
+    if(ban){const pl=root.querySelector('[id$=Play]');ban.hidden=vis||!!(pl&&pl.getClientRects().length);}
+    if(vis&&!shown){shown=true;endCard(again);}if(!vis)shown=false;},300);
+  function score(){try{const G=window[W]&&window[W].G;return G?Math.max(0,Math.floor(get(G)||0)):0;}catch(e){return 0;}}
+  function endCard(again){
+    const sc=score(),row=again.parentElement;if(!row||!row.parentElement||row.parentElement.querySelector('.chalBox'))return;
+    const box=document.createElement('div');box.className='chalBox';
+    if(beat){const r=document.createElement('p');r.className='chalRes';r.textContent=sc>beat?'\u{1F389} You beat '+(by||'them')+'! '+fmt(sc)+' vs '+fmt(beat):sc===beat?'\u{1F91D} Tied with '+(by||'them')+' at '+fmt(beat):(by||'They')+' still leads: '+fmt(beat)+' vs your '+fmt(sc);box.appendChild(r);}
+    if(sc>0){const b=document.createElement('button');b.type='button';b.className='chalBtn';b.textContent=beat&&sc>beat?'\u{1F3AF} Send it back':'\u{1F3AF} Challenge a friend';b.onclick=e=>{e.stopPropagation();share(sc);};box.appendChild(b);}
+    if(box.childNodes.length){row.parentElement.insertBefore(box,row);let up=row,old=null;for(let i=0;i<5&&up&&!old;i++){old=up.querySelector('[id$=Share]');up=up.parentElement;}if(old&&sc>0)old.style.display='none';}
+  }
+  function toast(t){const d=document.createElement('div');d.className='chalToast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3200);}
+  function picture(sc){return new Promise(res=>{try{const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');
+    g.fillStyle='#2B3A55';g.fillRect(0,0,1080,1920);g.fillStyle='rgba(255,255,255,.05)';for(let i=-1920;i<1080;i+=90){g.beginPath();g.moveTo(i,0);g.lineTo(i+1920,1920);g.lineTo(i+1950,1920);g.lineTo(i+30,0);g.fill();}
+    const rr=(x,y,w,h,r,f,s)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=f;g.fill();if(s){g.lineWidth=s;g.strokeStyle='#161b2b';g.stroke();}};
+    rr(90,300,900,1200,60,'#f6efe0',14);rr(250,250,580,100,30,'#f2c94c',10);g.fillStyle='#161b2b';g.textAlign='center';g.textBaseline='middle';
+    g.font='800 52px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('CAN YOU BEAT ME?',540,302);
+    g.font='800 64px "Bricolage Grotesque",system-ui,sans-serif';g.fillText(title,540,430);
+    try{g.save();g.translate(540,1010);g.scale(6,6);gus(g,0,0,'up',{fit:(()=>{try{return localStorage.getItem('gus-cross-fit')||'breton'}catch(e){return 'breton'}})()});g.restore();}catch(e){}
+    g.font='800 230px "Bricolage Grotesque",system-ui,sans-serif';g.lineWidth=18;g.strokeStyle='#161b2b';g.fillStyle='#f2c94c';g.strokeText(fmt(sc),540,1190);g.fillText(fmt(sc),540,1190);
+    g.fillStyle='#161b2b';g.font='700 50px "Instrument Sans",system-ui,sans-serif';g.fillText('Free \u00B7 no download',540,1380);
+    rr(110,1600,860,120,60,'#f2c94c',10);g.fillStyle='#161b2b';g.font='800 46px "Bricolage Grotesque",system-ui,sans-serif';g.fillText('whatsgusupto.com/'+slug,540,1662);
+    c.toBlob(b=>res(b?new File([b],'gus-challenge.png',{type:'image/png'}):null),'image/png');}catch(e){res(null);}});}
+  async function share(sc){
+    const name=(window.API&&API.name)||'',url='https://whatsgusupto.com/'+slug+'?beat='+sc+(name?'&by='+encodeURIComponent(name):'')+'&src=chal',text='\u{1F3AF} Beat my '+fmt(sc)+' in '+title+'!';
+    try{if(window.API&&API.key)fetch('/api/event/chal',{method:'POST',headers:{'x-player':API.key}}).catch(()=>{});}catch(e){}
+    try{const f=await picture(sc);if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:text+' '+url});return;}}catch(e){if(e&&e.name==='AbortError')return;}
+    if(navigator.share){try{await navigator.share({text,url});return;}catch(e){if(e&&e.name==='AbortError')return;}}
+    try{await navigator.clipboard.writeText(text+' '+url);toast('Link copied. Paste it to a friend!');}catch(e){toast(url);}
+  }
+}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 <script>
 /* What Gus is wearing: one hat and one extra, bought in town, drawn on him wherever he is the player */
 const WEAR = (() => {
