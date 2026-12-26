@@ -70,7 +70,7 @@ h2.tw{margin-top:18px}
 .a2hsX{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);background:#fff;font:700 13px sans-serif;cursor:pointer}
 .a2hsGo{margin-top:4px;background:var(--ink);color:var(--cream);border:0;border-radius:10px;padding:7px 14px;font:800 15px "Bricolage Grotesque",sans-serif}
 .shop{display:flex;gap:12px;align-items:center;margin-top:16px;background:#fff4c9;color:var(--ink);border:3px solid var(--ink);border-radius:16px;box-shadow:0 4px 0 #0c1020;padding:12px}.shop[hidden]{display:none}
-.shop img{width:48px;height:48px;border-radius:12px;border:2px solid var(--ink);flex:none}.shop b{display:block;font:800 17px "Bricolage Grotesque",sans-serif}.shop span{font:600 13.5px/1.3 "Instrument Sans",sans-serif}.shopTxt{flex:1}
+.shop img{width:48px;height:48px;border-radius:12px;border:2px solid var(--ink);flex:none}.shop b{display:block;font:800 17px "Bricolage Grotesque",sans-serif}.shop span{font:600 13.5px/1.3 "Instrument Sans",sans-serif}.shopTxt{flex:1}.shopT{display:block;margin-top:3px;font:600 12px "Instrument Sans",sans-serif;color:var(--ink);opacity:.7}
 .shopGo{flex:none;min-height:44px;background:var(--ink);color:#ffe066;border:0;border-radius:12px;padding:0 16px;font:800 18px "Bricolage Grotesque",sans-serif;cursor:pointer}.shop.done{display:block}
 .foot{text-align:center;margin-top:22px;color:var(--cream);font:600 14px "Instrument Sans",sans-serif;opacity:.85}.foot a{text-decoration:underline;display:inline-block;padding:10px}
 </style></head><body><div class="wrap">
@@ -96,7 +96,7 @@ h2.tw{margin-top:18px}
 <div class="shop" id="shop" hidden></div>
 <button class="savebtn" id="saveBtn" type="button">🔒 Save my progress</button>
 <div id="sv" hidden><div id="svBox" role="dialog" aria-modal="true"></div></div>
-<div class="foot"><a href="/games">More: daily puzzles and past days</a> · <a href="/privacy">Privacy</a></div>
+<div class="foot"><a href="/games">More: daily puzzles and past days</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></div>
 </div>
 <script>const GUS_SEASON = (() => {      // the whole site follows the calendar by itself: no pushes needed when the season turns
   const d = new Date(), m = d.getMonth() + 1, dd = d.getDate(), y = d.getFullYear();
@@ -261,7 +261,7 @@ ev('seen');let t=0;addEventListener('pointerdown',()=>{if(!t){t=1;ev('tap')}},{c
     if (get('gus-supporter', '')) { card.append(mk('b', '', '\u2B50 You\u2019re a Gus Supporter'), mk('span', '', 'Gold suit, 500 slices and no ads. Thank you for helping make more games!')); card.classList.add('done'); card.hidden = false; return; }
     if (!s || !s.on || !s.items || !s.items.supporter) return;
     const it = s.items.supporter, price = '$' + (it.amount / 100).toFixed(2);
-    const txt = mk('div', 'shopTxt'); txt.append(mk('b', '', '\u2B50 Gus Supporter Pack' + (s.test ? ' (test mode)' : '')), mk('span', '', 'A gold suit for Gus, 500 slices and no ads. Helps us make more games.'));
+    const txt = mk('div', 'shopTxt'); const tl = mk('a', 'shopT', 'One-time \u00B7 refunds'); tl.href = '/terms'; txt.append(mk('b', '', '\u2B50 Gus Supporter Pack' + (s.test ? ' (test mode)' : '')), mk('span', '', 'A gold suit for Gus, 500 slices and no ads. Helps us make more games. '), tl);
     const go = mk('button', 'shopGo', price); go.type = 'button';
     go.onclick = async () => { go.disabled = true; go.textContent = '\u2026'; ev('shopgo');
       try { const k = await key(); const r = await fetch('/api/shop/checkout', { method: 'POST', headers: { 'x-player': k, 'content-type': 'application/json' }, body: JSON.stringify({ item: 'supporter' }) }); const j = await r.json(); if (!r.ok || !j.url) throw new Error(); location.href = j.url; }
